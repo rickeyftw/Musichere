@@ -90,7 +90,7 @@ const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 let S={theme:'auto',acc:'#1ed760',shrink:true,kbps:96,speed:1,sleep:0,shuf:true,rep:'all',cov:true,ask:true,sort:'new',auto:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('tn')||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){}};
-const VER='2026-12-09 merge-final';
+const VER='2026-12-09 playfix';
 const D={P:[],T:[],tab:'lib',sub:'songs',v:null,q:'',sqv:'',cur:null,ord:[],pos:-1,ctx:[],res:null,it:null,nid:1,url:null,errs:0};
 try{D.P=JSON.parse(localStorage.getItem('tnp')||'[]')}catch(e){}
 const spl=()=>{try{localStorage.setItem('tnp',JSON.stringify(D.P))}catch(e){}};
@@ -216,12 +216,16 @@ function build(first){let ids=D.ctx.filter(byId);
 function start(ids,first){D.ctx=ids;build(first);D.pos<0?next():play(D.ord[D.pos])}
 const U=new Map(),SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const uo=t=>{let u=U.get(t.id);if(!u){u=URL.createObjectURL(t.blob);U.set(t.id,u)}return u};
-function play(id,swap){const t=byId(id);if(!t)return;D.cur=id;
+function play(id,swap){const t=byId(id);if(!t)return;D.cur=id;D.errs=0;
  const o=au===A1?A2:A1,go=el=>{el.defaultPlaybackRate=el.playbackRate=+S.speed;return el.play()};
- if(swap&&o.dataset.id==id&&o.getAttribute('src')){const old=au;au=o;au.currentTime=0;old.pause();
-  go(au).catch(()=>{au=old;au.src=uo(t);au.dataset.id=id;go(au).catch(()=>{})})}
- else{au.src=uo(t);au.dataset.id=id;go(au).catch(()=>{})}
- if('mediaSession' in navigator){const u=curl(t);navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:t.album,artwork:u?[{src:u,sizes:'480x480',type:'image/jpeg'}]:[]})}
+ const readySwap=swap&&String(o.dataset.id)===String(id)&&o.getAttribute('src')&&o.readyState>=2;
+ if(readySwap){
+  const old=au; au=o; try{au.currentTime=0}catch(e){} old.pause();
+  go(au).catch(()=>{au=old; au.src=uo(t); au.dataset.id=String(id); go(au).catch(()=>toast('Playback failed'))});
+ }else{
+  try{au.src=uo(t); au.dataset.id=String(id); go(au).catch(()=>toast('Playback failed'))}catch(e){toast('Playback failed')}
+ }
+ if('mediaSession' in navigator){try{const u=curl(t);navigator.mediaSession.metadata=new MediaMetadata({title:t.title,artist:t.artist,album:t.album,artwork:u?[{src:u,sizes:'480x480',type:'image/jpeg'}]:[]})}catch(e){}}
  ui()}
 function pick(id){build(id);play(id)}
 function more(){let ids=D.ctx.filter(byId);if(!ids.length)return;
@@ -229,10 +233,33 @@ function more(){let ids=D.ctx.filter(byId);if(!ids.length)return;
  if(S.shuf&&ids.length>1&&ids[0]==D.ord[D.ord.length-1])ids.push(ids.shift());
  D.ord=D.ord.concat(ids)}
 function nid(){if(S.rep=='one')return D.cur;if(D.pos+1>=D.ord.length){if(S.rep=='off')return null;more()}return D.ord[D.pos+1]}
-function preload(){if(D.cur==null||!D.ord.length)return;const i=nid(),o=au===A1?A2:A1;
- if(i==null||i==D.cur||!byId(i)){if(o.dataset.id){o.removeAttribute('src');delete o.dataset.id}D.nx=null}
- else{if(o.dataset.id!=i){o.src=uo(byId(i));o.dataset.id=i;o.preload='auto';o.load()}D.nx=i}
- for(const[k,u]of U)if(k!=D.cur&&k!=D.nx){URL.revokeObjectURL(u);U.delete(k)}}
+function preload(){
+ if(D.cur==null||!D.ord.length)return;
+ const i=nid(),o=au===A1?A2:A1;
+ if(i==null||i==D.cur||!byId(i)){
+  // keep secondary element quiet; do NOT strip src mid-session aggressively
+  D.nx=null;
+ }else{
+  if(String(o.dataset.id)!=String(i)){
+   try{o.src=uo(byId(i));o.dataset.id=String(i);o.preload='auto';o.load()}catch(e){}
+  }
+  D.nx=i;
+ }
+ // Only revoke blob URLs that neither audio element is using
+ const live=new Set();
+ for(const el of [A1,A2]){
+  const id=el.dataset&&el.dataset.id;
+  if(id!=null&&id!=='') live.add(String(id));
+ }
+ if(D.cur!=null) live.add(String(D.cur));
+ if(D.nx!=null) live.add(String(D.nx));
+ for(const[k,u] of [...U.entries()]){
+  if(!live.has(String(k))){
+   try{URL.revokeObjectURL(u)}catch(e){}
+   U.delete(k);
+  }
+ }
+}
 function next(auto){
  if(!D.T.length)return;
  if(!D.ord.length){D.ctx=D.T.map(t=>t.id);build()}
@@ -254,7 +281,25 @@ function ui(){try{preload()}catch(e){}mini();npv();document.querySelectorAll('.r
 [A1,A2].forEach(el=>{const me=f=>()=>{if(el===au)f()};
  el.onplay=el.onpause=me(()=>{if('mediaSession' in navigator)navigator.mediaSession.playbackState=el.paused?'paused':'playing';ui()});
  el.onloadedmetadata=me(ui);el.onended=me(()=>next(true));el.onplaying=me(()=>{D.errs=0});
- el.onerror=me(()=>{if(D.cur!=null&&el.getAttribute('src')&&++D.errs<=D.T.length){toast('Cannot play this file. Skipping.');setTimeout(()=>next(true),600)}});
+ el.onerror=me(()=>{
+  if(D.cur==null||!el.getAttribute('src')) return;
+  D.errs=(D.errs||0)+1;
+  // First error on this track: rebuild blob URL and retry once
+  if(D.errs==1){
+   const t=byId(D.cur);
+   if(t&&t.blob){
+    try{
+     const oldU=U.get(t.id); if(oldU){try{URL.revokeObjectURL(oldU)}catch(e){}}
+     U.delete(t.id);
+     el.src=uo(t); el.dataset.id=String(t.id);
+     el.play().catch(()=>{});
+     toast('Reconnecting audio…');
+     return;
+    }catch(e){}
+   }
+  }
+  if(D.errs<=D.T.length){toast('Cannot play this file. Skipping.'); setTimeout(()=>{D.errs=0; next(true)},500)}
+ });
  el.ontimeupdate=me(()=>{const s=$('#ns'),m=$('#mp');if(s&&document.activeElement!==s){s.value=au.currentTime;$('#nc').textContent=tf(au.currentTime)}if(m&&au.duration)m.style.width=au.currentTime/au.duration*100+'%'})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&D.cur!=null&&au.ended)next(true)});
 let unl=0;document.addEventListener('click',()=>{if(unl)return;unl=1;const o=au===A1?A2:A1;if(!o.getAttribute('src')){o.src=SIL;o.play().then(()=>{o.pause();if(o.getAttribute('src')===SIL)o.removeAttribute('src')}).catch(()=>{})}},true);
@@ -383,9 +428,17 @@ async function lookup(t){
  const q=tidy(t),known=!unk(q.artist),n=norm(q.title),like=x=>{x=norm(x);return x==n||(x.length>2&&(n.includes(x)||x.includes(n)))};
  const d=await audioDur(t.blob),C=[],log=[],qs=encodeURIComponent(q.title+(known?' '+q.artist:''));
  try{
-  const hits=await catalogSearch(q.title+(known?' '+q.artist:''));
-  hits.slice(0,6).forEach(x=>{if(like(x.title)) C.push({s:x.source||'Catalog',title:x.title,artist:x.artist,album:x.album,dur:x.dur||0,art:x.coverUrl?[x.coverUrl]:[]})});
-  log.push('Catalog: '+(hits.length?hits.length+' hit':'no match'));
+  const probes=[q.title+(known?' '+q.artist:''), q.title];
+  let rawHits=[], seen=new Set();
+  for(const p of probes){
+    const hits=await catalogSearch(p);
+    for(const x of hits){const k=(x.title+'|'+x.artist).toLowerCase(); if(seen.has(k)) continue; seen.add(k); rawHits.push(x)}
+  }
+  rawHits.slice(0,8).forEach(x=>{
+    const ok=like(x.title)||norm(x.title).includes(n)||n.includes(norm(x.title));
+    if(ok||n.length<=8) C.push({s:x.source||'Catalog',title:x.title,artist:x.artist,album:x.album,dur:x.dur||0,art:x.coverUrl?[x.coverUrl]:[]});
+  });
+  log.push('Catalog: '+(rawHits.length?rawHits.length+' hit':'no match'));
  }catch(e){log.push('Catalog: blocked')}
  const src=async(name,fn)=>{const k=C.length;try{await fn();log.push(name+': '+(C.length>k?(C.length-k)+' match':'no match'))}catch(e){log.push(name+': blocked')}};
  await src('MusicBrainz',async()=>{const j=await jget('https://musicbrainz.org/ws/2/recording?fmt=json&limit=8&query='+encodeURIComponent('recording:"'+q.title.replace(/"/g,'')+'"'+(known?' AND artist:"'+q.artist.replace(/"/g,'')+'"':'')));
@@ -394,28 +447,58 @@ async function lookup(t){
  await src('iTunes',async()=>{((await jsonp('https://itunes.apple.com/search?entity=song&limit=5&term='+qs)).results||[]).filter(x=>like(x.trackName)).slice(0,3).forEach(x=>C.push({s:'iTunes',title:x.trackName,artist:x.artistName,album:x.collectionName,dur:(x.trackTimeMillis||0)/1000,art:[x.artworkUrl100.replace('100x100','600x600')]}))});
  await src('Deezer',async()=>{((await jsonp('https://api.deezer.com/search?output=jsonp&limit=5&q='+qs)).data||[]).filter(x=>like(x.title)).slice(0,3).forEach(x=>C.push({s:'Deezer',title:x.title,artist:x.artist.name,album:x.album.title,dur:x.duration||0,art:[x.album.cover_big]}))});
  const agree=(a,b)=>a!==b&&a.s!==b.s&&norm(a.title)==norm(b.title)&&(norm(a.artist).includes(norm(b.artist))||norm(b.artist).includes(norm(a.artist)));
- C.forEach(c=>{c.ag=new Set(C.filter(o=>agree(c,o)).map(o=>o.s));const m=d&&c.dur?Math.abs(c.dur-d):null;c.m=m;c.ok=m!=null&&m<=Math.max(4,d*.03);c.sc=c.ag.size*2+(c.ok?3:m==null?0:m<=15?0:-2)+(c.s=='MusicBrainz'?.5:0)});
+ C.forEach(c=>{
+  c.ag=new Set(C.filter(o=>agree(c,o)).map(o=>o.s));
+  const m=d&&c.dur?Math.abs(c.dur-d):null; c.m=m; c.ok=m!=null&&m<=Math.max(4,d*.03);
+  const titleExact=norm(c.title)===n;
+  const titleClose=like(c.title);
+  // Prefer exact title matches even if artist in file tags was wrong
+  c.sc=c.ag.size*2+(c.ok?3:m==null?0:m<=15?0:-2)+(c.s=='MusicBrainz'?.5:0)+(titleExact?4:titleClose?1:0);
+});
  C.sort((a,b)=>b.sc-a.sc);const b=C[0]||null;
  const o={title:q.title,artist:q.artist,album:null,cover:null,curl:null,hit:0,log,d,conf:'none',ver:'No match found'};
- if(b){const bg=b.ag.size,conf=b.ok&&bg?'high':(b.ok||bg)?'med':'low';o.conf=conf;o.hit=conf!='low'?1:0;
+ if(b){const bg=b.ag.size,conf=b.ok&&bg?'high':(b.ok||bg)?'med':'low';o.conf=conf;o.hit=(conf!='low')?1:(b&&(b.sc>=2||norm(b.title)===n)?1:0);
   o.ver=[b.s,...b.ag].join(' + ')+(b.m!=null?' · length '+(b.ok?'matches':'off by '+Math.round(b.m)+'s'):'')+(conf=='low'?' · unverified':'');
   if(conf!='low'){o.title=b.title;o.artist=b.artist||o.artist;o.album=b.album;
    const arts=[...b.art,...C.filter(c=>c!==b).flatMap(c=>c.art)];for(const u of arts){try{o.cover=await img(u);break}catch(e){}}
    if(!o.cover&&arts[0])o.curl=arts[0]}}
  o.err=log.every(x=>/blocked/.test(x));return o}
-async function fixOne(t,force){const o=await lookup(t);if(o.err)throw o;D.log=o.log.join(' · ')+(o.conf!='none'?' → '+o.conf:'');
- t.title=o.title||t.title;t.ver=o.ver;t.chk=(o.conf=='low'||o.conf=='none')?1:0;
- if(o.artist&&!unk(o.artist)&&(force||unk(t.artist)))t.artist=o.artist;
- if(o.album&&(force||unk(t.album)))t.album=o.album;
- if((o.cover||o.curl)&&(force||(!t.cover&&!t.curl))){if(cu[t.id]){URL.revokeObjectURL(cu[t.id]);delete cu[t.id]}t.cover=o.cover;t.curl=o.cover?null:o.curl}
- t.fx=1;await put(t);return o.hit}
+async function fixOne(t,force){
+ let o;
+ try{o=await lookup(t)}catch(e){D.log='lookup error';return 0}
+ if(!o){D.log='no result';return 0}
+ D.log=(o.log||[]).join(' · ')+(o.conf&&o.conf!='none'?' → '+o.conf:'');
+ // Apply any decent match (including medium confidence)
+ if(o.hit || o.conf==='med' || o.conf==='high'){
+  if(o.title) t.title=o.title;
+  if(o.artist&&!unk(o.artist)) t.artist=o.artist;
+  if(o.album) t.album=o.album;
+  if(o.cover||o.curl){if(cu[t.id]){URL.revokeObjectURL(cu[t.id]);delete cu[t.id]}t.cover=o.cover||null;t.curl=o.cover?null:(o.curl||null)}
+  t.ver=o.ver||t.ver; t.chk=0; t.fx=1;
+ } else {
+  // No match: do NOT mark fx so Redo can try again; flag for Check list
+  t.chk=1; t.ver=o.ver||'No match found';
+  // still keep title from tidy if lookup cleaned filename
+  if(o.title&&o.title!==t.title&&force) t.title=o.title;
+ }
+ await put(t);
+ return o.hit?1:0
+}
 async function fixAll(force){
  if(D.fixing)return toast('Already running.');
  if(!navigator.onLine)return toast('You are offline. Try again when you have internet.');
- const L=force?D.T.slice():D.T.filter(t=>!t.fx);if(!L.length)return toast('Every song is already fixed. Tap Redo every song to run again.');
- D.fixing=1;let h=0,k=0,e=0,lg='';
- for(const t of L){toast(`Fixing ${++k}/${L.length}: ${t.title}`);try{h+=(await fixOne(t,force))?1:0}catch(x){e++;lg=x&&x.log?x.log.join(' · '):'';if(e>=3||!navigator.onLine)break}await wait(1600)}
- D.fixing=0;ui();draw();toast(`Done. Matched ${h} of ${k}.`+(e?` ${e} failed. ${lg}`:''))}
+ const L=force?D.T.slice():D.T.filter(t=>!t.fx);
+ if(!L.length)return toast('Every song is already fixed. Tap Redo every song to run again.');
+ D.fixing=1;let hit=0,k=0,miss=0;
+ for(const t of L){
+  if(!navigator.onLine){toast('Went offline — stopped');break}
+  toast('Fixing '+(++k)+'/'+L.length+': '+t.title);
+  try{const ok=await fixOne(t,force); if(ok) hit++; else miss++}catch(x){miss++}
+  await wait(900);
+ }
+ D.fixing=0;ui();draw();
+ toast('Done. Matched '+hit+'/'+k+'.'+(miss?' '+miss+' need manual Look up.':' All good.'));
+}
 const AP=(()=>{try{return JSON.parse(localStorage.getItem('tna')||'{}')}catch(e){return{}}})();
 const durl=b=>new Promise((ok,no)=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(b)});
 async function bio(name){if(AP[name])return AP[name];
