@@ -65,6 +65,10 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(190px 
 </style>
 </head>
 <body>
+<script>
+window.addEventListener('error',function(e){var d=document.getElementById('err');if(!d){d=document.createElement('pre');d.id='err';d.style.cssText='white-space:pre-wrap;padding:20px;color:#ff9a9a;background:#0b0b0f;font:13px monospace;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;overflow:auto';document.body.appendChild(d);d.textContent='Tunes hit an error. Send a screenshot of this screen.\n\n'}d.textContent+=(e.message||'error')+' (line '+e.lineno+')\n'});
+</script>
+<noscript>This app needs JavaScript turned on.</noscript>
 <main id="main"></main>
 <div id="mini"></div>
 <nav id="nav">
@@ -86,7 +90,7 @@ const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 let S={theme:'auto',acc:'#1ed760',shrink:true,kbps:96,speed:1,sleep:0,shuf:true,rep:'all',cov:true,ask:true,sort:'new',auto:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('tn')||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){}};
-const VER='2026-12-09 b10';
+const VER='2026-12-09 b11';
 const D={P:[],T:[],tab:'lib',sub:'songs',v:null,q:'',sqv:'',cur:null,ord:[],pos:-1,ctx:[],res:null,it:null,nid:1,url:null,errs:0};
 try{D.P=JSON.parse(localStorage.getItem('tnp')||'[]')}catch(e){}
 const spl=()=>{try{localStorage.setItem('tnp',JSON.stringify(D.P))}catch(e){}};
