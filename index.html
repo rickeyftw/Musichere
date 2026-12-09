@@ -66,7 +66,16 @@ body::after{content:"";position:fixed;left:0;right:0;bottom:0;height:calc(190px 
 </head>
 <body>
 <script>
-window.addEventListener('error',function(e){var d=document.getElementById('err');if(!d){d=document.createElement('pre');d.id='err';d.style.cssText='white-space:pre-wrap;padding:20px;color:#ff9a9a;background:#0b0b0f;font:13px monospace;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;overflow:auto';document.body.appendChild(d);d.textContent='Tunes hit an error. Send a screenshot of this screen.\n\n'}d.textContent+=(e.message||'error')+' (line '+e.lineno+')\n'});
+(function(){
+function show(msg){try{var d=document.getElementById('err');if(!d){d=document.createElement('div');d.id='err';d.style.cssText='padding:20px;color:#ff9a9a;background:#0b0b0f;font:13px monospace;position:fixed;top:0;left:0;right:0;bottom:0;z-index:99;overflow:auto';
+var h=document.createElement('div');h.style.cssText='color:#fff;font:600 15px -apple-system,sans-serif;margin-bottom:10px';h.textContent='Tunes hit an error. Your songs are safe. Send a screenshot of this screen.';d.appendChild(h);
+var p=document.createElement('pre');p.id='errt';p.style.cssText='white-space:pre-wrap;margin:0 0 14px';d.appendChild(p);
+[['Reload',function(){location.reload()}],['Reload fresh (clears app cache only)',function(){var a=[];try{a.push(caches.keys().then(function(k){return Promise.all(k.map(function(x){return caches.delete(x)}))}))}catch(e){}try{a.push(navigator.serviceWorker.getRegistrations().then(function(g){return Promise.all(g.map(function(x){return x.unregister()}))}))}catch(e){}Promise.all(a).catch(function(){}).then(function(){location.replace(location.pathname+'?u='+Date.now())})}],['Close',function(){d.style.display='none'}]].forEach(function(b){var e=document.createElement('button');e.textContent=b[0];e.onclick=b[1];e.style.cssText='display:block;margin:8px 0;padding:12px 16px;border-radius:12px;border:1px solid #555;background:#222;color:#fff;font:15px -apple-system,sans-serif';d.appendChild(e)});
+(document.body||document.documentElement).appendChild(d)}d.style.display='block';document.getElementById('errt').textContent+=msg+'\n'}catch(x){}}
+window.__showErr=show;
+window.addEventListener('error',function(e){if(e&&e.target&&e.target!==window)return;show((e.message||'error')+' (line '+e.lineno+')')});
+window.addEventListener('unhandledrejection',function(e){if(!window.__ready){var r=e.reason;show('Startup problem: '+((r&&r.message)||r))}});
+})();
 </script>
 <noscript>This app needs JavaScript turned on.</noscript>
 <main id="main"></main>
@@ -90,7 +99,7 @@ const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 let S={theme:'auto',acc:'#1ed760',shrink:true,kbps:96,speed:1,sleep:0,shuf:true,rep:'all',cov:true,ask:true,sort:'new',auto:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('tn')||'{}'))}catch(e){}
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){}};
-const VER='2026-12-09 playfix';
+const VER='2026-12-09 grok1';
 const D={P:[],T:[],tab:'lib',sub:'songs',v:null,q:'',sqv:'',cur:null,ord:[],pos:-1,ctx:[],res:null,it:null,nid:1,url:null,errs:0};
 try{D.P=JSON.parse(localStorage.getItem('tnp')||'[]')}catch(e){}
 const spl=()=>{try{localStorage.setItem('tnp',JSON.stringify(D.P))}catch(e){}};
@@ -571,7 +580,7 @@ document.addEventListener('click',e=>{if(Date.now()-(D.sw||0)<350)return;const b
  else if(a=='fix')fixAll();
  else if(a=='fixre'){D.T.forEach(t=>t.fx=0);fixAll(true)}
  else if(a=='fix1'){const t=ed.t;$('#modal').hidden=true;ed=null;toast('Looking it up…');fixOne(t,true).then(h=>{ui();draw();toast((h?'Updated. ':'No match found. ')+(D.log||''))}).catch(e=>toast('Lookup failed. '+(e&&e.log?e.log.join(' · '):'Check your connection.')))}
- else if(a=='upd'){toast('Updating…');Promise.all([caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))),navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(g=>Promise.all(g.map(x=>x.unregister()))):0]).catch(()=>{}).then(()=>location.reload())}
+ else if(a=='upd'){toast('Updating…');Promise.all([caches.keys().then(k=>Promise.all(k.map(x=>caches.delete(x)))),navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(g=>Promise.all(g.map(x=>x.unregister()))):0]).catch(()=>{}).then(()=>location.replace(location.pathname+'?u='+Date.now()))}
  else if(a=='newpl'){const n=prompt('Playlist name');if(n&&n.trim()){D.P.push({id:Date.now(),name:n.trim(),ids:[]});spl();draw()}}
  else if(a=='pl'){D.v={k:'pl',v:id};D.q='';draw();$('#main').scrollTop=0}
  else if(a=='plren'){const p=D.P.find(p=>p.id==D.v.v),n=prompt('Rename playlist',p.name);if(n&&n.trim()){p.name=n.trim();spl();draw()}}
@@ -628,11 +637,18 @@ document.addEventListener('touchend',e=>{const el=sw0;sw0=null;if(!el)return;con
 let ty=null;$('#np').addEventListener('touchstart',e=>{ty=e.touches[0].clientY},{passive:true});
 $('#np').addEventListener('touchend',e=>{if(ty!=null&&e.changedTouches[0].clientY-ty>120&&$('#np').scrollTop<=0)$('#np').hidden=true;ty=null});
 
-(async()=>{theme();
- try{D.T=(await db('readonly',s=>s.getAll()))||[];D.T.sort((a,b)=>a.id-b.id);D.nid=D.T.reduce((m,t)=>Math.max(m,t.id),0)+1}
- catch(e){toast('Storage is blocked in this browser. Songs will not be kept.')}
- persistReq();au.defaultPlaybackRate=+S.speed;draw();
- if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})})();
+(async()=>{
+ try{theme()}catch(e){}
+ try{au.defaultPlaybackRate=+S.speed}catch(e){}
+ try{$('#main').innerHTML='<div class="empty"><div class="big2">&#9835;</div><p>Loading your library…</p></div>'}catch(e){}
+ try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(()=>{})}catch(e){}
+ const safeDraw=()=>{try{draw()}catch(e){window.__showErr&&window.__showErr('Could not draw the screen: '+(e&&e.message||e))}};
+ const load=async()=>{const got=(await db('readonly',s=>s.getAll()))||[];const keep=D.T.filter(x=>!got.some(y=>y.id===x.id));D.T=got.concat(keep);D.T.sort((a,b)=>a.id-b.id);D.nid=Math.max(D.nid,D.T.reduce((m,t)=>Math.max(m,t.id),0)+1)};
+ const lp=load();
+ const first=await Promise.race([lp.then(()=>'ok',()=>'err'),new Promise(r=>setTimeout(()=>r('slow'),6000))]);
+ if(first=='err')toast('Storage is blocked in this browser. Songs will not be kept.');
+ if(first=='slow'){D.nid=Math.max(D.nid,Date.now());toast('Your library is slow to open. Still trying…');lp.then(()=>{safeDraw();toast('Library loaded')},()=>toast('Could not open your library. Close and reopen the app.'))}
+ persistReq();safeDraw();window.__ready=true})();
 </script>
 </body>
 </html>
