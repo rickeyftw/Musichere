@@ -1,5 +1,7 @@
-// Tunes service worker. Network first (so updates always arrive), cache fallback (so it works offline).
-const C='musichere-v1',I='tunes-img',F=['./','index.html','icon.png','manifest.json'];
+// Tunes service worker. Network first (updates always arrive), cache fallback (works offline).
+// YouTube / Google video traffic is never intercepted or cached.
+const C='musichere-v2',I='tunes-img',F=['./','index.html','icon.png','manifest.json'];
+const NOCACHE=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com|ggpht\.com|googleusercontent\.com|google\.com|gstatic\.com|googleapis\.com|doubleclick\.net|noembed\.com)$/i;
 self.addEventListener('install',e=>{e.waitUntil(
  caches.open(C).then(c=>Promise.all(F.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
 self.addEventListener('activate',e=>{e.waitUntil(
@@ -8,6 +10,8 @@ self.addEventListener('fetch',e=>{
  const r=e.request;
  if(r.method!=='GET'||r.headers.has('range'))return;
  const u=new URL(r.url);
+ if(u.protocol!=='http:'&&u.protocol!=='https:')return;
+ if(NOCACHE.test(u.hostname))return;
  if(u.origin!==location.origin){
   if(r.destination==='image')e.respondWith(caches.open(I).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok||x.type==='opaque')c.put(r,x.clone()).catch(()=>{});return x}))));
   return}
