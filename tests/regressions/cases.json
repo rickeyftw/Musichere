@@ -1,0 +1,194 @@
+{
+ "_readme": "Every bug report ever received becomes a permanent case here. Add a case (and a runner step in run.mjs if it needs a new kind of check) in the same commit as the fix. release.sh refuses to push if any case fails.",
+ "reports": {
+  "T-SY43ST": {
+   "from": "grok8",
+   "text": "Unable to find, why? Fix it",
+   "file": "Wolf Alice-Smile",
+   "artist": "Lagu Pre Studio",
+   "album": "Unknown album",
+   "src": "Wolf Alice-Smile (Audio).mp34095739",
+   "dur": 165,
+   "expect": {
+    "title": "Smile",
+    "artist": "Wolf Alice",
+    "album": "blue weekend"
+   },
+   "cause": "filename 'Artist-Title' without spaces and a channel name in the artist tag; MusicBrainz 503 not retried"
+  },
+  "T-8PQ5Y7": {
+   "from": "grok8",
+   "text": "Broken id and updating",
+   "file": "Playboi Carti - Sky",
+   "artist": "Playboi Carti",
+   "album": "Whole Lotta Red",
+   "dur": 193,
+   "expect": {
+    "title": "Sky",
+    "artist": "Playboi Carti",
+    "album": "whole lotta red"
+   },
+   "cause": "'Artist - Title' filename taken as the title; AcoustID key sent to the wrong box"
+  },
+  "T-TE2R9E": {
+   "from": "grok8",
+   "text": "No lyrics found, poor song identification here too",
+   "file": "Wolf Alice-Smile",
+   "artist": "Lagu Pre Studio",
+   "dur": 165,
+   "cause": "lyrics searched with the messy name; Edit info search race (ed.hits on a closed sheet); Wikipedia photo at a width Wikimedia refuses"
+  },
+  "T-SFS7G5": {
+   "from": "grok9",
+   "text": "Information fill failure, figure out why and fix source issue",
+   "file": "Half in Red",
+   "artist": "Grommet",
+   "album": "Half in Red - Single",
+   "cause": "bare-name Wikipedia page (eyelet 'grommet') and the first same-named MusicBrainz artist (empty NZ record); skeleton never timed out"
+  }
+ },
+ "filenames": [
+  [
+   "Playboi Carti - Sky",
+   "Playboi Carti",
+   "Sky",
+   "Playboi Carti"
+  ],
+  [
+   "01 Drake - Nice For What (Official Audio)",
+   "Unknown artist",
+   "Nice For What",
+   "Drake"
+  ],
+  [
+   "SICKO MODE",
+   "Travis Scott ft. Drake",
+   "SICKO MODE (feat. Drake)",
+   "Travis Scott"
+  ],
+  [
+   "Bohemian_Rhapsody_[fJ9rUzIMcZQ].mp3",
+   "Queen",
+   "Bohemian Rhapsody",
+   "Queen"
+  ],
+  [
+   "Rich Flex [Lyrics] (320kbps)",
+   "Drake",
+   "Rich Flex",
+   "Drake"
+  ],
+  [
+   "7 Rings",
+   "Ariana Grande",
+   "7 Rings",
+   "Ariana Grande"
+  ],
+  [
+   "03. Ariana Grande – positions (Visualizer) HQ",
+   "Unknown artist",
+   "Positions",
+   "Ariana Grande"
+  ],
+  [
+   "Save Your Tears (Remix) ft. Ariana Grande",
+   "The Weeknd",
+   "Save Your Tears (feat. Ariana Grande) (Remix)",
+   "The Weeknd"
+  ],
+  [
+   "Kanye West: Stronger",
+   "Kanye West",
+   "Stronger",
+   "Kanye West"
+  ],
+  [
+   "Stay featuring Justin Bieber",
+   "The Kid LAROI",
+   "Stay (feat. Justin Bieber)",
+   "The Kid LAROI"
+  ],
+  [
+   "22",
+   "Taylor Swift",
+   "22",
+   "Taylor Swift"
+  ],
+  [
+   "Wolf Alice-Smile",
+   "Lagu Pre Studio",
+   "Smile",
+   "Wolf Alice",
+   "Wolf Alice-Smile (Audio).mp34095739"
+  ],
+  [
+   "Smile",
+   "Lagu Pre Studio",
+   "Smile",
+   "Wolf Alice",
+   "Wolf Alice-Smile (Audio).mp34095739"
+  ],
+  [
+   "Jay-Z",
+   "Unknown artist",
+   "Jay-Z",
+   "Unknown artist"
+  ]
+ ],
+ "artists": [
+  {
+   "name": "Bush",
+   "desc": "band",
+   "text": "English|rock"
+  },
+  {
+   "name": "Live",
+   "desc": "band",
+   "text": "rock|Pennsylvania|York"
+  },
+  {
+   "name": "Yes",
+   "desc": "band",
+   "text": "progressive|rock|English"
+  },
+  {
+   "name": "Low",
+   "desc": "band|duo|trio",
+   "text": "slowcore|indie|Duluth|Minnesota|American"
+  },
+  {
+   "name": "Cream",
+   "desc": "band|group",
+   "text": "rock|blues|Clapton"
+  },
+  {
+   "name": "Muse",
+   "desc": "band",
+   "text": "rock|English|Teignmouth"
+  },
+  {
+   "name": "Train",
+   "desc": "band",
+   "text": "rock|San Francisco|American"
+  },
+  {
+   "name": "Hole",
+   "desc": "band",
+   "text": "rock|Courtney Love|American"
+  },
+  {
+   "name": "Sublime",
+   "desc": "band",
+   "text": "ska|rock|Long Beach|American"
+  },
+  {
+   "name": "Grommet",
+   "hint": {
+    "title": "Half in Red",
+    "album": "Half in Red - Single"
+   },
+   "desc": "",
+   "text": ""
+  }
+ ]
+}
