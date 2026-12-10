@@ -934,7 +934,14 @@ html:not(.bugon9) .sbug,html:not(.bugon9) .bugb{display:none!important}
 
 /* grok10: settings selects stay readable over a busy photo background */
 .sr select{background-color:var(--bg2,var(--bg1))!important}
+/* ===== grok11: fill the screen in the Home Screen app =====
+   iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
+   when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
+   installed app html and body are 100vh; in a browser tab they stay 100%. */
+@media (display-mode: standalone),(display-mode: fullscreen){html,html body{height:100vh!important;min-height:100vh!important}}
+html.sa11,html.sa11 body{height:100vh!important;min-height:100vh!important}
 </style>
+<script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
 </head>
 <body>
 <script>
@@ -986,7 +993,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-10 grok10';
+const VER='2026-12-10 grok11';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};
@@ -3076,8 +3083,11 @@ const draw9=draw;draw=function(){draw9();ytFree9();if(D.tab=='home'){clearTimeou
 const ui9=ui;ui=function(){ui9();urlGC9()};
 /* ---- iOS letterbox: better detection + a record for bug reports ---- */
 function fit9(){try{const R=document.documentElement,W=innerWidth,H=innerHeight,sh=screen.height||0,gap=Math.round(sh-H);let sa=navigator.standalone===true;try{sa=sa||matchMedia('(display-mode: standalone)').matches}catch(e){er10(e,'fit9@3041')}
- if(sa&&H>W&&gap>=20&&gap<=140)R.classList.add('lbx');D.fit9={sa,W,H,sw:screen.width,sh,gap,vv:window.visualViewport?Math.round(visualViewport.height):null,lbx:R.classList.contains('lbx')}}catch(e){er10(e,'fit9@3042')}}
+ R.classList.toggle('lbx',!!(sa&&H>W&&gap>=20&&gap<=140));D.fit9={sa,W,H,sw:screen.width,sh,gap,vv:window.visualViewport?Math.round(visualViewport.height):null,lbx:R.classList.contains('lbx')}}catch(e){er10(e,'fit9@3042')}}
 ['resize','orientationchange','pageshow'].forEach(ev=>addEventListener(ev,()=>setTimeout(fit9,0)));fit9();
+/* grok11: iOS starts a Home Screen app one status bar short (812 of 874pt) and only grows it when the root is taller than that (html/body 100vh, set in <head>). Re-check while it grows. */
+try{window.visualViewport&&visualViewport.addEventListener('resize',()=>setTimeout(fit9,0),{passive:true})}catch(e){er10(e,'fit11')}
+[250,700,1400,3000].forEach(ms=>setTimeout(fit9,ms));
 /* ---- key fields: paste, show, AcoustID wrong-box help ---- */
 function acidHint9(){return '<div id="acidh9">'+(!String(S.acidApp||'').trim()&&String(S.acidUser||'').trim()?'<div class="kh9">That looks like it’s in the wrong box. Move it to API key.<br><button class="chip" data-a="acidmv">Use it as the API key</button></div>':'')+'</div>'}
 const kstTxt9=kstTxt;kstTxt=function(svc){if(svc==='acid'&&!String(S.acidApp||'').trim()&&String(S.acidUser||'').trim())return 'Your key is in the User key box. Move it to API key.';return kstTxt9(svc)};
