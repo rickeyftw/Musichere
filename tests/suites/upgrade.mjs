@@ -186,7 +186,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  ok(Array.isArray(R)&&R[0]&&/here comes the sun/i.test(R[0][0])&&R[0][3]&&R[0][2]===93,'live LRCLIB search finds the song and confirms the line in its lyrics '+JSON.stringify(R).slice(0,200));
 
  // ===================== grok6 checks =====================
- await ctx.route(/lrclib\.net\/api\/get/,rt=>ful(rt,{trackName:'Smile',artistName:'Wolf Alice',plainLyrics:'one\ntwo\nthree',syncedLyrics:'[00:00.50] Line one\n[00:02.00] Line two\n[00:04.00] Line three',instrumental:false}));
+ await ctx.route(/lrclib\.net\/api\/get/,rt=>{const u=new URL(rt.request().url());ful(rt,{trackName:u.searchParams.get('track_name')||'Smile',artistName:u.searchParams.get('artist_name')||'Wolf Alice',plainLyrics:'one\ntwo\nthree',syncedLyrics:'[00:00.50] Line one\n[00:02.00] Line two\n[00:04.00] Line three',instrumental:false})});
  await ev(()=>{closeModal();const n=document.getElementById('np');if(!n.hidden)act('npc',{},document.body,null)});
  await pg.click('#nav button[data-v=home]');await pg.waitForTimeout(500);
  R=await ev(()=>({nav:[...document.querySelectorAll('#nav [data-a=tab]')].map(b=>b.dataset.v),hero:!!document.querySelector('.hero'),qa:document.querySelectorAll('.qa button').length,rails:[...document.querySelectorAll('.rh h2')].map(h=>h.textContent),tab:document.body.dataset.tab,emoji:((document.getElementById('main').innerText+document.getElementById('nav').innerText).match(/[\u2600-\u27BF\u{1F300}-\u{1FAFF}]/gu)||[]).join('')}));
