@@ -34,7 +34,7 @@ step() { # name, engine, command...
   n="$1"; e="$2"; shift 2
   if [ "$e" = "chromium" ]; then FORCE_ENGINE=chromium; else FORCE_ENGINE=webkit; fi; export FORCE_ENGINE
   printf '%-34s' "$n [$e]"
-  if timeout 1500 "$@" > "$LOGS/$n-$e.log" 2>&1; then echo ok; PASSED=$((PASSED+1)); else echo FAILED; FAILED="$FAILED '$n/$e'"; tail -12 "$LOGS/$n-$e.log" | sed 's/^/      /'; cp "$LOGS/$n-$e.log" "$OUT/FAILED-$(echo "$n" | tr ' ' '_')-$e.log" 2>/dev/null; fi
+  if timeout 900 "$@" > "$LOGS/$n-$e.log" 2>&1; then echo ok; PASSED=$((PASSED+1)); else echo FAILED; FAILED="$FAILED '$n/$e'"; tail -12 "$LOGS/$n-$e.log" | sed 's/^/      /'; cp "$LOGS/$n-$e.log" "$OUT/FAILED-$(echo "$n" | tr ' ' '_')-$e.log" 2>/dev/null; fi
 }
 echo "== Tunes release gate: $(git rev-parse --short HEAD) =="
 if [ -n "$(git status --porcelain | grep -v 'tests/out/')" ]; then echo "working tree is not clean: commit first"; git status --short | head; exit 2; fi
