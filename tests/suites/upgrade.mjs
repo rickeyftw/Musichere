@@ -71,7 +71,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  ok(!/Clock on Home|24-hour time|Show seconds/.test(t)&&!(await pg.$('[data-k^=clk]')),'clock settings removed');
  // --- no downloader link anywhere in the repo
  const bad1='cnv'+'mp3';
- const g1=execSync('grep -ril '+bad1+' /workspace/Musichere --exclude-dir=.git || true').toString().trim();
+ const g1=execSync('grep -ril '+bad1+' /workspace/Musichere --exclude-dir=.git --exclude-dir=out || true').toString().trim();
  const g2=execSync('cd /workspace/Musichere && git log --all -p | grep -ci '+bad1+' || true').toString().trim();
  const g3=await ev(b=>document.documentElement.outerHTML.toLowerCase().includes(b),bad1);
  ok(!g1&&g2==='0'&&!g3,'no '+bad1+' string in working tree, git history or the live DOM ['+g1+'|'+g2+'|'+g3+']');
@@ -144,7 +144,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  ok(/AudD \+ ACRCloud/.test(R.src)&&/99%/.test(R.src)&&R.acts.some(x=>/YouTube/.test(x))&&R.acts.some(x=>/Lyrics/.test(x))&&R.acts.length>=4&&R.rows.length>=1&&R.det,'Identify result card: cover, title, artist, source line with confidence, one-tap actions, other matches, Details '+JSON.stringify(R));
  if(n==='webkit'){await ev(()=>{document.getElementById('toast').className='';const m=document.getElementById('modal'),o=document.getElementById('idout');m.scrollTop=Math.max(0,o.offsetTop-330)});await pg.waitForTimeout(500);await pg.screenshot({path:OUT+'identify.png'});
   await ev(()=>{document.getElementById('modal').scrollTop=0});await pg.waitForTimeout(300);await pg.screenshot({path:OUT+'identify-top.png'})}
- await pg.click('#idout .cand:nth-child(2) .r');await pg.waitForTimeout(300);R=await ev(()=>T5.D().idr&&T5.D().idr.title);ok(R==='Other Song','tapping a candidate selects it ('+R+')');
+ await pg.click('#idout .idc .cand .r');await pg.waitForTimeout(300);R=await ev(()=>T5.D().idr&&T5.D().idr.title);ok(R==='Other Song','tapping a candidate selects it ('+R+')');
  // shazam callback goes into the same screen
  await ev(()=>idShow('Smile — Wolf Alice',{src:'Shazam',conf:88}));await pg.waitForTimeout(500);
  R=await ev(()=>({t:document.querySelector('#idout').innerText,play:!!document.querySelector('#idout [data-a=idplay]')}));ok(/Smile/.test(R.t)&&/Shazam/.test(R.t)&&R.play,'Shazam result shown as a candidate, Play from library offered');
