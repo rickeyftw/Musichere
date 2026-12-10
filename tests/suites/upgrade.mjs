@@ -240,7 +240,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  await pg.click('#np .nph .bugb');const r1=await repChk('Now Playing',/^np/);await ev(()=>act6('bclose',{},document.body,null));await pg.waitForTimeout(300);
  await ev(()=>queueView());await pg.waitForTimeout(400);ok(await pg.$('#modal .sbug'),'sheet (Up Next) gets a bug button');await pg.click('#modal .sbug');const r2=await repChk('Up Next sheet',/^sheet:Up Next/);await ev(()=>act6('bclose',{},document.body,null));
  await ev(()=>{const n=document.getElementById('np');if(!n.hidden)act('npc',{},document.body,null)});await pg.waitForTimeout(500);
- await pg.click('#lst .r:nth-child(1) [data-a=menu]');await pg.waitForTimeout(400);await pg.click('#modal [data-a=bug][data-ctx="row:song"]');const r3=await repChk('song row',/^row:song/);
+ await pg.click('#lst .r:nth-child(1) [data-a=menu]');await pg.waitForTimeout(800);await pg.click('#cx10 [data-a=bug][data-ctx="row:song"]');const r3=await repChk('song row',/^row:song/);
  ok(r3.data.context.item&&r3.data.context.item.cover!==undefined&&r3.data.context.item.size>0,'song-row report carries the song metadata '+JSON.stringify(r3.data.context.item));
  // copy full report → block decodes with tools/read-bugs.sh logic
  const blk=await ev(async r=>fullBlock(r),r3);const m3=blk.match(/tunes-report\n([A-Za-z0-9+/=]+)\n/);ok(m3&&JSON.parse(zlib.gunzipSync(Buffer.from(m3[1],'base64')).toString()).sid===r3.sid,'Copy full report block decodes (gzip+base64), '+blk.length+' chars');

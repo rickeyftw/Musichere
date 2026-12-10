@@ -13,7 +13,7 @@ await pg.goto(U);await W(1200);
 await ev(async L=>{const n=8000*20,b=new ArrayBuffer(44+n*2),v=new DataView(b),Wt=(o,t)=>[...t].forEach((c,i)=>v.setUint8(o+i,c.charCodeAt(0)));Wt(0,'RIFF');v.setUint32(4,36+n*2,true);Wt(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,8000,true);v.setUint32(28,16000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);Wt(36,'data');v.setUint32(40,n*2,true);const w=new Blob([b],{type:'audio/wav'});
  const db=await new Promise((ok,no)=>{const r=indexedDB.open('tunes',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)});
  await new Promise((ok,no)=>{const tx=db.transaction('t','readwrite');L.forEach((x,i)=>tx.objectStore('t').put({id:i+1,title:x[0],artist:x[1],album:x[2],blob:w,size:w.size,fx:1,chk:i==2?1:0,dur:20,added:Date.now()-i}));tx.oncomplete=ok;tx.onerror=()=>no(tx.error)});db.close();
- localStorage.setItem('tn',JSON.stringify({auto:false,onb:1,theme:'dark'}));localStorage.setItem('tn9ob','1');localStorage.setItem('tn10v','1');localStorage.setItem('tn10wd','2500');localStorage.setItem('tnp',JSON.stringify([{id:11,name:'Gym',ids:[1]}]))},SEED);
+ localStorage.setItem('tn',JSON.stringify({auto:false,onb:1,theme:'dark'}));localStorage.setItem('tn9ob','1');localStorage.setItem('tn10v','1');localStorage.setItem('tn10wd','1500');localStorage.setItem('tnp',JSON.stringify([{id:11,name:'Gym',ids:[1]}]))},SEED);
 await pg.route(/^https?:\/\/(?!localhost)/,()=>{});   // every external request hangs forever
 await pg.reload();await W(2500);
 const reset=()=>ev(()=>{try{cxClose()}catch(e){}try{closeModal()}catch(e){}try{apClose()}catch(e){}$('#np').hidden=true;D.v=null;D.sel=null;D.q=''});

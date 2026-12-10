@@ -75,7 +75,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  await pg.click('#nav [data-v=find]');await pg.waitForTimeout(300);await pg.fill('#sq','smi');await pg.waitForTimeout(300);R=await ev(()=>document.querySelectorAll('#sloc [data-a=splay]').length);ok(R>=1,'Search shows live library matches ('+R+')');if(R){await pg.click('#sloc [data-a=splay]');await pg.waitForTimeout(500);ok(await ev(()=>byId(D.cur).title)==='Smile','tapping a library match plays it')}
  // delete (with confirm) from the song menu
  await reset();await ev(()=>{D.tab='lib';D.sub='songs';D.v=null;draw()});await pg.waitForTimeout(300);const n0=await ev(()=>D.T.length);
- await pg.click('#lst .r:last-child [data-a=menu]');await pg.waitForTimeout(400);await pg.click('#modal [data-a=mdel]');await pg.waitForTimeout(900);const n1=await ev(()=>D.T.length);R=await state();
+ await pg.click('#lst .r:last-child [data-a=menu]');await pg.waitForTimeout(800);await pg.click('#cx10 [data-a=mdel]');await pg.waitForTimeout(900);const n1=await ev(()=>D.T.length);R=await state();
  ok(n1===n0-1&&R.md&&R.top==='main','delete from the song menu removes one song and closes the sheet '+n0+'→'+n1+' '+JSON.stringify(R));
  R=await state();ok(R.md&&R.np&&R.ap&&!R.ov&&R.top==='main','no stuck overlay or scroll lock after the sweep '+JSON.stringify(R));
  ok(issues.length===0,'button sweep: '+clicked+' controls tapped, issues: '+(issues.length?issues.join(' || '):'none'));

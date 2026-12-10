@@ -903,7 +903,7 @@ html:not(.bugon9) .sbug,html:not(.bugon9) .bugb{display:none!important}
 #cx10[hidden]{display:none}
 .cxb{position:absolute;inset:0;background:rgba(0,0,0,.34);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
 .cxst{position:absolute;display:flex;flex-direction:column;gap:10px;will-change:transform}
-.cxm,.cxp{position:relative;border-radius:16px;color:var(--fg);background:rgba(38,38,42,.74);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),inset 0 .5px 0 rgba(255,255,255,.28),0 24px 64px rgba(0,0,0,.42),0 2px 12px rgba(0,0,0,.22);overflow:hidden;will-change:transform,opacity}
+.cxm,.cxp{position:relative;border-radius:16px;color:var(--fg);background:rgba(34,34,38,.86);-webkit-backdrop-filter:blur(30px) saturate(180%);backdrop-filter:blur(30px) saturate(180%);box-shadow:inset 0 0 0 .5px rgba(255,255,255,.2),inset 0 .5px 0 rgba(255,255,255,.28),0 24px 64px rgba(0,0,0,.42),0 2px 12px rgba(0,0,0,.22);overflow:hidden;will-change:transform,opacity}
 .cxp{border-radius:18px;box-shadow:inset 0 0 0 .5px rgba(255,255,255,.22),0 30px 80px rgba(0,0,0,.5)}
 .cxpv{display:flex;gap:12px;align-items:center;padding:12px}.cxpv .a{width:76px;height:76px;border-radius:12px;flex:none;object-fit:cover}
 .cxpv b{font-size:17px;font-weight:600;letter-spacing:-.43px;line-height:22px;display:block;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}.cxpv small{display:block;font-size:14px;opacity:.7}
@@ -3606,7 +3606,7 @@ function apHtml(R,loading){const grp=R.type=='Group',ph=(R.photos||(R.wp&&R.wp.i
  if(b&&b.x)bioH='<div class="card">'+(b.d?'<small>'+E(b.d)+'</small>':'')+'<p class="bx" id="apx">'+E(b.x)+'</p>'+(b.u?'<a href="'+E(b.u)+'" target="_blank" rel="noopener">Read more on '+E(b.s||'the web')+'</a>':'')+(b.s&&b.s!=='Wikipedia'?'<small class="t3 bs10">From '+E(b.s)+'</small>':'')+'</div>';
  else if(loading)bioH='<div class="card sk"><i></i><i></i><i></i></div>';
  else{const f=[R.origin||R.country?'from '+(R.origin||R.country):'',R.albums.length?R.albums.length+' release'+(R.albums.length==1?'':'s'):'',R.fans?nfmt10(R.fans)+' fans on Deezer':''].filter(Boolean);
-  bioH='<div class="card nb10"><b>Not much is known about '+E(R.name)+' yet</b><p class="mut">'+(f.length?'Here is what we found: '+E(f.join(' · '))+'.':'No biography turned up in MusicBrainz, Wikipedia, Apple Music, Deezer or Genius.')+'</p></div>'}
+  bioH='<div class="card nb10"><b>Not much is known about '+E(R.name)+' yet</b><p class="mut">'+(f.length?'Here is what we found: '+E(f.join(' · '))+'.':'No biography turned up in MusicBrainz, Wikipedia, Apple Music, Deezer or Genius.')+'</p><button class="chip" data-a="retry10">Try again</button></div>'}
  const tops=R.tops&&R.tops.length?'<h3 class="sec">Popular songs</h3><div class="card tp10">'+R.tops.slice(0,5).map((x,i)=>'<a class="tr10" href="'+E(x.u||'#')+'" target="_blank" rel="noopener"><span class="n10">'+(i+1)+'</span><span class="g1"><b>'+E(x.t)+'</b>'+(x.al?'<small>'+E(x.al)+'</small>':'')+'</span></a>').join('')+'</div>':'';
  const dg=R.albums&&R.albums.length?'<h3 class="sec">Discography</h3><div class="dg10">'+R.albums.slice(0,24).map(a=>'<a class="al10" href="'+E(a.u||'#')+'" target="_blank" rel="noopener">'+(a.c?'<img src="'+E(a.c)+'" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'a ph\'}))">':'<span class="a ph" style="background:hsl('+hue(a.t)+' 35% 38%)"></span>')+'<b>'+E(a.t)+'</b><small>'+E([a.y,a.k].filter(Boolean).join(' · '))+'</small></a>').join('')+'</div>':'';
  const lk=LKO10.filter(k=>R.links[k]).map(k=>'<a class="chip" href="'+E(R.links[k])+'" target="_blank" rel="noopener">'+LKN10[k]+'</a>').join('')+(R.spSearch?'<a class="chip" href="'+E(R.spSearch)+'" target="_blank" rel="noopener">Spotify</a>':'')+(R.ytSearch?'<a class="chip" href="'+E(R.ytSearch)+'" target="_blank" rel="noopener">YouTube</a>':'');
@@ -3628,7 +3628,7 @@ apOpen=function(name,force){if(!name)return;if(!$('#modal').hidden)closeModal();
 bio=async function(name){const R=await arGet(name);const p=bio10(R);if(!p)throw 0;return{d:p.d,x:p.x,u:p.u,t:''}};
 loadBio=function(){const v=D.v,b=$('#bio');if(!b||!v||v.k!='artist'||unk(v.v))return;const nm=v.v;
  const done=h=>{if(D.v===v&&$('#bio'))$('#bio').innerHTML=h};
- const show=R=>{const p=bio10(R);done(p&&p.x?'<div class="card">'+(p.d?'<small>'+E(p.d)+'</small>':'')+'<p class="bx">'+E(p.x)+'</p>'+(p.u?'<a href="'+E(p.u)+'" target="_blank" rel="noopener">Read more on '+E(p.s)+'</a>':'')+'</div>':'<div class="card nb10"><b>Not much is known about '+E(nm)+' yet</b><p class="mut">Open About the artist for links, releases and popular songs.</p></div>')};
+ const show=R=>{const p=bio10(R);done(p&&p.x?'<div class="card">'+(p.d?'<small>'+E(p.d)+'</small>':'')+'<p class="bx">'+E(p.x)+'</p>'+(p.u?'<a href="'+E(p.u)+'" target="_blank" rel="noopener">Read more on '+E(p.s)+'</a>':'')+'</div>':'<div class="card nb10"><b>Not much is known about '+E(nm)+' yet</b><p class="mut">Open About the artist for links, releases and popular songs.</p><button class="chip" data-a="retry10">Try again</button></div>')};
  if(!b.firstChild&&navigator.onLine)b.innerHTML='<div class="sk9 h"></div><div class="sk9 w8"></div><div class="sk9"></div><div class="sk9 w6"></div>';
  if(!navigator.onLine){done('');return}
  const hard=setTimeout(()=>{const e=$('#bio');if(e&&e.querySelector('.sk9'))show({name:nm,albums:[],links:{},src:[]})},22000);
@@ -3638,9 +3638,9 @@ loadBio=function(){const v=D.v,b=$('#bio');if(!b||!v||v.k!='artist'||unk(v.v))re
 /* ===== grok10 safeguards: nothing stays loading, verified data only, no silent failures ===== */
 const WDSEL10='.card.sk,.fc9.sk,.sk9,.lm10,.spin9,.busy9',WDTX10=/^(Searching|Looking up|Loading(?! more)|Checking|Identifying|Listening|Finding)[^\n]{0,60}(…|\.\.\.)$/,WDT10=new Map();
 function wdMs10(){let v=0;try{v=+localStorage.getItem('tn10wd')||0}catch(e){er10(e,'wdMs')}return v||30000}
-function wdStuck10(el,txt){try{const where=whereNow();ev10({src:'ui',err:'still loading',p:where});
-  if(txt){el.innerHTML='Couldn’t finish. <button class="lnk" data-a="retry10">Retry</button>'}
-  else{const pr=el.parentElement,box=el.closest('.card')||(el.matches('.sk9')&&pr&&[...pr.children].every(x=>x.matches('.sk9'))?pr:el),c=document.createElement('div');c.className='card nb10 wd10';c.innerHTML='<b>Couldn’t load this</b><p class="mut">It took too long. Check your connection, then try again.</p><button class="chip" data-a="retry10">Retry</button>';box.replaceWith(c)}
+function wdStuck10(el,txt){try{if(!el.isConnected||el.closest('.wd10'))return;const where=whereNow();ev10({src:'ui',err:'still loading',p:where});
+  if(txt){const pv=el.previousElementSibling;if(pv&&pv.classList.contains('wd10')){el.remove();return}el.innerHTML='Couldn’t finish. <button class="lnk" data-a="retry10">Retry</button>'}
+  else{const pr=el.parentElement,box=el.closest('.card')||(el.matches('.sk9')&&pr&&[...pr.children].every(x=>x.matches('.sk9'))?pr:el),c=document.createElement('div');c.className='card nb10 wd10';c.innerHTML='<b>Couldn’t load this</b><p class="mut">It took too long. Check your connection, then try again.</p><button class="chip" data-a="retry10">Retry</button>';const nx=box.nextElementSibling;box.replaceWith(c);if(nx&&!nx.children.length&&WDTX10.test(nx.textContent.trim()))nx.remove()}
   auto10('stuck',where,'still loading after '+Math.round(wdMs10()/1000)+' s; replaced with a Retry card')}catch(e){er10(e,'wdStuck')}}
 function wdScan10(){try{if(document.hidden)return;const now=Date.now(),ms=wdMs10(),els=[],seen=new Set();
   ['#main','#modal','#ap','#np'].forEach(s=>{const r=document.querySelector(s);if(!r||r.hidden)return;r.querySelectorAll(WDSEL10).forEach(e=>{if(!e.closest('#toast,.wd10'))els.push([e,0])});r.querySelectorAll(s=='#main'?'.mut,.card p':'p,small,span,div,h3').forEach(e=>{if(!e.children.length&&e.textContent.length<80&&!e.closest('#toast,.wd10')&&WDTX10.test(e.textContent.trim()))els.push([e,1])})});
@@ -3687,7 +3687,9 @@ function cxEl(){let e=$('#cx10');if(e)return e;e=document.createElement('div');e
  e.addEventListener('touchend',()=>{if(y0==null)return;const st=e.querySelector('.cxst');y0=null;if(dy>70&&(!sc||sc.scrollTop<=0)){D.sw=Date.now();cxClose()}else if(dy>0){st.style.transition='transform .3s var(--spr)';st.style.transform='';setTimeout(()=>{st.style.transition=''},320)}dy=0},{passive:true});
  return e}
 function cxSub(on){const e=cxEl(),m=e.querySelector('.cxmain'),s=e.querySelector('.cxsub');if(!m||!s)return;const mv=(el,f,t,h)=>{const a=el.animate([{transform:'translate3d('+f+',0,0)',opacity:f=='0'?1:.0},{transform:'translate3d('+t+',0,0)',opacity:t=='0'?1:0}],{duration:RM()?1:360,easing:RM()?'ease':'cubic-bezier(.2,.9,.25,1)',fill:'both'});return a};
- if(on){s.hidden=false;mv(s,'100%','0');mv(m,'0','-28%')}else{const a=mv(s,'0','100%');mv(m,'-28%','0');a.finished.then(()=>{if(!CX10.sub)s.hidden=true},()=>{})}CX10.sub=on}
+ if(on){s.hidden=false;mv(s,'100%','0');mv(m,'0','-28%')}else{const a=mv(s,'0','100%');mv(m,'-28%','0');a.finished.then(()=>{if(!CX10.sub)s.hidden=true},()=>{})}CX10.sub=on;
+ const hd=()=>{if(on){m.style.position='absolute';m.style.left='0';m.style.right='0';m.style.top='0';s.style.position='relative';s.style.inset='auto'}else{m.style.position='';s.style.position='';s.style.inset=''}};
+ hd()}
 function cxClose(){if(!CX10.open)return;CX10.open=false;const e=$('#cx10');if(!e)return;const fin=()=>{clearTimeout(CX10.tm);e.hidden=true;const st=e.querySelector('.cxst');st.innerHTML='';st.style.transform='';CX10.anims=[];CX10.sub=false;ytShow()};
  if(!CX10.anims.length){fin();return}CX10.anims.forEach(a=>{try{a.playbackRate=-1;a.play()}catch(x){er10(x,'cxClose')}});Promise.all(CX10.anims.map(a=>a.finished.catch(()=>0))).then(fin);CX10.tm=setTimeout(fin,900)}
 function cxShow(html,o){const e=cxEl(),st=e.querySelector('.cxst'),bk=e.querySelector('.cxb');clearTimeout(CX10.tm);CX10.anims.forEach(a=>{try{a.cancel()}catch(x){er10(x,'cxShow')}});CX10.anims=[];CX10.sub=false;
