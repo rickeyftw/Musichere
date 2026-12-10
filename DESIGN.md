@@ -1,0 +1,101 @@
+# Tunes design system (grok6)
+
+Tunes is a personal music player that lives on the phone. The design goal is **calm, legible, and fast**. Your music is the content, and the interface stays out of its way. Every screen answers one question: *what do I want to hear right now?* Everything else sits one tap deeper.
+
+## 1. Research basis
+
+| Source | What we took |
+|---|---|
+| Apple Human Interface Guidelines: Accessibility | Minimum hit target 44×44 pt. Text contrast at least 4.5:1 (3:1 for large text), and aim for 7:1 on small custom text in dark mode. About 12 pt between controls. |
+| HIG: Typography (iOS text styles) | Large Title 34/41, Title 1 28/34, Title 2 22/28, Title 3 20/25, Headline 17 semibold, Body 17/22, Callout 16, Subhead 15, Footnote 13, Caption 12/11. |
+| HIG: Tab bars, iOS 26 Liquid Glass | Five or fewer tabs. Search can sit at the trailing end as its own button. The Music MiniPlayer is a tab-bar accessory. Glass is a functional layer for controls and navigation, never for content, and it is used sparingly. Controls are capsules or circles that nest inside the device's corner radius. |
+| Apple Music | Large-title screens, a "Home" built from rails, a Now Playing sheet with the controls low in the thumb zone, and lyrics plus queue in a bottom bar. |
+| Spotify Encore | A "system of systems" built on shared tokens (color, type, motion, spacing, accessibility). One source of truth means every component inherits the same rules. |
+| WCAG 2.2 | 1.4.3 contrast (AA), 1.4.11 non-text contrast 3:1, 2.3.3 / prefers-reduced-motion, 2.5.8 target size. |
+
+## 2. Vision and information architecture
+
+* **Home**: what to play now. A hero "Continue listening" card (it shows the current song with live progress), four quick actions (Shuffle all, Identify, Liked, Find music), then rails for Recently played, Liked songs, Playlists, Recently added and YouTube. An empty library shows onboarding instead.
+* **Library**: everything you own. Large title, a search field, segmented filters (Songs, Albums, Artists, Playlists, Liked, YouTube, Needs check), and Play/Shuffle actions.
+* **Search**: one field for everything. Live results from your library as you type, archive.org results when you submit, and links (archive.org, direct audio, YouTube) are recognised. When the field is empty it shows the Identify card and a Browse grid. The old "Archive" tab is merged in here.
+* **Settings**: an index of grouped, icon-tiled rows (Listening, Look, Library, App). Each group opens its own page, so advanced items sit behind disclosure rows. Search settings filters everything.
+* **Now Playing**: a full-screen sheet opened from the mini player. Large HD cover, title and artist, seek bar with ±15 s, transport controls in the thumb zone, and a bottom bar for Lyrics, Artist, Output and Up Next.
+* **Identify** is one tap from Home and from Search.
+* **Report a problem** is a bug button on every screen header, sheet and song menu. It is pre-tagged with where you were.
+
+Every feature is reachable within two taps from a tab or the mini player. The test suite checks this.
+
+## 3. Type
+
+Font stack: `-apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Helvetica Neue", Roboto, "Segoe UI", sans-serif` (SF Pro on iPhone, with optical sizes chosen automatically).
+
+| Role | Size / weight | Use |
+|---|---|---|
+| Large title | 34 / 700, -0.02em | Screen titles |
+| Title 2 | 22 / 700 | Section and rail headings |
+| Headline | 17 / 600 | Row titles, sheet titles |
+| Body | 17 / 400 | Default text |
+| Subhead | 15 / 400–500 | Secondary text in rows and tiles |
+| Footnote | 13 / 400 | Captions, footers |
+| Eyebrow | 12–13 / 600, uppercase, +0.04em | Small labels above titles |
+| Tab label | 10.5 / 600 | Tab bar |
+
+The text-size setting scales everything through `--ts`.
+
+## 4. Color
+
+A curated dark palette, true black first (it saves OLED power and lets artwork glow).
+
+| Token | Dark | Light | Use |
+|---|---|---|---|
+| `--bg` | #000 | #f2f2f7 | Page |
+| `--surf` | #1c1c1e | #fff | Grouped cards |
+| `--surf2` | #2c2c2e | #e5e5ea | Raised fills |
+| `--fg` | #fff | #000 | Primary text (21:1) |
+| `--l2` | #a6a6b0 | #5c5c63 | Secondary text (≥ 7.5:1 on surf) |
+| `--sep` | rgba(84,84,88,.65) | rgba(60,60,67,.3) | 1 px hairlines (0.33 px on 3x screens) |
+| `--acc` | computed | computed | Tint for buttons, sliders, selection |
+| `--onacc` | black or white | black or white | Text on accent, whichever contrasts more |
+
+**Accent.** The accent comes from either the fixed swatch or the playing cover (when "Accent from cover art" is on, the swatches are shown disabled). Either way the color is **clamped**: saturation is kept between 0.5 and 0.9, and lightness is moved until the accent reaches at least 4.5:1 against #2c2c2e (dark) or white (light). All accent surfaces read the single `--acc` variable.
+
+**Custom photo backgrounds** apply only to Home and Now Playing. They always get an automatic scrim (at least 62% black, darker toward the bottom). Grouped cards stay at least 94% opaque, and secondary text brightens to #d9d9de over photos. The tab bar and mini player are 90% opaque. Contrast is verified by pixel sampling against a high-contrast checkerboard photo: at least 4.5:1 for every label on Home, Library, Settings and Now Playing.
+
+## 5. Spacing, radii, elevation
+
+* 8 pt grid: 4 / 8 / 12 / 16 / 20 / 24 / 32. Screen margins 20 pt. Rows 56–64 pt.
+* Radii: xs 6, s 10, m 14, l 20, xl 28, capsule 999 (scaled by the Corner roundness setting). Controls are capsules or circles.
+* Elevation: `--sh1` (cards, artwork) and `--sh2` (sheets, hero art). No stacked shadows.
+* Materials: glass (blur 22 px) only for the tab bar, Search button and mini player. Content never sits on glass.
+* Safe areas: every scroller is padded by tab bar + mini player + bottom safe area, and the header band respects the top safe area.
+
+## 6. Motion
+
+* Animate only `transform` and `opacity` (the tests check all keyframes) so the compositor holds 120 Hz on ProMotion.
+* Durations: 120 ms press, 240 ms small transitions, 380 ms sheets, all with an ease-out curve `cubic-bezier(.2,.8,.2,1)`.
+* Press feedback: scale 0.96.
+* `prefers-reduced-motion` and the in-app Animations setting turn off ambient motion and switch sheet transitions to fades.
+* Blur is pre-rendered into images, never computed live while scrolling.
+
+## 7. Icons
+
+One hand-drawn SVG set (`I6`, 24 px grid, 1.8 px round strokes; filled variants for play, pause, next, previous, filled heart and more). No emoji anywhere in the UI. Placeholder artwork uses a masked note glyph on a neutral gradient.
+
+App icon: a white double note with soft sound bars on a green gradient (light #3be47f to deep #06582c), with a soft top-left highlight. Shipped sizes: 1024 master, 512, 192, 180 (apple-touch-icon) and a 512 maskable version with a 72% safe zone.
+
+## 8. Component rules
+
+* **Header**: eyebrow, large title, trailing circular actions (44 pt) and a bug button.
+* **Rows**: 48 pt artwork, title, subtitle, and a trailing More button (44 pt). Hairline separators are inset to the text.
+* **Rails**: 150 pt square tiles that scroll horizontally, with a "See all" link.
+* **Segmented filters**: capsules that scroll horizontally. The selected one is solid.
+* **Sheets**: rounded top, a title bar with Close or Done on the left, and a bug button on the right.
+* **Settings rows**: 30 pt colored icon tile, label, value, chevron.
+* **Empty states**: an icon in a circle, one sentence, and one primary action.
+* **Buttons**: primary = accent capsule. Secondary = fill capsule. Destructive = red text.
+
+## 9. Bug reports
+
+Each report gets a short id (`T-XXXXXX`) and captures the context (screen, sheet, item metadata), a sanitized DOM snapshot plus layout boxes (screenshots are not reliable in iOS Safari), the viewport and safe areas, overlay and scroll state, audio and YouTube player state, the queue, the last 300 logs and errors with stacks, the last 100 taps, the last 50 network requests (host and path only), service worker and cache state, storage and IndexedDB counts, localStorage key sizes (never values), device info and frame timing. Keys are always redacted.
+
+"Send to GitHub" opens a prefilled issue with a summary plus the full report as gzip+base64 when it fits (about 7.8 KB). Otherwise "Copy full report" gives a block to paste as a comment. No GitHub token ships in the app. `tools/read-bugs.sh` decodes the reports with `gh`.
