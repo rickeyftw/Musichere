@@ -1,6 +1,6 @@
 // Tunes service worker. Network first (updates always arrive), cache fallback (works offline).
 // YouTube / Google video traffic is never intercepted or cached.
-const C='musichere-grok7',I='tunes-img',F=['./','index.html','icon.png','icon-192.png','icon-512.png','apple-touch-icon.png','apple-touch-icon-167.png','apple-touch-icon-152.png','icon-maskable-512.png','favicon-32.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
+const C='musichere-grok8',I='tunes-img',F=['./','index.html','icon.png','icon-192.png','icon-512.png','apple-touch-icon.png','apple-touch-icon-167.png','apple-touch-icon-152.png','icon-maskable-512.png','favicon-32.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
 const NOCACHE=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com|ggpht\.com|googleusercontent\.com|google\.com|gstatic\.com|googleapis\.com|doubleclick\.net|noembed\.com)$/i;
 self.addEventListener('install',e=>{e.waitUntil(
  caches.open(C).then(c=>Promise.all(F.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});
