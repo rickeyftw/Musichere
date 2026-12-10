@@ -1,6 +1,6 @@
 // Tunes service worker. Network first (updates always arrive), cache fallback (works offline).
 // YouTube / Google video traffic is never intercepted or cached.
-const C='musichere-v3',I='tunes-img',F=['./','index.html','icon.png','manifest.json'];
+const C='musichere-v3',I='tunes-img',F=['./','index.html','icon.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
 const NOCACHE=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com|ggpht\.com|googleusercontent\.com|google\.com|gstatic\.com|googleapis\.com|doubleclick\.net|noembed\.com)$/i;
 self.addEventListener('install',e=>{e.waitUntil(
  caches.open(C).then(c=>Promise.all(F.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()))});

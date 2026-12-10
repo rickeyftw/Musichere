@@ -206,11 +206,6 @@ button:active,.chip:active,.btn:active,.qp:active{transform:scale(.94);transitio
 .mi{border-radius:calc(22px*var(--rr));border-color:color-mix(in srgb,var(--acc) 30%,var(--cardb))}
 #mini{left:max(16px,var(--sal));right:max(16px,var(--sar));bottom:calc(80px + var(--sab))}
 #toast{border-radius:99px;font-weight:600}
-/* home clock */
-.hclk{display:flex;flex-direction:column;align-items:center;text-align:center;margin:6px 0 4px;font-family:var(--rnd);font-variant-numeric:tabular-nums;user-select:none;-webkit-user-select:none}
-.hclk .cd{font-size:calc(var(--fs)*1.13);font-weight:650;color:color-mix(in srgb,var(--fg) 78%,transparent);letter-spacing:-.01em}
-.hclk .ct{font-size:clamp(76px,25vw,112px);line-height:.95;font-weight:700;letter-spacing:-.045em;background:linear-gradient(180deg,var(--fg),color-mix(in srgb,var(--fg) 55%,var(--acc)));-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 10px 40px color-mix(in srgb,var(--acc) 25%,transparent)}
-.hclk+.top h1{font-size:calc(var(--fs)*2.1);margin-top:14px}
 /* backgrounds */
 #bgl{position:fixed;inset:0;z-index:-1;pointer-events:none;background-size:cover;background-position:center;contain:strict}
 #bgl.bg-cover{display:none}
@@ -223,7 +218,7 @@ html.bgx{background-image:none}
 .mesh.soft::after{background:linear-gradient(transparent 30%,color-mix(in srgb,var(--bg) 70%,transparent))}
 /* now playing */
 .nph{position:relative}
-.nl.clk{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);font-family:var(--rnd);font-size:17px;font-weight:700;letter-spacing:-.01em;color:var(--fg);font-variant-numeric:tabular-nums}
+.nph .nl{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);pointer-events:none;white-space:nowrap}
 .nhr{display:flex;gap:8px;align-items:center}
 .rb{background:var(--card);border-color:var(--cardb);box-shadow:inset 0 1px 0 var(--hl);transition:transform .45s var(--spr),color .2s}
 .rb svg{width:19px;height:19px}.rb.hot{color:var(--acc);border-color:color-mix(in srgb,var(--acc) 50%,transparent)}
@@ -285,6 +280,11 @@ input.tg:checked{background:var(--acc)}input.tg:checked::before{transform:transl
 textarea{width:100%;background:var(--g);color:var(--fg);border:1px solid var(--gb);border-radius:14px;padding:12px;font:inherit;font-size:16px;resize:vertical}
 .guide{padding-left:20px;line-height:1.5}.guide li{margin:8px 0}.guide code{font-size:12px;word-break:break-all;background:var(--g);padding:1px 4px;border-radius:5px}
 details summary{cursor:pointer;list-style:none}details summary::-webkit-details-marker{display:none}
+.idbtns{display:flex;flex-wrap:wrap;gap:8px}.idbtns .btn,.idbtns .chip{margin:0}.idsrc{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:12px}.idsrc .chip{padding:5px 12px;font-size:13px}
+.idst{display:grid;gap:6px;font-size:13px;padding:12px 14px}.idst div{display:flex;gap:10px;justify-content:space-between;min-width:0}.idst span{color:var(--mut);text-align:right;min-width:0;overflow-wrap:anywhere}.idst .good{color:var(--acc)}.idst .bad,.ks.bad{color:#ff8f8f}.ks.good{color:var(--acc)}
+.idc .cand{border-radius:16px;transition:background-color .2s}.idc .cand>.r{margin:0;padding-left:10px;padding-right:10px}.cand.on{background:var(--card);box-shadow:inset 0 1px 0 var(--hl)}.cand .g1{min-width:0}.cand .g1 b,.cand .g1 small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:block}.cand small.src{color:var(--acc);opacity:.9}.cand .pill{flex:none}
+.idacts{display:flex;flex-wrap:wrap;gap:8px;padding:2px 10px 12px}.idacts .btn,.idacts .chip{margin:0}.idlk{flex-wrap:wrap;margin:6px 0}.idb input{width:22px;height:22px;flex:none;margin:0;accent-color:var(--acc)}
+.idg{width:100%}.idg summary{padding:4px 0;cursor:pointer}.idg h4{margin:14px 0 4px}.idg .mut{font-size:13px}.idg a{color:var(--acc)}
 .idres{text-align:center}.idres .a.big{width:min(62vw,240px);height:min(62vw,240px);margin:10px auto 14px;border-radius:var(--artrb)}
 #bfab{position:fixed;left:max(16px,var(--sal));bottom:calc(150px + var(--sab));z-index:8;width:44px;height:44px;border-radius:50%;border:1px solid var(--cardb);background:var(--gl);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);display:grid;place-items:center;box-shadow:0 8px 24px rgba(0,0,0,.4)}
 #bfab svg{width:22px;height:22px;fill:none;stroke:var(--fg);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -293,7 +293,7 @@ details summary{cursor:pointer;list-style:none}details summary::-webkit-details-
 html[data-anim=reduced] .mesh i,html[data-anim=reduced] .glow,html[data-anim=reduced] .eq:not(.real) i,html[data-anim=reduced] .empty .big2,html[data-anim=reduced] .abt svg,html[data-anim=reduced] .cur .g1 b::before{animation:none!important}
 html[data-anim=off] *,html[data-anim=off] *::before,html[data-anim=off] *::after{animation:none!important;transition:none!important}
 @media (prefers-reduced-motion:reduce){.abt svg,.mesh i{animation:none!important}}
-@media (max-height:700px){.abt{margin-top:6px;padding:6px 12px;min-height:34px}.hclk .ct{font-size:72px}}
+@media (max-height:700px){.abt{margin-top:6px;padding:6px 12px;min-height:34px}}
 
 [hidden]{display:none!important}
 </style>
@@ -342,13 +342,13 @@ const E=t=>String(t==null?'':t).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>
 let S={theme:'auto',acc:'#1ed760',shrink:true,kbps:96,speed:1,sleep:0,shuf:true,rep:'all',cov:true,ask:true,sort:'new',auto:true,resume:true,ytv:true,dyn:true};
 try{Object.assign(S,JSON.parse(localStorage.getItem('tn')||'{}'))}catch(e){}
 S.sleep=0;
-const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true,clk:true,clkNp:true,clk24:false,clkSec:false,
+const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true,
  bgH:'cover',bgN:'cover',bgHc:'#12121a',bgNc:'#12121a',bgHb:30,bgHd:25,bgHs:110,bgNb:40,bgNd:30,bgNs:120,
  xf:0,gap:true,gL:'next',gR:'like',gArt:true,tapRow:'play',eqOn:false,eqG:[0,0,0,0,0,0,0,0,0,0],eqPre:0,eqP:'Flat',eqC:{},
- grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
-for(const k in S4)if(!(k in S))S[k]=S4[k];if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
+ grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
+for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){}};
-const VER='2026-12-09 grok4';
+const VER='2026-12-09 grok5';
 const D={P:[],T:[],tab:'lib',sub:'songs',v:null,q:'',sqv:'',Y:[],sel:null,cur:null,ord:[],pos:-1,ctx:[],res:null,it:null,nid:1,url:null,errs:0};
 try{D.P=JSON.parse(localStorage.getItem('tnp')||'[]')}catch(e){}
 D.H=[];try{D.H=JSON.parse(localStorage.getItem('tnh')||'[]')||[]}catch(e){}
@@ -452,7 +452,7 @@ function lst(){
  return `<div class="chips"><button class="btn" data-a="playall">Play</button><button class="btn" data-a="shuf">Shuffle</button><button class="chip" data-a="selm">${D.sel?'Done':'Select'}</button></div>`+rows(L)}
 function vLib(){
  return (D.v?`<button class="chip" data-a="back">&#8592; Back</button><h1>${E(D.v.k=='pl'?(D.P.find(p=>p.id==D.v.v)||{}).name:D.v.v)}</h1>`+(D.v.k=='artist'?'<div id="bio"></div>':'')+(D.v.k=='pl'?`<div class="chips"><button class="chip" data-a="plren">Rename</button><button class="chip" data-a="pldel">Delete playlist</button></div>`:''):
- `${clkHome()}<div class="top"><div>${S.clk?'':'<small class="eyebrow">'+E(dayStr())+'</small>'}<h1>${E(greet())}</h1></div><div class="hb"><button class="chip" data-a="shufall">Shuffle all</button> <button class="chip" data-a="ident">Identify</button> <button class="btn" data-a="add">+ Add</button></div></div><p class="mut">${D.T.length} song${D.T.length==1?'':'s'} · ${fmt(D.T.reduce((a,t)=>a+(t.size||0),0))}${D.Y.length?' · '+D.Y.length+' YouTube':''}</p><input id="q" type="search" placeholder="Search songs and YouTube" value="${E(D.q)}"><div class="chips">${[['songs','Songs'],['yt','YouTube'],['albums','Albums'],['artists','Artists'],['lists','Playlists'],['liked','Liked'],['check','Check']].filter(([k])=>k!='yt'||S.showYT).map(([k,n])=>`<button class="chip${D.sub==k?' on':''}" data-a="sub" data-v="${k}">${n}</button>`).join('')}</div>`)+quick()+`${!D.v&&D.sub=='songs'?opt('Sort',sel('sort',[['new','Newest first'],['old','Oldest first'],['title','Title A–Z'],['artist','Artist A–Z']])):''}<div id="lst">${lst()}</div>`}
+ `<div class="top"><div><small class="eyebrow">${E(dayStr())}</small><h1>${E(greet())}</h1></div><div class="hb"><button class="chip" data-a="shufall">Shuffle all</button> <button class="chip" data-a="ident">Identify</button> <button class="btn" data-a="add">+ Add</button></div></div><p class="mut">${D.T.length} song${D.T.length==1?'':'s'} · ${fmt(D.T.reduce((a,t)=>a+(t.size||0),0))}${D.Y.length?' · '+D.Y.length+' YouTube':''}</p><input id="q" type="search" placeholder="Search songs and YouTube" value="${E(D.q)}"><div class="chips">${[['songs','Songs'],['yt','YouTube'],['albums','Albums'],['artists','Artists'],['lists','Playlists'],['liked','Liked'],['check','Check']].filter(([k])=>k!='yt'||S.showYT).map(([k,n])=>`<button class="chip${D.sub==k?' on':''}" data-a="sub" data-v="${k}">${n}</button>`).join('')}</div>`)+quick()+`${!D.v&&D.sub=='songs'?opt('Sort',sel('sort',[['new','Newest first'],['old','Oldest first'],['title','Title A–Z'],['artist','Artist A–Z']])):''}<div id="lst">${lst()}</div>`}
 const saved=f=>D.T.some(t=>t.src==D.it.id+'/'+f.name);
 function vFind(){
  if(D.it){const it=D.it;let h=`<button class="chip" data-a="iback">&#8592; Results</button><h1>${E(it.title||it.id)}</h1>`;
@@ -793,7 +793,7 @@ function quick(){if(D.v||D.sub!='songs'||D.q||D.sel)return'';
  return `<div class="qpw"><h3 class="sec">${ttl}</h3><div class="qps">${ids.map(id=>{const t=byId(id);return `<div class="qp" data-a="qp" data-id="${E(id)}">${art(t,'sq')}<b>${E(t.title)}</b><small>${E(t.artist)}</small></div>`}).join('')}</div></div>`}
 const EQB=`${Array.from({length:22},(_,i)=>`<i style="animation-duration:${(.55+((i*37)%10)/12).toFixed(2)}s;animation-delay:-${(((i*53)%10)/10).toFixed(1)}s"></i>`).join('')}`;
 const seekP=s=>{s.style.setProperty('--p',(100*(+s.value||0)/(+s.max||1))+'%')};
-function npKey(t){return[t.id,t.title,t.artist,t.album,curl(t)||'',navigator.onLine,S.ytv,!!(D.slAt||D.sleepEnd),S.clkNp,S.clk24,S.clkSec,S.bgN,S.bgNc,S.arAuto,!!(D.arc&&D.arc[norm(t.artist||'')])].join('|')}
+function npKey(t){return[t.id,t.title,t.artist,t.album,curl(t)||'',navigator.onLine,S.ytv,!!(D.slAt||D.sleepEnd),S.bgN,S.bgNc,S.arAuto,!!(D.arc&&D.arc[norm(t.artist||'')])].join('|')}
 function npUpd(n,t){const pl=!P.paused();n.classList.toggle('pl',pl);if(pl&&G&&S.eqOn)vizLoop();else if(!S.eqOn){const q=n.querySelector('.eq.real');if(q){q.classList.remove('real');q.querySelectorAll('i').forEach(i=>i.style.transform='')}}
  const pp=$('#npp');if(pp){const s=pl?'1':'0';if(pp.dataset.s!==s){pp.dataset.s=s;pp.innerHTML=pi()}}
  const sh=$('#nsh');if(sh)sh.classList.toggle('hot',!!S.shuf);
@@ -802,7 +802,7 @@ function npUpd(n,t){const pl=!P.paused();n.classList.toggle('pl',pl);if(pl&&G&&S
 function npv(){const n=$('#np'),t=D.cur==null?null:byId(D.cur);if(n.hidden)return;if(!t){n.hidden=true;ytShow();return}
  const k=npKey(t);if(n.dataset.k===k){npUpd(n,t);return}n.dataset.k=k;
  const yt=!!t.yt,d=P.dur(),c=P.time(),vid=yt&&navigator.onLine;
- n.innerHTML=npBg()+`<div class="nph"><button class="rb" data-a="npc" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><span class="nl${S.clkNp?' clk':''}">${S.clkNp?'<span class="ct">'+E(clkStr())+'</span>':'NOW PLAYING'}</span><div class="nhr">${yt?`<button class="chip" data-a="ytv" style="margin:0;padding:7px 12px">${S.ytv?'Smaller':'Bigger'}</button>`:`<button class="rb${D.wl?' hot':''}" id="outb" data-a="outp" aria-label="Output device">${OUTI}</button>`}<button class="rb${D.slAt||D.sleepEnd?' hot':''}" data-a="slq" aria-label="Sleep timer">${MOON}</button></div></div>`+
+ n.innerHTML=npBg()+`<div class="nph"><button class="rb" data-a="npc" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button><span class="nl">NOW PLAYING</span><div class="nhr">${yt?`<button class="chip" data-a="ytv" style="margin:0;padding:7px 12px">${S.ytv?'Smaller':'Bigger'}</button>`:`<button class="rb${D.wl?' hot':''}" id="outb" data-a="outp" aria-label="Output device">${OUTI}</button>`}<button class="rb${D.slAt||D.sleepEnd?' hot':''}" data-a="slq" aria-label="Sleep timer">${MOON}</button></div></div>`+
  (vid?`<div class="vslot${S.ytv?'':' sm'}"></div>`:(yt?'<div class="banner" style="margin:10px 0 0">You are offline. YouTube needs internet to play.</div>':'')+`<div class="artw"><i class="glow"></i>${art(t,'big')}</div>`)+
  `<div class="meta"><h2>${E(t.title)}</h2><p class="mut">${yt?'<span class="badge">YOUTUBE</span>':''}${E(t.artist)}${t.album&&!yt?' · '+E(t.album):''}</p></div><div class="eq" aria-hidden="true">${EQB}</div>
 <div class="seek"><input type="range" id="ns" min="0" max="${d&&isFinite(d)?d:100}" step="any" value="${c||0}" aria-label="Seek"><div class="r sp"><small id="nc">${tf(c)}</small><small id="nd">${tf(d)}</small></div></div>
@@ -1073,13 +1073,7 @@ function applyLook(){const R=document.documentElement,st=R.style,L=R.dataset.t==
  const a=(.94-.5*g).toFixed(2);st.setProperty('--gl',L?'rgba(250,250,253,'+a+')':'rgba(24,24,32,'+a+')');
  st.setProperty('--glb',Math.round(6+g*30)+'px');st.setProperty('--hl',L?'rgba(255,255,255,'+(.5+.4*g).toFixed(2)+')':'rgba(255,255,255,'+(.08+.2*g).toFixed(2)+')');
  R.dataset.anim=S.anim||'full';R.classList.toggle('nofb',!S.fbVis);R.classList.toggle('cshape',S.shape=='circle')}
-/* ---- clock ---- */
-function clkStr(){const d=new Date();let s=d.toLocaleTimeString([],{hour:S.clk24?'2-digit':'numeric',minute:'2-digit',second:S.clkSec?'2-digit':undefined,hourCycle:S.clk24?'h23':'h12'});return s.replace(/\s*[AaPp]\.?\s?[Mm]\.?$/,'').trim()}
-const clkDate=()=>new Date().toLocaleDateString([],{weekday:'long',month:'long',day:'numeric'});
-function clkHome(){return S.clk?`<div class="hclk" aria-label="Clock"><span class="cd">${E(clkDate())}</span><span class="ct">${E(clkStr())}</span></div>`:''}
-function clkTick(){clearTimeout(D.ckT);const s=clkStr(),dd=clkDate();document.querySelectorAll('.ct').forEach(e=>{if(e.textContent!==s)e.textContent=s});document.querySelectorAll('.cd').forEach(e=>{if(e.textContent!==dd)e.textContent=dd});
- const n=Date.now();D.ckT=setTimeout(clkTick,S.clkSec?1000-n%1000+5:60000-n%60000+20)}
-document.addEventListener('visibilitychange',()=>{if(!document.hidden){clkTick();if(G&&G.ctx.state!='running'&&S.eqOn)G.ctx.resume().catch(()=>{})}});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&G&&G.ctx.state!='running'&&S.eqOn)G.ctx.resume().catch(()=>{})});
 /* ---- extra DBs (never touches "tunes") ---- */
 const odb=(name,mk)=>{let p=null;return()=>p||(p=new Promise((ok,no)=>{try{const r=indexedDB.open(name,1);r.onupgradeneeded=()=>mk(r.result);r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)}catch(e){no(e)}}))};
 const XDB=odb('tunes-x',d=>d.createObjectStore('kv')),BDB=odb('tunes-bugs',d=>d.createObjectStore('r',{keyPath:'id',autoIncrement:true}));
@@ -1236,7 +1230,7 @@ function abtPill(t){if(!artistOk(t))return'';const c=D.arc&&D.arc[norm(t.artist)
 function arPrefetch(t){if(!S.arAuto||!artistOk(t))return;D.arc=D.arc||{};const k=norm(t.artist);if(D.arc[k]||D.arq===k)return;D.arq=k;
  arGet(t.artist).then(R=>{D.arc[k]=R;if(D.cur!=null&&byId(D.cur)&&norm(byId(D.cur).artist||'')==k)npForce()}).catch(()=>{}).finally(()=>{if(D.arq===k)D.arq=null})}
 
-/* ---- song identification ---- */
+/* ---- song identification (grok5: one Identify screen, chain of recognizers) ---- */
 const scUrl=()=>'shortcuts://x-callback-url/run-shortcut?name='+encodeURIComponent(S.scName||'Tunes Identify')+'&x-success='+encodeURIComponent(BASE+'?idcb=1')+'&x-cancel='+encodeURIComponent(BASE)+'&x-error='+encodeURIComponent(BASE+'?iderr=1');
 function idSplit(v){v=String(v||'').replace(/\s+/g,' ').trim();const m=v.match(/^(.+?)\s+[—–]\s+(.+)$/)||v.match(/^(.+?)\s+-\s+(.+)$/)||v.match(/^(.+?)\s+by\s+(.+)$/i);return m?{title:m[1].trim(),artist:m[2].trim()}:{title:v,artist:''}}
 function idHist(){try{return JSON.parse(localStorage.getItem('tni')||'[]')}catch(e){return[]}}
@@ -1245,22 +1239,149 @@ function idParam(){let u;try{u=new URL(location.href)}catch(e){return}const p=u.
  if(p.get('iderr')){toast('The Shortcut reported an error'+(p.get('errorMessage')?': '+p.get('errorMessage'):'.'))}
  const v=p.get('identified')||p.get('result')||(p.get('title')?p.get('title')+(p.get('artist')?' — '+p.get('artist'):''):'');
  if(p.toString()){['identified','result','title','artist','idcb','iderr','errorMessage'].forEach(k=>p.delete(k));try{history.replaceState(null,'',u.pathname+(p.toString()?'?'+p:'')+u.hash)}catch(e){}}
- if(v)idShow(v)}
-function idShow(v,extra){const o=Object.assign(idSplit(v),extra||{});if(!o.title)return;o.at=Date.now();idSave(o);D.idr=o;
- const n=norm(o.title),hit=D.T.find(t=>norm(t.title)==n&&(!o.artist||norm(t.artist).includes(norm(o.artist))||norm(o.artist).includes(norm(t.artist))));
- const m=$('#modal');m.hidden=false;const cur=D.cur!=null?byId(D.cur):null;
- m.innerHTML=`<button class="chip" data-a="ecl">Close</button><div class="idres"><div id="idart" class="a big ph" style="background:hsl(${hue(o.title)} 40% 30%)">&#9835;</div><small class="eyebrow">Identified</small><h2>${E(o.title)}</h2><p class="mut">${E(o.artist||'Unknown artist')}${o.album?' · '+E(o.album):''}</p></div>
-<div class="chips" style="flex-wrap:wrap;justify-content:center">${hit?`<button class="btn" data-a="idplay" data-id="${E(hit.id)}">Play from my library</button>`:''}<button class="chip" data-a="idlib">Search my library</button><button class="chip" data-a="idarc">Find on archive.org</button><a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent(o.title+' '+o.artist)}" target="_blank" rel="noopener">Search YouTube</a>${o.artist?`<button class="chip" data-a="artist" data-v="${E(o.artist)}">About the artist</button>`:''}${cur&&!cur.yt?`<button class="chip" data-a="idfix">Use for “${E(cur.title.slice(0,24))}”</button>`:''}</div>
-<p class="mut" style="font-size:13px;text-align:center">${hit?'This song is already in your library.':'Not in your library yet. Find a free copy on archive.org, or add a YouTube link.'}</p>`;
- if(navigator.onLine)jget('https://itunes.apple.com/search?entity=song&limit=5&term='+encodeURIComponent(o.title+' '+o.artist)).then(j=>{const r=(j.results||[]).find(x=>norm(x.trackName)==n)||(j.results||[])[0];const e=$('#idart');if(r&&r.artworkUrl100&&e){const u=r.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png)$/,'/1200x1200bb.jpg');e.outerHTML='<img id="idart" class="a big" src="'+E(u)+'" alt="">'}}).catch(()=>{})}
-function idPage(){const m=$('#modal');m.hidden=false;const h=idHist();
- m.innerHTML=`<button class="chip" data-a="ecl">Close</button><h1>Identify</h1><p class="mut">Name that song with Shazam through a Shortcut, or with AudD if you add your own token.</p>
-<div class="card"><a class="btn" href="${E(scUrl())}" style="display:inline-block;text-decoration:none">Run “${E(S.scName)}” Shortcut</a> <button class="chip" data-a="idpaste">Paste result</button>
-<p class="mut" style="font-size:13px">Opens the Shortcuts app, listens, then comes back here with the song. If iPhone opens Safari instead of the app, come back here and tap Paste result (the Shortcut also copies the song).</p></div>
-<div class="card"><b>Listen with AudD</b>${S.auddTok?`<p class="mut" style="font-size:13px">Records 10 seconds from the microphone and sends it to api.audd.io with your token.</p><button class="btn" data-a="audd" id="auddb">Listen for 10 seconds</button>`:`<p class="mut" style="font-size:13px">Optional. Paste your own AudD API token in Settings → Identification to recognise songs inside Tunes.</p>`}</div>
-<form id="idf" class="card"><b>Type it in</b><input id="idq" placeholder="Title — Artist" autocomplete="off"><button class="chip" type="submit">Look up</button> <button class="chip" type="button" data-a="mbs">Search MusicBrainz</button><div id="mbr"></div></form>
+ if(v)idShow(v,{src:'Shazam',conf:88})}
+/* keys: localStorage only (inside S / "tn"); status in "tnks"; never in bug reports or exports */
+const SEC=['auddTok','acrKey','acrSec','acrHKey','acrHSec','acidApp','acidUser'];
+const KSVC={auddTok:'audd',acrHost:'acr',acrKey:'acr',acrSec:'acr',acrHHost:'acrh',acrHKey:'acrh',acrHSec:'acrh',acidApp:'acid',acidUser:'acid'};
+const SVCN={audd:'AudD',acr:'ACRCloud',acrh:'ACRCloud hum',acid:'AcoustID'};
+function redact(s){s=String(s==null?'':s);for(const k of SEC){const v=String(S[k]||'').trim();if(v.length>=4)s=s.split(v).join('(redacted)')}return s}
+const idCfg={audd:()=>!!String(S.auddTok||'').trim(),acr:()=>!!(S.acrHost&&S.acrKey&&S.acrSec),acrh:()=>!!(S.acrHHost&&S.acrHKey&&S.acrHSec),acid:()=>!!String(S.acidApp||'').trim()};
+function kst(){try{return JSON.parse(localStorage.getItem('tnks')||'{}')||{}}catch(e){return{}}}
+function kstSet(svc,v){const s=kst();if(v==null)delete s[svc];else s[svc]=Object.assign({at:Date.now()},v,{m:redact(v.m).slice(0,170)});try{localStorage.setItem('tnks',JSON.stringify(s))}catch(e){}}
+function kstTxt(svc){const s=kst()[svc];return !idCfg[svc]()?'Not set up':s?(s.ok?'✓ ':'✗ ')+s.m:'Not tested yet'}
+async function xfetch(svc,url,opt){try{return await fetch(url,opt)}catch(e){
+ if(navigator.onLine)kstSet(svc,{ok:false,cors:1,m:'The browser could not reach it (blocked by CORS or the network). Off until Test key works.'});
+ const er=new Error('Could not reach '+SVCN[svc]+' from the browser (CORS or network)');er.net=1;throw er}}
+/* audio helpers */
+const OAC=()=>window.OfflineAudioContext||window.webkitOfflineAudioContext;
+function decodeAB(ab,rate){const C=OAC(),c=new C(1,1,rate||16000);return new Promise((ok,no)=>{try{const p=c.decodeAudioData(ab,ok,no);if(p&&p.then)p.then(ok,no)}catch(e){no(e)}})}
+async function trackBuf(t){if(D.idDec&&D.idDec.id==t.id)return D.idDec.buf;if(!t.blob)throw new Error('This song has no audio file');const buf=await decodeAB(await t.blob.arrayBuffer(),16000);D.idDec={id:t.id,buf};return buf}
+async function toWav(buf,from,len,rate){rate=rate||16000;from=Math.max(0,from||0);len=Math.max(.25,Math.min(len,buf.duration-from));
+ const C=OAC(),n=Math.max(1,Math.ceil(len*rate)),oc=new C(1,n,rate),s=oc.createBufferSource();s.buffer=buf;s.connect(oc.destination);s.start(0,from,len);
+ const r=await new Promise((ok,no)=>{oc.oncomplete=e=>ok(e.renderedBuffer);try{const p=oc.startRendering();if(p&&p.then)p.then(ok,no)}catch(e){no(e)}});
+ const d=r.getChannelData(0),N=d.length,v=new DataView(new ArrayBuffer(44+N*2)),w=(o,x)=>{for(let i=0;i<x.length;i++)v.setUint8(o+i,x.charCodeAt(i))};
+ w(0,'RIFF');v.setUint32(4,36+N*2,true);w(8,'WAVE');w(12,'fmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,rate,true);v.setUint32(28,rate*2,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,N*2,true);
+ let pk=0;for(let i=0;i<N;i++){const a=Math.abs(d[i]);if(a>pk)pk=a}const g=pk>.001&&pk<.5?Math.min(6,.9/pk):1;
+ for(let i=0;i<N;i++){let x=d[i]*g;x=x<-1?-1:x>1?1:x;v.setInt16(44+i*2,x<0?x*32768:x*32767,true)}
+ return new Blob([v.buffer],{type:'audio/wav'})}
+function toneWav(){const r=16000,b=new (OAC())(1,1,r).createBuffer(1,r*4,r),d=b.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=.3*Math.sin(2*Math.PI*i*(330+i/80)/r)+.04*(Math.random()*2-1);return toWav(b,0,4)}
+async function recClip(sec,btn,label){if(!navigator.mediaDevices||!window.MediaRecorder)throw new Error('Recording is not supported in this browser.');
+ let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){throw new Error('Microphone permission was denied.')}
+ const mt=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}})||'';
+ const rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};const done=new Promise(ok=>rec.onstop=ok);rec.start(250);
+ let s=sec;const up=()=>{if(btn)btn.textContent=s>0?label+' '+s:'Identifying…'};if(btn)btn.disabled=true;up();
+ await new Promise(ok=>{const iv=setInterval(()=>{s--;up();if(s<=0){clearInterval(iv);ok()}},1000)});
+ try{rec.stop()}catch(e){}await done;st.getTracks().forEach(t=>t.stop());
+ const blob=new Blob(ch,{type:(rec.mimeType||mt||'audio/mp4').split(';')[0]});
+ try{const buf=await decodeAB(await blob.arrayBuffer(),16000);return await toWav(buf,0,buf.duration)}catch(e){return blob}}
+const fnm=b=>'clip.'+(/wav/.test(b.type)?'wav':/webm/.test(b.type)?'webm':/ogg/.test(b.type)?'ogg':'m4a');
+const cand=o=>Object.assign({title:'',artist:'',album:'',year:'',cover:'',mbid:'',conf:50,src:''},o);
+const arts=L=>(L||[]).map(a=>a.name).filter(Boolean).join(', ');
+/* AudD: https://docs.audd.io (recognize endpoint, own token) */
+async function rAudd(clip){const f=new FormData();f.append('api_token',String(S.auddTok).trim());f.append('return','apple_music,spotify,musicbrainz,deezer');if(typeof clip=='string')f.append('url',clip);else f.append('file',clip,fnm(clip));
+ let j;try{j=await (await xfetch('audd','https://api.audd.io/recognize',{method:'POST',body:f})).json()}catch(e){if(e.net)throw e;throw new Error('AudD sent an unreadable reply')}
+ if(j.status!='success'){const er=j.error||{};throw new Error('AudD '+(er.error_code||'')+': '+(er.error_message||'error'))}
+ const r=j.result;if(!r)return[];const am=r.apple_music||{},dz=r.deezer||{},sp=r.spotify||{},mb=Array.isArray(r.musicbrainz)?r.musicbrainz[0]:null;
+ const cov=(am.artwork&&am.artwork.url?am.artwork.url.replace('{w}','1200').replace('{h}','1200'):'')||(dz.album&&(dz.album.cover_xl||dz.album.cover_big))||(sp.album&&sp.album.images&&sp.album.images[0]&&sp.album.images[0].url)||'';
+ return[cand({title:r.title,artist:r.artist,album:r.album||'',year:yr(r.release_date),cover:cov,mbid:(mb&&mb.id)||'',conf:90,src:'AudD'})]}
+/* ACRCloud identify v1, signed in the browser (HMAC-SHA1, WebCrypto) */
+const acrH=h=>String(h||'').trim().replace(/^https?:\/\//i,'').replace(/[\/?#].*$/,'').toLowerCase();
+const acrHostOk=h=>/^[a-z0-9.-]+\.acrcloud\.(com|cn)$/.test(h);
+async function hmac1(sec,msg){const te=new TextEncoder(),k=await crypto.subtle.importKey('raw',te.encode(sec),{name:'HMAC',hash:'SHA-1'},false,['sign']);const s=new Uint8Array(await crypto.subtle.sign('HMAC',k,te.encode(msg)));let b='';for(const x of s)b+=String.fromCharCode(x);return btoa(b)}
+async function rAcr(clip,hum){const svc=hum?'acrh':'acr',host=acrH(hum?S.acrHHost:S.acrHost),key=String(hum?S.acrHKey:S.acrKey).trim(),sec=String(hum?S.acrHSec:S.acrSec).trim();
+ if(!acrHostOk(host))throw new Error('The host should look like identify-eu-west-1.acrcloud.com');
+ if(!window.crypto||!crypto.subtle)throw new Error('This browser cannot sign requests here (needs HTTPS).');
+ const ts=String(Math.floor(Date.now()/1000)),sig=await hmac1(sec,['POST','/v1/identify',key,'audio','1',ts].join('\n'));
+ const f=new FormData();f.append('sample',clip,fnm(clip));f.append('sample_bytes',String(clip.size));f.append('access_key',key);f.append('data_type','audio');f.append('signature_version','1');f.append('signature',sig);f.append('timestamp',ts);
+ let j;try{j=await (await xfetch(svc,'https://'+host+'/v1/identify',{method:'POST',body:f})).json()}catch(e){if(e.net)throw e;throw new Error('ACRCloud sent an unreadable reply')}
+ const c=j.status?+j.status.code:-1;if(c==1001)return[];if(c!==0){const er=new Error('ACRCloud '+c+': '+((j.status&&j.status.msg)||'error'));er.code=c;throw er}
+ const m=j.metadata||{},al=x=>(x.album&&x.album.name)||'';
+ return (m.music||[]).slice(0,5).map(x=>cand({title:x.title,artist:arts(x.artists),album:al(x),year:yr(x.release_date),conf:Math.round(+x.score||80),src:'ACRCloud'}))
+  .concat((m.humming||[]).slice(0,8).map(x=>{const s=+x.score||0;return cand({title:x.title,artist:arts(x.artists),album:al(x),year:yr(x.release_date),conf:Math.max(1,Math.round(s<=1?s*100:s)),src:'ACRCloud hum'})}))}
+/* AcoustID: Chromaprint computed on device (vendored rusty-chromaprint, MIT) */
+let CPM=null;
+function cpLoad(){return CPM||(CPM=(async()=>{const base=new URL('vendor/chromaprint/',location.href).href,bg=await import(base+'rusty_chromaprint_wasm_bg.js');
+ const bytes=await (await fetch(base+'rusty_chromaprint_wasm_bg.wasm')).arrayBuffer(),{instance}=await WebAssembly.instantiate(bytes,{'./rusty_chromaprint_wasm_bg.js':bg});
+ bg.__wbg_set_wasm(instance.exports);if(instance.exports.__wbindgen_start)instance.exports.__wbindgen_start();return bg})().catch(e=>{CPM=null;throw new Error('Could not load the fingerprint engine')}))}
+async function fpBuf(buf){const bg=await cpLoad(),n=Math.floor(Math.min(120,buf.duration)*buf.sampleRate),a=buf.getChannelData(0),b=buf.numberOfChannels>1?buf.getChannelData(1):null,s=new Int16Array(n);
+ for(let i=0;i<n;i++){let x=b?(a[i]+b[i])/2:a[i];x=x<-1?-1:x>1?1:x;s[i]=x<0?x*32768:x*32767}
+ const r=bg.fingerprintFromSamples(buf.sampleRate,1,s),o={fp:r.compressed,raw:Array.from(r.raw),dur:buf.duration};try{r.free()}catch(e){}return o}
+async function acidLookup(p){const b=new URLSearchParams(Object.assign({client:String(S.acidApp).trim(),format:'json'},p));if(String(S.acidUser||'').trim())b.set('user',String(S.acidUser).trim());
+ let j;try{j=await (await xfetch('acid','https://api.acoustid.org/v2/lookup',{method:'POST',body:b})).json()}catch(e){if(e.net)throw e;throw new Error('AcoustID sent an unreadable reply')}
+ if(j.status!='ok'){const e=j.error||{};throw new Error('AcoustID '+(e.code||'')+': '+(e.code==21?'a user API key is required (Settings → Identification)':e.code==4?'invalid application key':e.message||'error'))}return j}
+async function rAcid(t){const buf=await trackBuf(t),f=await fpBuf(buf),j=await acidLookup({meta:'recordings releasegroups compress',duration:String(Math.round(f.dur)),fingerprint:f.fp});
+ const out=[];let best=0;
+ for(const x of j.results||[]){best=Math.max(best,x.score||0);for(const r of (x.recordings||[]).slice(0,5)){if(!r.title)continue;const G=r.releasegroups||[],rg=G.find(g=>g.type=='Album')||G[0]||{};
+  let c=Math.round((x.score||0)*100);if(r.duration&&Math.abs(r.duration-f.dur)>15)c-=15;out.push(cand({title:r.title,artist:arts(r.artists),album:rg.title||'',conf:Math.max(1,c),src:'AcoustID',mbid:r.id}))}}
+ if(!out.length&&best)out.note='Fingerprint known to AcoustID ('+Math.round(best*100)+'%), but no song info is linked to it yet';return out}
+async function mbEnrich(c){if(!c||!c.mbid||c.rich)return;c.rich=1;try{const j=await mbj('https://musicbrainz.org/ws/2/recording/'+encodeURIComponent(c.mbid)+'?inc=artists+releases&fmt=json');
+ const ac=(j['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim();if(ac&&!c.artist)c.artist=ac;
+ const rl=(j.releases||[]).filter(r=>r.status!='Bootleg').sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
+ if(rl[0]){c.album=c.album||rl[0].title;c.year=c.year||yr(rl[0].date);if(!c.cover)c.cover='https://coverartarchive.org/release/'+rl[0].id+'/front-500'}if(!c.year)c.year=yr(j['first-release-date'])}catch(e){}}
+/* lyrics: LRCLIB searches titles/artists/albums, so Tunes checks each hit's lyrics for the typed line */
+const nl=s=>String(s||'').toLowerCase().replace(/[’'"]/g,'').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim();
+async function rLyrics(line){line=String(line||'').trim();const n=nl(line);if(n.length<4)return[];const w=line.split(/\s+/),qs=[line];if(w.length>=4)qs.push(w.slice(0,4).join(' '),w.slice(0,3).join(' '),w.slice(-3).join(' '));
+ const seen=new Map();let ok=0;
+ for(const q of [...new Set(qs)].slice(0,4)){let L;try{const r=await fetch('https://lrclib.net/api/search?q='+encodeURIComponent(q),{headers:{'Lrclib-Client':'Tunes '+VER+' (https://github.com/rickeyftw/Musichere)'}});if(!r.ok)continue;L=await r.json();ok++}catch(e){continue}
+  for(const x of (L||[]).slice(0,25)){if(seen.has(x.id))continue;const has=!!x.plainLyrics&&nl(x.plainLyrics).includes(n);seen.set(x.id,cand({title:x.trackName||x.name,artist:x.artistName||'',album:x.albumName||'',conf:has?93:30,src:'LRCLIB',lyr:has}))}}
+ if(!ok)throw new Error('Could not reach LRCLIB');const out=[...seen.values()];return out.filter(c=>c.lyr).concat(out.filter(c=>!c.lyr).slice(0,3))}
+async function rMB(q,wt){const o=idSplit(q),qq='recording:"'+o.title.replace(/"/g,'')+'"'+(o.artist?' AND artist:"'+o.artist.replace(/"/g,'')+'"':'');
+ const j=await mbj('https://musicbrainz.org/ws/2/recording?fmt=json&limit=8&query='+encodeURIComponent(qq));
+ return (j.recordings||[]).map(x=>{const rl=(x.releases||[]).filter(y=>y.status!='Bootleg');return cand({title:x.title,artist:(x['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim(),album:(rl[0]&&rl[0].title)||'',year:yr((rl[0]&&rl[0].date)||x['first-release-date']),cover:rl[0]?'https://coverartarchive.org/release/'+rl[0].id+'/front-500':'',mbid:x.id,conf:Math.max(1,Math.round((x.score||0)*wt)),src:'MusicBrainz'})})}
+async function rIT(q){const j=await jget('https://itunes.apple.com/search?entity=song&limit=8&term='+encodeURIComponent(q)),o=idSplit(q),n=norm(o.title);
+ return (j.results||[]).map(x=>cand({title:x.trackName,artist:x.artistName,album:x.collectionName||'',year:yr(x.releaseDate),cover:x.artworkUrl100?x.artworkUrl100.replace(/\/\d+x\d+(bb)?\.(jpg|png)$/,'/1200x1200bb.jpg'):'',conf:norm(x.trackName)==n?(o.artist&&norm(x.artistName).includes(norm(o.artist))?84:70):40,src:'iTunes'}))}
+/* candidates: dedupe by title + first artist, merge sources */
+const ckey=c=>norm(String(c.title||'').replace(/\s*[\(\[][^\)\]]*[\)\]]/g,'').replace(/\s+-\s+.*(remaster|version|edit|mix|live).*$/i,''))+'|'+norm(String(c.artist||'').split(/,|&|\bfeat\.?|\bft\.?|\band\b|\bx\b/i)[0]);
+function idAdd(L,arr){arr=arr||D.idc;for(const c of L||[]){if(!c||!c.title)continue;const k=ckey(c),o=arr.find(x=>x.k==k);
+ if(o){if(!o.srcs.includes(c.src)){o.srcs.push(c.src);o.conf=Math.min(99,Math.max(o.conf,c.conf)+5)}else o.conf=Math.max(o.conf,c.conf);['album','year','cover','mbid'].forEach(f=>{if(!o[f]&&c[f])o[f]=c[f]});if(!o.artist&&c.artist)o.artist=c.artist;o.lyr=o.lyr||c.lyr}
+ else{c.k=k;c.srcs=[c.src];arr.push(c)}}arr.sort((a,b)=>b.conf-a.conf);return arr}
+function idSteps(kind,inp){let clip=null;const ex=async()=>{if(clip)return clip;const b=await trackBuf(inp.t),from=Math.min(30,b.duration*.3);return clip=await toWav(b,from,Math.min(12,b.duration-from))};
+ return({clip:[['AudD','audd',()=>rAudd(inp.wav)],['ACRCloud','acr',()=>rAcr(inp.wav)]],
+  hum:[['ACRCloud hum','acrh',()=>rAcr(inp.wav,1)]],
+  file:[['AcoustID','acid',()=>rAcid(inp.t)],['AudD','audd',async()=>rAudd(await ex())],['ACRCloud','acr',async()=>rAcr(await ex())]],
+  lyrics:[['LRCLIB','',()=>rLyrics(inp.q)],['MusicBrainz','',()=>rMB(inp.q,.5)]],
+  text:[['iTunes','',()=>rIT(inp.q)],['MusicBrainz','',()=>rMB(inp.q,.75)]]})[kind]||[]}
+async function idChain(kind,inp,all,on){const st=[],C=[],ks=kst();let stopped=false;
+ for(const [name,svc,f] of idSteps(kind,inp)){const row={name,s:'',ok:null};st.push(row);
+  if(svc&&!idCfg[svc]()){row.s='not set up';continue}
+  if(svc&&ks[svc]&&ks[svc].cors){row.s='off: the browser could not reach it last time (Settings → Test key)';row.ok=false;continue}
+  if(stopped){row.s='skipped: strong match already found';continue}
+  row.s='working…';if(on)on(st,null);let r=[];
+  try{r=await f();row.ok=true;row.s=r.length?r.length+' candidate'+(r.length>1?'s':''):(r.note||'no match')}catch(e){row.ok=false;row.s=redact(e&&e.message||e)}
+  C.push(...r);if(on)on(st,r);if(!all&&r.some(c=>c.conf>=85))stopped=true}
+ return{st,cands:C,stopped:stopped&&st.some(r=>/skipped/.test(r.s))}}
+async function idRun(kind,inp,all){D.idc=[];D.idSel=-1;D.idr=null;D.idSt=[];D.idStopped=false;D.idLast={kind,inp};D.idBusy=1;idRender();
+ try{const res=await idChain(kind,inp,all,(st,r)=>{D.idSt=st;if(r)idAdd(r);idRender()});D.idStopped=res.stopped}finally{D.idBusy=0}
+ const top=D.idc[0];if(top&&top.mbid&&(!top.album||!top.cover))await mbEnrich(top);
+ if(top&&top.conf>=60){D.idSel=0;D.idr=top;idSave({title:top.title,artist:top.artist,album:top.album,src:top.srcs.join(' + '),conf:top.conf,at:Date.now()})}
+ idRender();return D.idc}
+const libHit=c=>{const n=norm(c.title),a=norm(c.artist);return D.T.find(t=>norm(t.title)==n&&(!a||!t.artist||norm(t.artist).includes(a)||a.includes(norm(t.artist))))};
+function idActs(c,hit){const cur=D.cur!=null?byId(D.cur):null;return `<div class="idacts">${hit?`<button class="btn" data-a="idplay" data-id="${E(hit.id)}">Play from library</button>`:'<button class="chip" data-a="idlib">Search my library</button>'}<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.title+' '+c.artist).trim())}" target="_blank" rel="noopener">Search YouTube</a>${c.artist?`<button class="chip" data-a="artist" data-v="${E(String(c.artist).split(/,|&/)[0].trim())}">About the artist</button>`:''}<button class="chip" data-a="idarc">Find on archive.org</button>${cur&&!cur.yt?`<button class="chip" data-a="idfix">Fix info of “${E(cur.title.slice(0,22))}”</button>`:''}</div>`}
+function idRow(c,i){const sel=D.idSel==i,hit=libHit(c);return `<div class="cand${sel?' on':''}"><div class="r" data-a="idpick" data-i="${i}">${c.cover?`<img class="a" src="${E(c.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div class="a ph" style="background:hsl(${hue(c.title)} 40% 30%)">&#9835;</div>`}<div class="g1"><b>${E(c.title)}</b><small>${E([c.artist||'Unknown artist',c.album,c.year].filter(Boolean).join(' · '))}</small><small class="src">${E(c.srcs.join(' + '))}${c.lyr?' · line found in lyrics':''}${hit?' · in your library':''}</small></div><span class="pill${c.conf>=85?' on':''}" title="Confidence">${c.conf}%</span></div>${sel?idActs(c,hit):''}</div>`}
+function idRender(){const e=$('#idout');if(!e)return;let h='';const L=D.idLast;
+ if(D.idSt&&D.idSt.length)h+='<div class="card idst">'+D.idSt.map(r=>`<div><b>${E(r.name)}</b><span class="${r.ok===false?'bad':r.ok?'good':''}">${E(r.s)}</span></div>`).join('')+'</div>';
+ if(L&&L.kind=='lyrics'){const q='"'+L.inp.q+'"';h+=`<div class="chips idlk"><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q=${encodeURIComponent(q+' lyrics')}">Google the line</a><a class="chip" target="_blank" rel="noopener" href="https://genius.com/search?q=${encodeURIComponent(q)}">Search Genius</a></div>`}
+ if(D.idc&&D.idc.length)h+='<div class="idc">'+D.idc.slice(0,25).map(idRow).join('')+'</div>';
+ else if(L&&!D.idBusy&&D.idSt&&D.idSt.length)h+='<p class="mut">No matches. Try a longer clip closer to the speaker, another source, or a different line.</p>';
+ if(D.idStopped&&!D.idBusy)h+='<button class="chip" data-a="idall">Search all sources</button>';
+ e.innerHTML=h}
+function idPage(){const m=$('#modal');m.hidden=false;const h=idHist(),cur=D.cur!=null?byId(D.cur):null,on=k=>idCfg[k](),ks=kst(),tag=(k)=>`<span class="pill${on(k)?(ks[k]&&ks[k].ok===false?' off':' on'):''}">${SVCN[k]}${on(k)?(ks[k]&&ks[k].ok===false?' ✗':' ✓'):''}</span>`;
+ D.idc=D.idc||[];D.idSt=D.idSt||[];
+ m.innerHTML=`<button class="chip" data-a="ecl">Close</button><h1 class="idpg">Identify</h1>
+<p class="mut">Tunes asks each recognizer you have set up, in order, and lists every match with its source and confidence.</p>
+<div class="card"><div class="idbtns"><button class="btn" data-a="idrec">Listen 10 s</button><button class="chip" data-a="idhum">Hum or sing 12 s</button><a class="chip" href="${E(scUrl())}">Shazam Shortcut</a><button class="chip" data-a="idpaste">Paste result</button></div>
+<div class="idsrc">${['audd','acr','acrh','acid'].map(tag).join('')}<button class="chip" data-a="idset">Set up keys</button></div>
+${on('audd')||on('acr')?'':'<p class="mut" style="font-size:13px">Listening needs your own AudD token or ACRCloud keys. Humming needs an ACRCloud humming project. The Shazam Shortcut works without keys.</p>'}</div>
+<form id="idf" class="card"><b>Type it in</b><input id="idq" placeholder="A line of lyrics, or Title — Artist" autocomplete="off" value="${E(D.idqv||'')}"><div class="chips"><button class="chip" type="submit">Search lyrics</button><button class="chip" type="button" data-a="idti">Search title</button></div></form>
+<div class="card"><b>Songs in your library</b><div class="chips" style="flex-wrap:wrap">${cur&&!cur.yt?`<button class="chip" data-a="idfile" data-id="${E(cur.id)}">Identify “${E(cur.title.slice(0,22))}”</button>`:''}<button class="chip" data-a="idbatch">Identify unknown songs</button></div><p class="mut" style="font-size:13px">AcoustID fingerprints the file on this device, then AudD and ACRCloud check a 12-second excerpt.</p></div>
+<div id="idout" aria-live="polite"></div>
 <details class="card"><summary><b>How to build the “${E(S.scName)}” Shortcut</b></summary>${scGuide()}</details>
-${h.length?'<h3 class="sec">Recently identified</h3>'+h.slice(0,10).map((x,i)=>`<div class="r" data-a="idh" data-i="${i}"><div class="a ph" style="background:hsl(${hue(x.title)} 40% 30%)">&#9835;</div><div class="g1"><b>${E(x.title)}</b><small>${E(x.artist)} · ${E(new Date(x.at).toLocaleDateString())}</small></div></div>`).join(''):''}`;ytShow()}
+${h.length?'<h3 class="sec">Recently identified</h3>'+h.slice(0,10).map((x,i)=>`<div class="r" data-a="idh" data-i="${i}"><div class="a ph" style="background:hsl(${hue(x.title)} 40% 30%)">&#9835;</div><div class="g1"><b>${E(x.title)}</b><small>${E([x.artist,x.src,new Date(x.at).toLocaleDateString()].filter(Boolean).join(' · '))}</small></div></div>`).join(''):''}`;idRender();ytShow()}
+function idOpen(){const m=$('#modal');if(m.hidden||!$('#modal .idpg'))idPage()}
+function idShow(v,extra){const o=idSplit(v);if(!o.title)return;const x=extra||{};idOpen();D.idSt=[];D.idStopped=false;D.idc=[];D.idLast=null;
+ const c=cand({title:o.title,artist:o.artist,album:x.album||'',conf:x.conf||88,src:x.src||'Shazam'});idAdd([c]);D.idSel=0;D.idr=D.idc[0];
+ idSave({title:o.title,artist:o.artist,album:c.album,src:c.src,conf:c.conf,at:Date.now()});idRender();
+ if(navigator.onLine)rIT(o.title+(o.artist?' — '+o.artist:'')).then(L=>{const r=D.idr,h=r&&L.find(z=>ckey(z)==r.k);if(h){r.cover=r.cover||h.cover;r.album=r.album||h.album;r.year=r.year||h.year;idRender()}}).catch(()=>{})}
 function scGuide(){return `<ol class="guide"><li>Open the <b>Shortcuts</b> app and tap <b>+</b>. Name the shortcut <b>${E(S.scName)}</b> (exactly, it is how Tunes finds it).</li>
 <li>Add the action <b>Recognize Music</b> (search “Shazam” or “Recognize”).</li>
 <li>Add a <b>Text</b> action. Tap in it, insert the <b>Shazam Media</b> variable and choose <b>Title</b>, type <b> — </b> (space, dash, space), then insert Shazam Media again and choose <b>Artist</b>.</li>
@@ -1268,35 +1389,47 @@ function scGuide(){return `<ol class="guide"><li>Open the <b>Shortcuts</b> app a
 <li>Add <b>Stop and Output</b> and pick the Text. Tunes receives this when you start the Shortcut from the button above.</li>
 <li>Optional, for the Action Button or Back Tap: add <b>URL Encode</b> on the Text, then <b>Open URLs</b> with <code>${E(BASE)}?identified=</code> followed by the encoded text.</li></ol>
 <p class="mut" style="font-size:13px">Action names can differ slightly between iOS versions. Search for “Shazam”, “Text”, “Clipboard” and “Output” if one is not found.</p>`}
-async function auddListen(){if(!S.auddTok)return toast('Add your AudD token in Settings first.');if(!navigator.mediaDevices||!window.MediaRecorder)return toast('Recording is not supported here.');
- const b=$('#auddb');let st;try{st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}})}catch(e){return toast('Microphone permission was denied.')}
- const mt=['audio/mp4','audio/aac','audio/webm;codecs=opus','audio/webm','audio/ogg'].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}})||'';
- const rec=new MediaRecorder(st,mt?{mimeType:mt}:undefined),ch=[];rec.ondataavailable=e=>{if(e.data&&e.data.size)ch.push(e.data)};
- const done=new Promise(ok=>rec.onstop=ok);rec.start();let s=10;if(b){b.disabled=true;b.textContent='Listening… 10'}
- const iv=setInterval(()=>{s--;if(b)b.textContent=s>0?'Listening… '+s:'Identifying…';if(s<=0){clearInterval(iv);try{rec.stop()}catch(e){}}},1000);
- await done;st.getTracks().forEach(t=>t.stop());const type=(rec.mimeType||mt||'audio/mp4').split(';')[0],blob=new Blob(ch,{type});
- try{const f=new FormData();f.append('api_token',S.auddTok);f.append('return','apple_music,spotify');f.append('file',blob,'clip.'+(type.includes('webm')?'webm':type.includes('ogg')?'ogg':'m4a'));
-  const r=await fetch('https://api.audd.io/',{method:'POST',body:f}),j=await r.json();
-  if(j.status=='success'&&j.result)idShow(j.result.title+' — '+j.result.artist,{album:j.result.album||''});
-  else if(j.status=='success')toast('AudD could not recognise that. Try closer to the speaker.');
-  else toast('AudD error: '+((j.error&&j.error.error_message)||'unknown'))}catch(e){toast('Could not reach AudD.')}
- finally{if(b){b.disabled=false;b.textContent='Listen for 10 seconds'}}}
-async function mbSearch(q){const e=$('#mbr');if(!e)return;q=String(q||'').trim();if(!q)return toast('Type a title first.');e.innerHTML='<p class="mut">Searching MusicBrainz…</p>';
- const o=idSplit(q);try{const j=await mbj('https://musicbrainz.org/ws/2/recording?fmt=json&limit=10&query='+encodeURIComponent('recording:"'+o.title.replace(/"/g,'')+'"'+(o.artist?' AND artist:"'+o.artist.replace(/"/g,'')+'"':'')));
-  D.mbr=(j.recordings||[]).map(x=>{const rl=(x.releases||[]).filter(y=>y.status!='Bootleg');return{title:x.title,artist:((x['artist-credit']||[])[0]||{}).name||'',album:(rl[0]&&rl[0].title)||'',coverUrl:rl[0]?'https://coverartarchive.org/release/'+rl[0].id+'/front-1200':'',source:'MusicBrainz',dur:(x.length||0)/1000,yr:yr((rl[0]&&rl[0].date)||x['first-release-date'])}});
-  const cur=D.cur!=null?byId(D.cur):null;
-  e.innerHTML=D.mbr.length?D.mbr.map((h,i)=>`<div class="r"><div class="g1"><b>${E(h.title)}</b><small>${E([h.artist,h.album,h.yr,h.dur?tf(h.dur):''].filter(Boolean).join(' · '))}</small></div><button class="chip" data-a="mbi" data-i="${i}">Open</button>${cur&&!cur.yt?`<button class="chip" data-a="mbfix" data-i="${i}">Use</button>`:''}</div>`).join(''):'<p class="mut">No matches.</p>'}catch(x){e.innerHTML='<p class="mut">MusicBrainz is busy or offline. Try again in a moment.</p>'}}
+/* batch: identify placeholder-named songs, review, then apply */
+const isUnk=t=>!t.yt&&!!t.blob&&(!t.artist||unk(t.artist)||!String(t.title||'').trim()||/^(track|audio|unknown|untitled|new recording|recording|voice memo|song|aud|rec|file)[\s_\-]*\d*$/i.test(String(t.title).trim())||/^[\d\s_\-.]+$/.test(String(t.title)));
+async function idBatch(){if(D.idBusy)return;if(!idCfg.acid()&&!idCfg.audd()&&!idCfg.acr()){toast('Set up AcoustID, AudD or ACRCloud first (Settings → Identification).');return}
+ const L=D.T.filter(isUnk);if(!L.length){toast('No unknown songs. Songs with a real title and artist are skipped.');return}
+ idOpen();D.idSt=[];D.idc=[];D.idLast=null;D.idB=[];D.idBusy=1;const e=()=>$('#idout');let n=0;
+ for(const t of L){if(!D.idBusy)break;n++;const o=e();if(o)o.innerHTML=`<div class="card"><b>Checking ${n} of ${L.length}</b><p class="mut">${E(t.title)}</p><button class="chip" data-a="idbstop">Stop</button></div>`;
+  let arr=[];try{const r=await idChain('file',{t},false);arr=idAdd(r.cands,[])}catch(x){}
+  D.idDec=null;const b=arr[0];if(b&&b.conf>=60){if(b.mbid&&(!b.album||!b.cover))await mbEnrich(b);D.idB.push({id:t.id,old:t.title+(t.artist?' — '+t.artist:''),c:b,on:b.conf>=85})}
+  await wait(400)}
+ D.idBusy=0;const o=e();if(!o)return;
+ if(!D.idB.length){o.innerHTML=`<p class="mut">Checked ${n} song${n==1?'':'s'}. No confident matches.</p>`;return}
+ o.innerHTML=`<div class="card"><b>Review before applying</b><p class="mut" style="font-size:13px">Checked ${n} songs and found ${D.idB.length} match${D.idB.length==1?'':'es'}. Nothing changes until you tap Apply.</p>${D.idB.map((x,i)=>`<label class="r idb"><input type="checkbox" data-bi="${i}"${x.on?' checked':''}><div class="g1"><small>${E(x.old)} →</small><b>${E(x.c.title)}</b><small>${E([x.c.artist,x.c.album].filter(Boolean).join(' · '))} · ${E(x.c.srcs.join(' + '))}</small></div><span class="pill${x.c.conf>=85?' on':''}">${x.c.conf}%</span></label>`).join('')}<button class="btn" data-a="idbap">Apply selected</button></div>`}
+async function idBatchApply(){const sel=[...document.querySelectorAll('#idout [data-bi]')].filter(x=>x.checked).map(x=>(D.idB||[])[+x.dataset.bi]).filter(Boolean);if(!sel.length){toast('Nothing selected.');return}
+ let k=0;for(const x of sel){const t=byId(x.id);if(!t)continue;try{await applyCatalogHit(t,{title:x.c.title,artist:x.c.artist,album:x.c.album||t.album,coverUrl:x.c.cover,source:'Identified ('+x.c.srcs.join(' + ')+')'});k++}catch(e){}}
+ CK=null;ui();draw();const o=$('#idout');if(o)o.innerHTML=`<p class="mut">Updated ${k} song${k==1?'':'s'}.</p>`;D.idB=[];toast('Updated '+k+' song'+(k==1?'':'s')+'.')}
+/* Settings: key status + Test key */
+async function keyTest(svc){if(!idCfg[svc]()){toast('Fill in the '+SVCN[svc]+' fields first.');return}toast('Testing '+SVCN[svc]+'…');
+ try{if(svc=='audd'){const r=await rAudd('https://audd.tech/example.mp3');kstSet(svc,{ok:true,m:'Working'+(r.length?' · test clip recognised as “'+r[0].title+'”':'')})}
+  else if(svc=='acr'||svc=='acrh'){try{await rAcr(await toneWav(),svc=='acrh');kstSet(svc,{ok:true,m:'Working · keys and signature accepted'})}catch(e){if(e.code&&e.code<3000)kstSet(svc,{ok:true,m:'Working · keys accepted (code '+e.code+')'});else throw e}}
+  else{await acidLookup({trackid:'684c7492-a156-4788-9ef5-d085ab7a3504'});kstSet(svc,{ok:true,m:'Working'+(String(S.acidUser||'').trim()?'':' · add your user key, required from 1 Jan 2027')})}}
+ catch(e){const s=kst()[svc];kstSet(svc,{ok:false,cors:s&&s.cors&&e.net?1:0,m:e&&e.message||String(e)})}
+ const s=kst()[svc]||{};toast(SVCN[svc]+': '+(s.ok?'✓ ':'✗ ')+(s.m||''));document.querySelectorAll('.ks[data-s="'+svc+'"]').forEach(x=>{x.textContent=kstTxt(svc);x.className='ks '+(s.ok?'good':'bad')})}
+function kRow(svc,name){const s=kst()[svc];return `<div class="sr"><span class="g1">${name}<small class="ks ${idCfg[svc]()&&s?(s.ok?'good':'bad'):''}" data-s="${svc}">${E(kstTxt(svc))}</small></span><button class="chip" data-a="idkt" data-v="${svc}">Test key</button></div>`}
+const kin=(k,n,ph,pw)=>`<label class="sr"><span class="g1">${n}</span><input class="tin"${pw?' type="password"':''} data-k="${k}" data-str="1" value="${E(S[k]||'')}" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="${E(ph||'')}"></label>`;
+function idGuide(){return `<details class="idg"><summary><b>Setup guide</b> (about 5 minutes each, all optional)</summary>
+<h4>AudD: recognise a song playing near you</h4><ol class="guide"><li>Open <a href="https://dashboard.audd.io/" target="_blank" rel="noopener">dashboard.audd.io</a> and create an account.</li><li>Start the free trial or a plan. AudD only accepts tokens from accounts with a trial or an active subscription.</li><li>Copy the API token from the dashboard into <b>AudD API token</b> and tap <b>Test key</b>.</li></ol><p class="mut">AudD’s current docs have no humming recognition, so Tunes uses it for recorded music only.</p>
+<h4>ACRCloud: recorded music and humming</h4><ol class="guide"><li>Sign up at <a href="https://console.acrcloud.com/" target="_blank" rel="noopener">console.acrcloud.com</a> and verify your email.</li><li>Open <b>Audio &amp; Video Recognition</b> and create a project. Audio source: <b>Recorded Audio</b>. Audio engine: <b>Audio Fingerprinting</b>. Attach the <b>ACRCloud Music</b> bucket.</li><li>Copy the project’s <b>Host</b>, <b>Access Key</b> and <b>Access Secret</b> into the ACRCloud music fields and tap <b>Test key</b>.</li><li>For humming, create a second project with the engine <b>Cover Song (Humming) Identification</b>, or tick both engines in one project, and paste its host and keys into the humming fields.</li></ol><p class="mut">Tunes signs each request on this device (HMAC-SHA1). The secret never leaves your phone.</p>
+<h4>AcoustID: name the music files you already have</h4><ol class="guide"><li>Sign in at <a href="https://acoustid.org/login" target="_blank" rel="noopener">acoustid.org</a> (Google, a MusicBrainz account, or an email link; no password).</li><li>Open <a href="https://acoustid.org/new-application" target="_blank" rel="noopener">Register application</a> (name: Tunes). Copy its API key into <b>Application API key</b>.</li><li>Open <a href="https://acoustid.org/api-key" target="_blank" rel="noopener">your API key page</a> and copy the key into <b>User API key</b>. AcoustID requires it from 1 January 2027.</li><li>Tap <b>Test key</b>. AcoustID only knows recordings someone has submitted; Tunes then adds album and cover from MusicBrainz.</li></ol>
+<p class="mut">Lyrics search (LRCLIB and MusicBrainz) and title search need no keys.</p></details>`}
 /* ---- bug reports ---- */
 function safeArea(){const d=document.createElement('div');d.style.cssText='position:fixed;visibility:hidden;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)';document.body.appendChild(d);const c=getComputedStyle(d),r={top:c.paddingTop,right:c.paddingRight,bottom:c.paddingBottom,left:c.paddingLeft};d.remove();return r}
 async function bugData(){let sw='unsupported';try{if(navigator.serviceWorker){const r=await navigator.serviceWorker.getRegistration();sw=r?[r.active&&'active',r.waiting&&'waiting',r.installing&&'installing',navigator.serviceWorker.controller&&'controlling'].filter(Boolean).join(' ')||'registered':'none'}}catch(e){sw='error'}
  let est=null;try{const e=await navigator.storage.estimate();est={usage:e.usage,quota:e.quota}}catch(e){}
- const t=D.cur!=null?byId(D.cur):null,s=Object.assign({},S);if(s.auddTok)s.auddTok='(set)';
+ const t=D.cur!=null?byId(D.cur):null,s=Object.assign({},S);SEC.forEach(k=>{if(s[k])s[k]='(redacted)'});
  return{version:VER,at:new Date().toISOString(),ua:navigator.userAgent,platform:navigator.platform,lang:navigator.language,
   screen:{w:screen.width,h:screen.height,dpr:devicePixelRatio},viewport:{w:innerWidth,h:innerHeight,vvh:window.visualViewport?Math.round(visualViewport.height):null},safeArea:safeArea(),
   standalone:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),online:navigator.onLine,sw:sw,
   track:t?{id:t.id,title:t.title,artist:t.artist,album:t.album,yt:!!t.yt,type:t.blob&&t.blob.type,size:t.size,cover:t.cover?t.cover.size:0,time:Math.round(P.time()),dur:Math.round(P.dur()||0),paused:P.paused()}:null,
   library:{songs:D.T.length,youtube:D.Y.length,playlists:D.P.length},view:{tab:D.tab,sub:D.sub,v:D.v},eq:{on:!!S.eqOn,graph:!!G,state:G?G.ctx.state:null},
   settings:s,storage:est,actions:(D.AL||[]).slice(-40),log:(window.__LOG||[]).slice(-200)}}
+const bugDataRaw=bugData;bugData=async function(){return JSON.parse(redact(JSON.stringify(await bugDataRaw())))};
 const bugs=()=>tx(BDB,'r','readonly',s=>s.getAll()).catch(()=>[]);
 async function bugPage(nw){const m=$('#modal');m.hidden=false;const L=(await bugs()).sort((a,b)=>b.id-a.id);D.bugL={};L.forEach(r=>{D.bugL[r.id]=r});
  m.innerHTML=`<button class="chip" data-a="ecl">Close</button><h1>Report a bug</h1><div class="card"><textarea id="bgd" rows="4" placeholder="What happened? What did you expect?"></textarea><label class="sr"><span class="g1">Include console log and recent taps</span><input type="checkbox" class="tg" id="bgl2" checked></label><button class="btn" data-a="bsave">Save report</button><p class="mut" style="font-size:12px">Saved on this phone only. Version, screen size, safe areas, app state and settings are added automatically. Nothing is sent until you tap Send to GitHub.</p></div>
@@ -1388,7 +1521,6 @@ function vSet(){const sl=D.slAt?' (until '+new Date(D.slAt).toLocaleTimeString([
   se('dens','Density',[['compact','Compact'],['comfy','Comfortable'],['airy','Spacious']]),rg('fs','Text size',13,19,1,'px'),
   se('shape','Artwork shape',[['round','Rounded'],['square','Square'],['circle','Circle']]),
   se('anim','Animations',[['full','Full'],['reduced','Reduced (no ambient motion)'],['off','Off']])],'Your phone’s Reduce Motion setting always wins.')+
- sg('Clock','time 24 hour lock screen',[tg('clk','Clock on Home'),tg('clkNp','Clock in Now Playing'),tg('clk24','24-hour time'),tg('clkSec','Show seconds')])+
  sg('Backgrounds','wallpaper photo blur dim saturation gradient',[
   se('bgH','Home background',BGO),S.bgH=='solid'?colr('bgHc','Home color'):'',S.bgH=='photo'?bt(BGP.home?'Change Home photo':'Choose Home photo','bgpick','data-v="home"')+(BGP.home?bt('Remove Home photo','bgclr','data-v="home"'):''):'',
   S.bgH=='photo'?rg('bgHb','Home blur',0,60,1,'px'):'',S.bgH=='photo'?rg('bgHs','Home saturation',0,200,5,'%'):'',rg('bgHd','Home dim',0,90,5,'%'),
@@ -1417,9 +1549,12 @@ function vSet(){const sl=D.slAt?' (until '+new Date(D.slAt).toLocaleTimeString([
   bt('Auto-fix all songs','fix'),bt('Redo every song','fixre'),
   tg('shrink','Shrink files when adding'+(canShrink?'':' (not supported here)')),se('kbps','Shrink quality',[[64,'Small (64 kbps)'],[96,'Balanced (96 kbps)'],[128,'High (128 kbps)'],[160,'Very high (160 kbps)']])])+
  sg('Artist info','wikipedia musicbrainz wikidata tour concerts bandsintown',[tg('arAuto','Load artist info automatically','Prepares the About card when a song starts'),tg('arWiki','Wikipedia summary'),tg('arWD','Wikidata facts (awards, labels)'),tg('arTour','Tour dates')],'Always uses MusicBrainz. Saved for 7 days so it works offline.')+
- sg('Identification','shazam shortcut audd recognize',[bt('Identify a song','ident'),
-  `<label class="sr"><span class="g1">Shortcut name</span><input class="tin" data-k="scName" data-str="1" value="${E(S.scName)}" autocomplete="off"></label>`,
-  `<label class="sr"><span class="g1">AudD token<small>Optional, from audd.io</small></span><input class="tin" type="password" data-k="auddTok" data-str="1" value="${E(S.auddTok)}" autocomplete="off" placeholder="Paste token"></label>`])+
+ sg('Identification','identify shazam shortcut audd acrcloud acoustid humming lyrics recognize keys api',[bt('Identify a song','ident'),bt('Identify unknown songs in library','idbatch','','Fingerprints songs with placeholder names, then asks before changing anything'),kin('scName','Shortcut name','Tunes Identify'),
+  kRow('audd','AudD'),kin('auddTok','AudD API token','Paste token',1),
+  kRow('acr','ACRCloud music'),kin('acrHost','Host','identify-eu-west-1.acrcloud.com'),kin('acrKey','Access key','',1),kin('acrSec','Access secret','',1),
+  kRow('acrh','ACRCloud humming'),kin('acrHHost','Humming host','identify-eu-west-1.acrcloud.com'),kin('acrHKey','Humming access key','',1),kin('acrHSec','Humming access secret','',1),
+  kRow('acid','AcoustID (your files)'),kin('acidApp','Application API key','',1),kin('acidUser','User API key','',1),
+  nt(idGuide())],'Keys stay on this device only. They are removed from bug reports and settings exports.')+
  sg('Feedback','haptics press visual',[tg('fbVis','Visual press feedback','Buttons squish when pressed. iPhone does not allow web apps to vibrate.')])+
  sg('Storage','cache clear space usage',[nt('<span class="g1">Storage<small id="su">…</small></span>'),`<div class="sr"><span class="g1">Permanent storage<small id="sp">…</small></span><button class="chip" data-a="persist">Request</button></div>`,
   bt('Clear artist info cache','clrart'),bt('Clear downloaded image cache','clrimg'),bt('Remove all downloaded songs','clear','style="color:#ff6b6b"'),nt('<span class="g1">Loads with no internet<small id="of">…</small></span>')])+
@@ -1432,14 +1567,14 @@ function setAfter(){ssApply();bgPhoto('home');bgPhoto('np')}
 function onSet(k){
  if(['rad','fs','dens','shape','glass','anim','fbVis'].includes(k)){applyLook();if(k=='shape')npForce()}
  if(k=='acc')theme();
- if(/^clk/.test(k)){clkTick();npForce()}
+ if(KSVC[k]){kstSet(KSVC[k],null);document.querySelectorAll('.ks[data-s="'+KSVC[k]+'"]').forEach(x=>{x.textContent=kstTxt(KSVC[k]);x.className='ks'})}
  if(/^bg/.test(k)){bgApply();if(k=='bgN')npForce()}
  if(k=='eqOn')eqToggle(S.eqOn);
  if(k=='showYT'&&!S.showYT&&D.sub=='yt')D.sub='songs';
  if(k=='bugFab')fab();
  if(k=='gap'||k=='xf'){try{preload()}catch(e){}}
  if(/^ar/.test(k))npForce();
- if(D.tab=='set'&&['bgH','bgN','xf','eqOn','sleepDef','showYT'].includes(k))draw();if(D.tab=='lib'&&['grp','showYT','tapRow','clk','clk24','clkSec'].includes(k))draw()}
+ if(D.tab=='set'&&['bgH','bgN','xf','eqOn','sleepDef','showYT'].includes(k))draw();if(D.tab=='lib'&&['grp','showYT','tapRow'].includes(k))draw()}
 function gest(k,id){const t=byId(id);if(!t)return;if(k=='next')playNext(id);else if(k=='queue')addQueue(id);else if(k=='menu')menu(id);
  else if(k=='like'){t.fav=!t.fav;save(t);toast(t.fav?'Added to Liked':'Removed from Liked');ui();if(D.sub=='liked')draw()}}
 function gKey(t){if(S.grp=='artist')return t.artist||'Unknown artist';const s=String((S.sort=='artist'?t.artist:t.title)||'').trim().charAt(0).toUpperCase();return /[A-Z]/.test(s)?s:/[0-9]/.test(s)?'#':s||'#'}
@@ -1455,17 +1590,28 @@ function act4(a,d,b,id){switch(a){
  case 'apr':apOpen(d.v,true);return true;
  case 'open2':apClose();closeModal();$('#np').hidden=true;D.tab='lib';D.v={k:'artist',v:d.v};D.q='';draw();$('#main').scrollTop=0;ytShow();return true;
  case 'ident':idPage();return true;
- case 'idpaste':if(!navigator.clipboard||!navigator.clipboard.readText){toast('Paste into the box below instead.');return true}navigator.clipboard.readText().then(s=>{s=(s||'').trim();s?idShow(s):toast('Clipboard is empty.')}).catch(()=>toast('Paste was blocked. Type it in below.'));return true;
+ case 'idset':closeModal();$('#np').hidden=true;D.tab='set';D.ssq='identification';draw();ytShow();setTimeout(()=>{const m=$('#main');if(m)m.scrollTop=0},50);return true;
+ case 'idpaste':if(!navigator.clipboard||!navigator.clipboard.readText){toast('Type the song into the box below instead.');return true}navigator.clipboard.readText().then(s=>{s=(s||'').trim();s?idShow(s,{src:'Shazam',conf:88}):toast('Clipboard is empty.')}).catch(()=>toast('Paste was blocked. Type it in below.'));return true;
+ case 'idrec':case 'idhum':{if(D.idBusy)return true;const hum=a=='idhum',lab=b.textContent;
+  if(hum&&!idCfg.acrh()){toast('Humming needs an ACRCloud humming project. Add it in Settings → Identification.');return true}
+  if(!hum&&!idCfg.audd()&&!idCfg.acr()){toast('Add an AudD token or ACRCloud keys first, or use the Shazam Shortcut.');return true}
+  D.idBusy=1;const reset=()=>{D.idBusy=0;b.disabled=false;b.textContent=lab};
+  recClip(hum?12:10,b,hum?'Humming…':'Listening…').then(w=>{reset();return idRun(hum?'hum':'clip',{wav:w})}).catch(e=>{reset();toast(e&&e.message||'Could not record.')});return true}
+ case 'idfile':{const t=byId(d.id);if(!t||t.yt)return true;if(D.idBusy)return true;if(!idCfg.acid()&&!idCfg.audd()&&!idCfg.acr()){toast('Set up AcoustID, AudD or ACRCloud first (Settings → Identification).');return true}idRun('file',{t}).catch(e=>toast(e.message));return true}
+ case 'idti':{const q=(($('#idq')||{}).value||'').trim();if(!q){toast('Type something first.');return true}D.idqv=q;idRun('text',{q});return true}
+ case 'idall':if(D.idLast&&!D.idBusy)idRun(D.idLast.kind,D.idLast.inp,true);return true;
+ case 'idpick':{const i=+d.i;D.idSel=D.idSel==i?-1:i;D.idr=D.idc[i]||null;if(D.idr&&D.idr.mbid&&!D.idr.cover)mbEnrich(D.idr).then(idRender);idRender();return true}
+ case 'idbatch':idBatch();return true;
+ case 'idbstop':D.idBusy=0;return true;
+ case 'idbap':idBatchApply();return true;
+ case 'idkt':keyTest(d.v);return true;
  case 'idplay':closeModal();start(D.T.map(t=>t.id),id);return true;
  case 'idlib':closeModal();$('#np').hidden=true;D.tab='lib';D.v=null;D.sub='songs';D.q=D.idr?D.idr.title:'';draw();ytShow();return true;
  case 'idarc':closeModal();$('#np').hidden=true;D.tab='find';D.it=null;D.sqv=D.idr?(D.idr.title+' '+D.idr.artist).trim():'';draw();ytShow();try{search()}catch(e){}return true;
  case 'idfix':{const cur=D.cur!=null?byId(D.cur):null,o=D.idr;if(!cur||cur.yt||!o)return true;toast('Updating song info…');
-  catalogSearch(o.title+' '+o.artist).then(h=>{const x=h.find(z=>norm(z.title)==norm(o.title))||{title:o.title,artist:o.artist,album:o.album||cur.album,source:'Identified'};return applyCatalogHit(cur,x)}).then(()=>{closeModal();ui();draw();toast('Song info updated.')}).catch(()=>toast('Could not update.'));return true}
- case 'idh':{const x=idHist()[+d.i];if(x)idShow(x.title+(x.artist?' — '+x.artist:''),{album:x.album||''});return true}
- case 'audd':auddListen();return true;
- case 'mbs':mbSearch(($('#idq')||{}).value);return true;
- case 'mbi':{const h=(D.mbr||[])[+d.i];if(h)idShow(h.title+' — '+h.artist,{album:h.album});return true}
- case 'mbfix':{const h=(D.mbr||[])[+d.i],cur=D.cur!=null?byId(D.cur):null;if(h&&cur&&!cur.yt)applyCatalogHit(cur,h).then(()=>{CK=null;ui();draw();toast('Applied: '+h.title)});return true}
+  (o.cover?Promise.resolve({title:o.title,artist:o.artist,album:o.album||cur.album,coverUrl:o.cover,source:'Identified ('+o.srcs.join(' + ')+')'}):catalogSearch(o.title+' '+o.artist).then(h=>h.find(z=>norm(z.title)==norm(o.title))||{title:o.title,artist:o.artist,album:o.album||cur.album,source:'Identified'}))
+  .then(x=>applyCatalogHit(cur,x)).then(()=>{CK=null;ui();draw();toast('Song info updated.')}).catch(()=>toast('Could not update.'));return true}
+ case 'idh':{const x=idHist()[+d.i];if(x)idShow(x.title+(x.artist?' — '+x.artist:''),{album:x.album||'',src:x.src||'Recent',conf:x.conf||80});return true}
  case 'bug':bugPage(true);return true;
  case 'bsave':bugSave();return true;
  case 'bgh':{const r=(D.bugL||{})[d.i];if(r){r.status='sent';tx(BDB,'r','readwrite',s=>s.put(r)).then(()=>setTimeout(bugPage,400))}return false}
@@ -1485,7 +1631,7 @@ function act4(a,d,b,id){switch(a){
  case 'bgclr':kdel('bg:'+d.v).catch(()=>{});BGP[d.v]=null;if(d.v=='home'&&S.bgH=='photo')S.bgH='cover';if(d.v=='np'&&S.bgN=='photo')S.bgN='cover';sv();bgApply();npForce();draw();return true;
  case 'clrart':Promise.all([kclr('ar:'),kclr('tour:')]).then(()=>{D.arc={};toast('Artist info cache cleared.')}).catch(()=>toast('Could not clear.'));return true;
  case 'clrimg':(window.caches?caches.delete('tunes-img'):Promise.resolve()).then(()=>toast('Image cache cleared.'));return true;
- case 'sxp':{const s=Object.assign({},S);delete s.auddTok;delete s.sleep;dl('tunes-settings.json',JSON.stringify({app:'tunes-settings',v:VER,s},null,1));toast('Settings exported.');return true}
+ case 'sxp':{const s=Object.assign({},S);SEC.forEach(k=>delete s[k]);delete s.sleep;dl('tunes-settings.json',JSON.stringify({app:'tunes-settings',v:VER,s},null,1));toast('Settings exported.');return true}
  case 'smp':$('#fs').click();return true;
  }return false}
 document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
@@ -1496,11 +1642,12 @@ document.addEventListener('input',e=>{const t=e.target;if(!t||!t.dataset)return;
 function eqLive(t){const o=t.nextElementSibling;if(o)o.textContent=(+t.value).toFixed(1)+' dB';clearTimeout(D.eqT);D.eqT=setTimeout(()=>{sv();const c=$('.eqcv');if(c)c.outerHTML=eqCurve();document.querySelectorAll('[data-a=eqp]').forEach(b=>b.classList.toggle('on',b.dataset.v==S.eqP))},60)}
 document.addEventListener('click',()=>{if(S.eqOn){try{if(!G)eqBuild();if(G.ctx.state!='running')G.ctx.resume().catch(()=>{})}catch(e){}}},true);
 $('#fbg').onchange=e=>{const f=e.target.files[0];e.target.value='';if(f)bgPick(D.bgw||'home',f)};
-$('#fs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||j.app!='tunes-settings'||!j.s)throw 0;const keep=S.auddTok;Object.assign(S,j.s);S.sleep=0;if(!S.auddTok)S.auddTok=keep;sv();theme();bgApply();fab();draw();toast('Settings restored.')}catch(x){toast('That is not a Tunes settings file.')}};
+$('#fs').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{const j=JSON.parse(await f.text());if(!j||j.app!='tunes-settings'||!j.s)throw 0;const keep={};SEC.forEach(k=>keep[k]=S[k]);SEC.forEach(k=>delete j.s[k]);Object.assign(S,j.s,keep);S.sleep=0;sv();theme();bgApply();fab();draw();toast('Settings restored.')}catch(x){toast('That is not a Tunes settings file.')}};
 let apy=null;$('#ap').addEventListener('touchstart',e=>{apy=e.touches[0].clientY},{passive:true});
 $('#ap').addEventListener('touchend',e=>{if(apy!=null&&e.changedTouches[0].clientY-apy>120&&$('#ap').scrollTop<=0)apClose();apy=null},{passive:true});
-function g4init(){applyLook();clkTick();bgApply();fab();[A1,A2].forEach(el=>{try{el.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',outState)}catch(e){}});idParam();
- window.T4={G:()=>G,eqToggle,arGet,hiCover,upCovers,bugData,bugUrl,bugText,preBlur,idShow,kget,clkStr,EQP}}
+function g4init(){applyLook();bgApply();fab();[A1,A2].forEach(el=>{try{el.addEventListener('webkitcurrentplaybacktargetiswirelesschanged',outState)}catch(e){}});idParam();
+ window.T4={G:()=>G,eqToggle,arGet,hiCover,upCovers,bugData,bugUrl,bugText,preBlur,idShow,kget,EQP};
+ window.T5={idChain,idRun,idAdd,rAudd,rAcr,rAcid,rLyrics,rMB,acidLookup,fpBuf,trackBuf,toWav,toneWav,hmac1,keyTest,kst,redact,isUnk,idBatch,cpLoad,decodeAB,D:()=>D}}
 
 /* ---------- events ---------- */
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target&&e.target.id==='esq'){e.preventDefault();const btn=document.querySelector('[data-a=csearch]');if(btn)btn.click()}});
@@ -1574,7 +1721,7 @@ document.addEventListener('change',e=>{const el=e.target,k=el.dataset.k;if(!k)re
  if(k=='resume'&&!S.resume)try{localStorage.removeItem('tnr')}catch(x){}
  if(k=='sleep'){setSleep();if(D.tab=='set')draw()}
  if(k=='shuf')reb();try{onSet(k)}catch(x){console.error(x)}});
-document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='idf'){const v=($('#idq')||{}).value||'';if(v.trim())idShow(v)}else if(e.target.id=='sf')search();else if(e.target.id=='yf'){const y=$('#yq'),v=(y&&y.value||'').trim();if(!v)return;const L=v.split(/\s+/).filter(Boolean);if(L.some(x=>ytParse(x))){if(y)y.value='';(async()=>{for(const x of L)if(ytParse(x))await ytAdd(x)})()}else toast('Paste a YouTube link, or tap Open YouTube search.')}});
+document.addEventListener('submit',e=>{e.preventDefault();if(e.target.id=='idf'){const v=(($('#idq')||{}).value||'').trim();if(v){D.idqv=v;idRun('lyrics',{q:v})}}else if(e.target.id=='sf')search();else if(e.target.id=='yf'){const y=$('#yq'),v=(y&&y.value||'').trim();if(!v)return;const L=v.split(/\s+/).filter(Boolean);if(L.some(x=>ytParse(x))){if(y)y.value='';(async()=>{for(const x of L)if(ytParse(x))await ytAdd(x)})()}else toast('Paste a YouTube link, or tap Open YouTube search.')}});
 $('#fa').onchange=async e=>{const fs=[...e.target.files];e.target.value='';let n=0;
  for(const f of fs){if(!/^audio\//.test(f.type)&&!/\.(mp3|m4a|aac|flac|ogg|opus|wav)$/i.test(f.name))continue;
   const key=f.name+f.size;if(D.T.some(t=>t.src==key))continue;
