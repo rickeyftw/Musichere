@@ -934,6 +934,47 @@ html:not(.bugon9) .sbug,html:not(.bugon9) .bugb{display:none!important}
 
 /* grok10: settings selects stay readable over a busy photo background */
 .sr select{background-color:var(--bg2,var(--bg1))!important}
+/* ===== grok11: design pass (iOS 26 / Apple Music feel) ===== */
+:root{--g11fill:rgba(118,118,128,.24);--g11glass:rgba(28,28,32,.8);--g11gb:rgba(255,255,255,.16);--g11hl:rgba(255,255,255,.075);--g11ov:rgba(235,235,245,.7)}
+:root[data-t=light]{--g11fill:rgba(118,118,128,.13);--g11glass:rgba(250,250,252,.82);--g11gb:rgba(0,0,0,.09);--g11hl:rgba(0,0,0,.05);--g11ov:rgba(60,60,67,.75)}
+/* the app background reaches the very bottom edge */
+html,html.lbx{background:var(--bg)!important}
+/* content scrolls under the floating bars; a soft scroll-edge fade instead of an opaque dock */
+body::after,html.lbx body::after{height:calc(var(--tbb) + var(--tbh) + 30px);background:linear-gradient(to bottom,color-mix(in srgb,var(--bg) 0%,transparent),color-mix(in srgb,var(--bg) 55%,transparent) 50%,color-mix(in srgb,var(--bg) 82%,transparent));-webkit-backdrop-filter:none;backdrop-filter:none;border-top:0}
+body.hasmini::after,html.lbx body.hasmini::after{height:calc(var(--tbb) + var(--tbh) + 8px + var(--mih) + 30px)}
+/* mini player + tab bar: one floating Liquid Glass unit */
+#nav .tabs,#nav .stab,.mi{background:var(--g11glass)!important;-webkit-backdrop-filter:blur(26px) saturate(190%)!important;backdrop-filter:blur(26px) saturate(190%)!important;box-shadow:inset 0 0 0 .5px var(--g11gb),inset 0 1px 0 rgba(255,255,255,.1),0 12px 32px -10px rgba(0,0,0,.5),0 2px 6px rgba(0,0,0,.12)!important;border:0!important}
+:root[data-t=light] #nav .tabs,:root[data-t=light] #nav .stab,:root[data-t=light] .mi{box-shadow:inset 0 0 0 .5px var(--g11gb),inset 0 1px 0 rgba(255,255,255,.8),0 12px 32px -12px rgba(0,0,0,.22),0 2px 6px rgba(0,0,0,.06)!important}
+html.lowp9 #nav .tabs,html.lowp9 #nav .stab,html.lowp9 .mi{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:color-mix(in srgb,var(--bg) 84%,var(--fg) 10%)!important}
+.mi{border-radius:22px!important}
+.mi .a{border-radius:8px!important}
+/* large title header */
+.hd .eyebrow{color:var(--g11ov)!important;font-size:13px;font-weight:600;letter-spacing:.02em}
+.hd h1{font-size:34px;line-height:41px;font-weight:700;letter-spacing:-.012em}
+/* Play / Shuffle: tinted capsules, accent label (Apple Music) */
+.lact .btn{height:48px;border-radius:999px;background:var(--g11fill)!important;color:var(--acc)!important;font-size:17px;font-weight:600;letter-spacing:-.41px;box-shadow:none!important;border:0;transition:transform .45s var(--spr,cubic-bezier(.2,.9,.25,1)),opacity .2s}
+.lact .btn svg{color:var(--acc);fill:currentColor}
+.lact .btn:active{transform:scale(.96);opacity:.75;transition:transform .12s,opacity .12s}
+/* chips / segments */
+.chip{min-height:34px;padding:7px 15px;font-size:15px;font-weight:500;letter-spacing:-.23px}
+.chip.on{font-weight:600}
+.chip:active{transform:scale(.95);transition:transform .1s}
+/* sort control: plain accent text with a chevron, no grey box */
+#main label.r select[data-k=sort]{-webkit-appearance:none;appearance:none;background:transparent url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M2 7l4-4 4 4M2 13l4 4 4-4' fill='none' stroke='%23999' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 2px center/9px 15px!important;color:var(--acc)!important;font-size:17px;font-weight:500;height:44px;padding:0 18px 0 8px;border:0;box-shadow:none;text-align:right;text-align-last:right}
+/* song rows: 64pt, 48pt art with 8pt corners and a hairline rim, press highlight + scale */
+#lst>.r,.rl>.r,.vl9>.r{min-height:64px;isolation:isolate}
+#lst>.r .a,.rl>.r .a,.vl9>.r .a{width:48px;height:48px;border-radius:8px!important;outline:.5px solid rgba(255,255,255,.1);outline-offset:-.5px;box-shadow:0 1px 3px rgba(0,0,0,.28)}
+:root[data-t=light] #lst>.r .a,:root[data-t=light] .rl>.r .a,:root[data-t=light] .vl9>.r .a{outline-color:rgba(0,0,0,.08);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+#lst>.r b,.rl>.r b,.vl9>.r b{font-size:17px;font-weight:400;letter-spacing:-.43px;line-height:22px}
+#lst>.r small,.rl>.r small,.vl9>.r small{font-size:15px;letter-spacing:-.24px;line-height:20px}
+#lst>.r::before,.rl>.r::before,.vl9>.r::before{content:"";position:absolute;inset:0;border-radius:12px;background:var(--g11hl);opacity:0;transition:opacity .3s;z-index:-1;pointer-events:none}
+#lst>.r:active::before,.rl>.r:active::before,.vl9>.r:active::before{opacity:1;transition:none}
+#lst>.r>*,.rl>.r>*,.vl9>.r>*{transition:transform .4s var(--spr,cubic-bezier(.2,.9,.25,1))}
+#lst>.r:active>.a,.rl>.r:active>.a,.vl9>.r:active>.a{transform:scale(.94);transition:transform .12s}
+/* every artwork: crisp, never stretched */
+img.a,.a img{image-rendering:auto;object-fit:cover;-webkit-user-drag:none}
+/* tab switch crossfade */
+@media (prefers-reduced-motion:reduce){.lact .btn,.chip,#lst>.r>*,.rl>.r>*,.vl9>.r>*{transition:none!important}}
 /* ===== grok11: fill the screen in the Home Screen app =====
    iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
    when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
@@ -1077,7 +1118,7 @@ const persistReq=()=>{try{navigator.storage.persist()}catch(e){er10(e,'persistRe
 /* ---------- covers ---------- */
 const cu={};
 const curl=t=>t&&t.cover?(cu[t.id]||(cu[t.id]=URL.createObjectURL(t.cover))):(t&&t.curl)||'';
-const art=(t,c='')=>{if(t&&t.cover&&/big/.test(c)){const bu=bigArt9(t);if(bu)return artR(bu,c)}if(t&&t.cover&&!/big/.test(c)){const sz=/sq/.test(c)?Math.min(900,Math.ceil(210*Math.min(3,devicePixelRatio||2)/10)*10):Math.max(120,Math.ceil(64*Math.min(3,devicePixelRatio||2)/10)*10),k=t.id+':'+sz+':'+t.cover.size,su=cuS.get(k);if(!su)lazyThumb(t,sz,k);return `<img class="a ${c}" src="${su||PIX}" data-ct="${k}"${!su&&dc9(t)?' style="background:'+dc9(t)+'"':''} alt="" decoding="async">`}const u=curl(t);return u?artR(u,c):`<div class="a ph ${c}" style="background:hsl(${hue(t?t.album||t.title:'x')} 40% 30%)"></div>`};
+const art=(t,c='')=>{if(t&&t.cover&&/big/.test(c)){const bu=bigArt9(t);if(bu)return artR(bu,c)}if(t&&t.cover&&!/big/.test(c)){const sz=/sq/.test(c)?Math.min(900,Math.ceil(212*Math.min(3,devicePixelRatio||2)/10)*10):Math.max(120,Math.ceil(66*Math.min(3,devicePixelRatio||2)/10)*10),k=t.id+':'+sz+':'+t.cover.size,su=cuS.get(k);if(!su)lazyThumb(t,sz,k);return `<img class="a ${c}" src="${su||PIX}" data-ct="${k}"${!su&&dc9(t)?' style="background:'+dc9(t)+'"':''} alt="" decoding="async">`}const u=curl(t);return u?artR(u,c):`<div class="a ph ${c}" style="background:hsl(${hue(t?t.album||t.title:'x')} 40% 30%)"></div>`};
 async function thumb(b,mx){mx=mx||3000;const i=await createImageBitmap(b),s=Math.min(1,mx/Math.max(i.width,i.height));if(s>=1&&/^image\/(jpeg|png|webp)$/.test(b.type||'')&&b.size<8e6){try{i.close()}catch(e){er10(e,'thumb@1037')}return b}const c=document.createElement('canvas');c.width=Math.round(i.width*s);c.height=Math.round(i.height*s);const cx=c.getContext('2d');cx.imageSmoothingQuality='high';cx.drawImage(i,0,0,c.width,c.height);try{i.close()}catch(e){er10(e,'thumb@1037')}return new Promise((ok,no)=>c.toBlob(x=>x?ok(x):no(),'image/jpeg',.9))}
 
 /* ---------- Opus shrinker ---------- */
@@ -1823,8 +1864,8 @@ const kclr=pre=>tx(XDB,'kv','readwrite',s=>s.delete(IDBKeyRange.bound(pre,pre+'\
 /* ---- covers: small thumbnails from hi-res originals ---- */
 const PIX='data:image/gif;base64,R0lGODlhAQABAAAAACH5BAEKAAEALAAAAAABAAEAAAICTAEAOw==',cuS=new Map(),TQ=[],TQS=new Set();let TQR=0;
 function qThumb(t,sz){const k=t.id+':'+sz+':'+t.cover.size;if(TQS.has(k))return;TQS.add(k);TQ.push([t,sz,k]);if(!TQR)tRun()}
-async function tRun(){TQR=1;while(TQ.length){const [t,sz,k]=TQ.shift();try{const bm=await createImageBitmap(t.cover),s=Math.min(1,sz/Math.min(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,0,0,c.width,c.height);try{bm.close()}catch(e){er10(e,'tRun@1782')}
-  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.86));if(b){const u=URL.createObjectURL(b);cuS.set(k,u);document.querySelectorAll('img[data-ct="'+k+'"]').forEach(i=>{i.src=u})}}catch(e){er10(e,'tRun@1783')}
+async function tRun(){TQR=1;while(TQ.length){const [t,sz,k]=TQ.shift();try{const bm=await createImageBitmap(t.cover),s=Math.min(1,sz/Math.min(bm.width,bm.height)),c=document.createElement('canvas');c.width=Math.max(1,Math.round(bm.width*s));c.height=Math.max(1,Math.round(bm.height*s));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(ds11(bm,0,0,bm.width,bm.height,c.width,c.height),0,0,c.width,c.height);try{bm.close()}catch(e){er10(e,'tRun@1782')}
+  const b=await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92));if(b){const u=URL.createObjectURL(b);cuS.set(k,u);document.querySelectorAll('img[data-ct="'+k+'"]').forEach(i=>{i.src=u})}}catch(e){er10(e,'tRun@1783')}
   await new Promise(r=>setTimeout(r,0))}TQR=0}
 async function imgDims(b){const bm=await createImageBitmap(b);const r={w:bm.width,h:bm.height};try{bm.close()}catch(e){er10(e,'imgDims@1785')}return r}
 const covKey=t=>t.id;
@@ -3009,13 +3050,15 @@ addEventListener('resize',()=>{VL9.mk='';if(VL9.el)requestAnimationFrame(vlMount
 const watchMore8=watchMore;watchMore=function(){watchMore8();vlMount9()};
 /* ---- thumbnails: made off the main thread, stored once in tunes-x, dominant colour for placeholders ---- */
 function tw9Body(){self.onmessage=async e=>{const q=e.data;try{const bm=await createImageBitmap(q.b),W=bm.width,H=bm.height,M=Math.min(W,H),bs=[];
- for(const sz of q.sizes){let sx=0,sy=0,sw=W,sh=H,s=Math.min(1,sz/M);if(q.sq){sx=(W-M)/2;sy=(H-M)/2;sw=sh=M}const w=Math.max(1,Math.round(sw*s)),h=Math.max(1,Math.round(sh*s));const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,sx,sy,sw,sh,0,0,w,h);bs.push(await c.convertToBlob({type:'image/jpeg',quality:.86}))}
+ for(const sz of q.sizes){let sx=0,sy=0,sw=W,sh=H,s=Math.min(1,sz/M);if(q.sq){sx=(W-M)/2;sy=(H-M)/2;sw=sh=M}const w=Math.max(1,Math.round(sw*s)),h=Math.max(1,Math.round(sh*s));const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.imageSmoothingQuality='high';let cur=bm,ax=sx,ay=sy,aw=sw,ah=sh;while(aw/2>=w&&ah/2>=h){const nw=Math.round(aw/2),nh=Math.round(ah/2),t=new OffscreenCanvas(nw,nh),tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(cur,ax,ay,aw,ah,0,0,nw,nh);cur=t;ax=0;ay=0;aw=nw;ah=nh}x.drawImage(cur,ax,ay,aw,ah,0,0,w,h);bs.push(await c.convertToBlob({type:'image/jpeg',quality:.92}))}
  const d=new OffscreenCanvas(8,8),dx=d.getContext('2d');dx.drawImage(bm,0,0,8,8);const p=dx.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}try{bm.close()}catch(_){er10(_,'tw9Body@2969')}
  self.postMessage({id:q.id,bs,dc:[r>>6,g>>6,b>>6],sw:W,sh:H})}catch(err){self.postMessage({id:q.id,err:String(err)})}}}
 const TH9={w:null,ok:null,cb:new Map(),seq:0};
 function tw9(){if(TH9.ok===false)return null;if(TH9.w)return TH9.w;try{if(typeof OffscreenCanvas=='undefined'||typeof Worker=='undefined')throw 0;const u=URL.createObjectURL(new Blob(['('+tw9Body.toString()+')()'],{type:'text/javascript'}));const w=new Worker(u);
  w.onmessage=e=>{const f=TH9.cb.get(e.data.id);if(f){TH9.cb.delete(e.data.id);f(e.data)}};w.onerror=ev=>{try{ev.preventDefault()}catch(_){er10(_,'tw9@2973')}TH9.ok=false;TH9.w=null;const c=[...TH9.cb.values()];TH9.cb.clear();c.forEach(f=>f({err:'worker'}))};TH9.w=w;return w}catch(e){TH9.ok=false;return null}}
-async function mkMain9(blob,sizes,sq){const bm=await createImageBitmap(blob),W=bm.width,H=bm.height,M=Math.min(W,H),bs=[];for(const sz of sizes){let sx=0,sy=0,sw=W,sh=H,s=Math.min(1,sz/M);if(sq){sx=(W-M)/2;sy=(H-M)/2;sw=sh=M}const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*s));c.height=Math.max(1,Math.round(sh*s));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,sx,sy,sw,sh,0,0,c.width,c.height);bs.push(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.86)));await new Promise(r=>setTimeout(r,0))}
+/* grok11: halve step by step before the last draw, so a 1200px cover becomes a sharp 200px thumbnail (one big jump aliases and blurs in Safari) */
+function ds11(src,sx,sy,sw,sh,w,h){let cur=src,ax=sx,ay=sy,aw=sw,ah=sh;while(aw/2>=w&&ah/2>=h){const nw=Math.round(aw/2),nh=Math.round(ah/2),t=document.createElement('canvas');t.width=nw;t.height=nh;const tx=t.getContext('2d');tx.imageSmoothingQuality='high';tx.drawImage(cur,ax,ay,aw,ah,0,0,nw,nh);cur=t;ax=0;ay=0;aw=nw;ah=nh}if(cur===src){const t=document.createElement('canvas');t.width=Math.round(sw);t.height=Math.round(sh);t.getContext('2d').drawImage(src,sx,sy,sw,sh,0,0,t.width,t.height);return t}return cur}
+async function mkMain9(blob,sizes,sq){const bm=await createImageBitmap(blob),W=bm.width,H=bm.height,M=Math.min(W,H),bs=[];for(const sz of sizes){let sx=0,sy=0,sw=W,sh=H,s=Math.min(1,sz/M);if(sq){sx=(W-M)/2;sy=(H-M)/2;sw=sh=M}const c=document.createElement('canvas');c.width=Math.max(1,Math.round(sw*s));c.height=Math.max(1,Math.round(sh*s));const x=c.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(ds11(bm,sx,sy,sw,sh,c.width,c.height),0,0,c.width,c.height);bs.push(await new Promise(ok=>c.toBlob(ok,'image/jpeg',.92)));await new Promise(r=>setTimeout(r,0))}
  const d=document.createElement('canvas');d.width=d.height=8;const dx=d.getContext('2d');dx.drawImage(bm,0,0,8,8);const p=dx.getImageData(0,0,8,8).data;let r=0,g=0,b=0;for(let i=0;i<p.length;i+=4){r+=p[i];g+=p[i+1];b+=p[i+2]}try{bm.close()}catch(e){er10(e,'mkMain9@2975')}return{bs,dc:[r>>6,g>>6,b>>6],sw:W,sh:H}}
 function mkThumb9(blob,sizes,sq){const w=tw9();if(!w)return mkMain9(blob,sizes,sq);return new Promise(ok=>{const id=++TH9.seq;TH9.cb.set(id,r=>{if(r.err)ok(mkMain9(blob,sizes,sq).catch(()=>null));else ok(r)});w.postMessage({id,b:blob,sizes,sq:!!sq})})}
 const DC9=(()=>{try{return JSON.parse(localStorage.getItem('tn9dc')||'{}')}catch(e){return{}}})();let DCW9=0;
@@ -3862,6 +3905,8 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  if(first=='slow'){D.nid=Math.max(D.nid,Date.now());toast('Your library is slow to open. Still trying…');lp.then(()=>{safeDraw();toast('Library loaded')},()=>toast('Could not open your library. Close and reopen the app.'))}
  try{restore()}catch(e){er10(e,'load@3738')}persistReq();safeDraw();idle9(()=>migrate9().catch(e=>er10(e,'promise@3738')),2500);try{ui()}catch(e){er10(e,'load@3738')}try{g4init()}catch(e){console.error('g4init',e)}window.__ready=true;
  setTimeout(()=>{if(D.Y.length&&navigator.onLine){ytApi().catch(e=>er10(e,'promise@3739'));D.Y.filter(y=>y.nm).forEach(y=>ytMetaFill(y))}},2500)})();
+/* ===== grok11: tab switch crossfade (transform + opacity only) ===== */
+(function(){let last=null;const d0=draw;draw=function(){const t=D.tab,ch=last!==null&&t!==last&&!navDepth();last=t;d0.apply(this,arguments);if(ch&&!RM()){const m=$('#main');if(m)[...m.children].slice(0,8).forEach(c=>{try{c.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}catch(e){er10(e,'g11tab')}})}}})();
 </script>
 </body>
 </html>
