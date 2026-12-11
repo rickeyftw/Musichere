@@ -25,7 +25,7 @@ for(const [nm,B] of [['webkit',webkit],['chromium',chromium]]){if(only&&only!==n
  const br=nm=='webkit'?null:await B.launch();const mkCtx=async o=>nm=='webkit'?await B.launchPersistentContext(fs.mkdtempSync('/tmp/m8-'),o):await br.newContext(o);const ctx=await mkCtx({viewport:{width:402,height:874},deviceScaleFactor:3,hasTouch:true,isMobile:nm=='chromium',userAgent:nm=='webkit'?UA:undefined,colorScheme:'dark',serviceWorkers:'block'});
  await ctx.addInitScript(HOOK);const pg=ctx.pages()[0]||await ctx.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));
  const ev=(f,a)=>pg.evaluate(f,a);
- await seed(pg);ok(await ev(()=>VER)=='2026-12-11 grok15','grok9 loaded, '+(await ev(()=>T5?0:0),'seeded'));
+ await seed(pg);ok(await ev(()=>VER)=='2026-12-11 grok16','grok9 loaded, '+(await ev(()=>T5?0:0),'seeded'));
  // native-feel CSS
  const css=await ev(()=>{const b=getComputedStyle(document.body),h=getComputedStyle(document.documentElement),btn=getComputedStyle(document.querySelector('#nav button'));return{tap:btn.webkitTapHighlightColor,us:b.webkitUserSelect||b.userSelect,ob:h.overscrollBehaviorY||h.overscrollBehavior,ta:h.touchAction,bg:h.backgroundColor,fo:getComputedStyle(document.querySelector('#nav button')).outlineStyle}});
  ok(/rgba\(0, 0, 0, 0\)|transparent/.test(css.tap)&&css.us=='none'&&css.ob=='none'&&/manipulation/.test(css.ta)&&css.bg!='rgba(0, 0, 0, 0)'&&css.bg!='rgb(255, 255, 255)','no tap highlight, no text selection, no overscroll/white rubber band, no double-tap zoom '+JSON.stringify(css));

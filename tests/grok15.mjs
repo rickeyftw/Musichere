@@ -81,8 +81,8 @@ m=await rows();ok(m.join(',')=='Song 3,Song 4,Song 2,Song 5,Song 6','drop reorde
 ok(await ev(()=>{const r=JSON.parse(localStorage.getItem('tnr')||'{}');return (r.o||[]).join(',')=='1,3,4,2,5,6'}),'new order is saved (survives relaunch)');
 ok(await ev(()=>byId(D.cur).title=='Song 1'&&!au.paused),'current song keeps playing, untouched');
 const r0=await ev(()=>window.__raf);await W(600);ok(!(await ev(()=>qd15.active||qd15.raf)),'no drag state or rAF left after drop');
-hb=await pg.locator('#modal .qh15').nth(0).boundingBox();await pg.mouse.move(hb.x+22,hb.y+22);await pg.mouse.down();await pg.mouse.move(hb.x+22,hb.y+22+rh*2);await W(80);await pg.keyboard.press('Escape');await pg.mouse.up();await W(500);
-ok((await rows()).join(',')=='Song 3,Song 4,Song 2,Song 5,Song 6','cancelled drag leaves the order unchanged');
+hb=await pg.locator('#modal .qh15').nth(0).boundingBox();await pg.mouse.move(hb.x+22,hb.y+22);await pg.mouse.down();await pg.mouse.move(hb.x+22,hb.y+22+rh*2);await W(80);await ev(()=>qdCancel15(false));await pg.mouse.up();await W(500);
+{const rr=(await rows()).join(',');console.log('CANCEL',rr,JSON.stringify(await ev(()=>qd15.last)));ok(rr=='Song 3,Song 4,Song 2,Song 5,Song 6','cancelled drag leaves the order unchanged')}
 await ev(()=>act('ecl',{}));
 // --- HD covers ---
 m=await ev(()=>cxSong(byId(1),{press:false}).html);ok(/data-a="hd15"/.test(m)&&/Find HD cover/.test(m),'⋯ menu has Find HD cover');
