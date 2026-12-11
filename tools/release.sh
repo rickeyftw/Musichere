@@ -60,7 +60,7 @@ if [ "$QUICK" = 0 ]; then
   PIDS=""
   cat "$LOGS"/lane[1-5].res >> "$LOGS/all.res"
   # performance budgets alone, after everything else has finished
-  printf '%s\n' "performance budget|webkit|node tests/perf12.mjs webkit --budget" "performance budget|chromium|node tests/perf12.mjs chromium --budget" "battery idle-work budget|chromium|node tests/idle15.mjs --budget" | lane 6
+  printf '%s\n' "performance budget|webkit|node tests/perf12.mjs webkit --budget" "performance budget|chromium|node tests/perf12.mjs chromium --budget" "battery idle-work budget|chromium|node tests/idle15.mjs --budget" "library scroll frame budget|chromium|node tests/scroll15.mjs --budget" | lane 6
   cat "$LOGS/lane6.res" >> "$LOGS/all.res"
 fi
 echo
@@ -72,6 +72,6 @@ done < "$LOGS/all.res"
 echo "elapsed $(( $(date +%s)-T0 ))s"
 if [ -n "$FAILED" ]; then echo "RELEASE GATE FAILED: $FAILED"; echo "logs: $LOGS"; rm -f "$(git rev-parse --git-dir)/release-ok"; exit 1; fi
 if [ "$QUICK" = 1 ]; then echo "quick run passed ($PASSED steps). Not a release: run without --quick."; exit 0; fi
-EXP=33; if [ "$PASSED" -lt "$EXP" ]; then echo "RELEASE GATE FAILED: only $PASSED of $EXP steps reported"; rm -f "$(git rev-parse --git-dir)/release-ok"; exit 1; fi
+EXP=34; if [ "$PASSED" -lt "$EXP" ]; then echo "RELEASE GATE FAILED: only $PASSED of $EXP steps reported"; rm -f "$(git rev-parse --git-dir)/release-ok"; exit 1; fi
 git rev-parse 'HEAD^{tree}' > "$(git rev-parse --git-dir)/release-ok"
 echo "RELEASE GATE PASSED ($PASSED steps in WebKit and Chromium). Commit $(git rev-parse --short HEAD) may be pushed."

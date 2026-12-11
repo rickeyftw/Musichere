@@ -1095,6 +1095,8 @@ html.np13g #np .play svg{color:#fff!important}
 
 /* ===== grok15: battery — no endless animations unless music is playing and the app is on screen ===== */
 .mesh i,#np.pl .glow{animation:none!important}
+/* grok15: scrolling — one blur pass per glass bar (no extra saturate pass), rows skip off-screen paint work */
+#nav .tabs,#nav .stab,.mi{-webkit-backdrop-filter:blur(20px)!important;backdrop-filter:blur(20px)!important}
 html:not(.pl15) .eq i,html.hid15 *{animation-play-state:paused!important}
 #np .nmeta h2.mq9>span{animation-iteration-count:4!important}
 .abt svg,.empty .big2{animation-iteration-count:3!important}
@@ -1102,7 +1104,14 @@ html:not(.pl15) .eq i,html.hid15 *{animation-play-state:paused!important}
 .r.q .qh15 svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none;opacity:.75}
 .r.q{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .r.q.sh15{transition:transform .28s cubic-bezier(.2,.9,.3,1.12)}
-.r.q.drag15{position:relative;z-index:5;transition:none!important;box-shadow:0 14px 34px rgba(0,0,0,.5);background:rgba(40,40,46,.92);border-radius:14px;cursor:grabbing;will-change:transform}
+.r.q.drag15{position:relative;z-index:5;transition:none!important;box-shadow:0 14px 34px rgba(0,0,0,.35);background:color-mix(in srgb,var(--fg) 7%,var(--bg));border-radius:14px;cursor:grabbing;will-change:transform}
+/* ===== grok15b palette: neutral grayscale + ONE accent (var(--acc)) for playing/progress/active/selection; red only for destructive ===== */
+:root{--p-fg1:color-mix(in srgb,var(--fg) 90%,transparent);--p-fg2:color-mix(in srgb,var(--fg) 58%,transparent);--p-glass:color-mix(in srgb,var(--fg) 9%,transparent);--p-acc:var(--acc);--p-red:#ff3b30}
+.ixi{background:var(--p-glass)!important;color:var(--p-fg1)!important}
+.qa .qi{background:var(--p-glass)!important;color:var(--p-fg1)!important}
+.sri{color:var(--p-fg1)}
+.pill15{position:fixed;left:50%;bottom:calc(var(--tbb,24px) + 150px);z-index:60;pointer-events:none;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:var(--p-fg1);font-weight:600;font-size:13px;transform:translate3d(-50%,0,0);opacity:0}
+.pill15 svg{width:16px;height:16px}.pill15.lk svg{color:var(--p-acc)}
 /* ===== grok11: fill the screen in the Home Screen app =====
    iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
    when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
@@ -2969,14 +2978,16 @@ draw=function(){const m=$('#main'),nd=navDepth(),pt=NAV7.tab,pd=NAV7.depth,y=m.s
  else{A(m,[{transform:'translate3d('+(-W*.3)+'px,0,0)'},{transform:'none'}],{sp:'sheet'});dim.remove();const a=A(s,[{transform:'none'},{transform:'translate3d('+W+'px,0,0)'}],{sp:'sheet'});done(a,()=>{s.remove();m.classList.remove('navlive')})}};
 /* edge swipe back */
 (function(){const m=$('#main');let st=null;
- m.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX>24||navDepth()==0||RM()){st=null;return}e.stopPropagation();st={x:t.clientX,y:t.clientY,on:false,s:[[t.clientX,performance.now()]]}},{passive:true});
- m.addEventListener('touchmove',e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
+ m.addEventListener('touchstart',e=>{const t=e.touches[0];if(t.clientX>24||navDepth()==0||RM()){st=null;return}e.stopPropagation();st={x:t.clientX,y:t.clientY,on:false,s:[[t.clientX,performance.now()]]};
+  /* grok15: the blocking (non-passive) listener exists only while an edge-swipe is in progress, so normal scrolling never waits for JavaScript */
+  m.addEventListener('touchmove',mv7,{passive:false});const off=()=>{m.removeEventListener('touchmove',mv7,{passive:false});document.removeEventListener('touchend',off,true);document.removeEventListener('touchcancel',off,true)};document.addEventListener('touchend',off,true);document.addEventListener('touchcancel',off,true)},{passive:true});
+ const mv7=e=>{if(!st)return;const t=e.touches[0],dx=t.clientX-st.x,dy=t.clientY-st.y;
   if(!st.on){if(Math.abs(dy)>10&&Math.abs(dy)>Math.abs(dx)){st=null;return}if(dx<10)return;st.on=true;
    const sv={v:D.v,it:D.it,sgo:D.sgo,rl:D.rl,rn:D.rn,keepN:D.keepN,sl6:D.sl6};if(D.tab=='lib')D.v=null;else if(D.tab=='find')D.it=null;else D.sgo=null;let h='';
    try{h=({home:vHome,lib:vLib,find:vFind,set:vSet}[D.tab])()}catch(x){er10(x,'draw@2760')}finally{Object.assign(D,sv)}
    const u=snapMain(m,1,true);u.innerHTML=h;u.querySelectorAll('[id]').forEach(x=>x.removeAttribute('id'));const dim=document.createElement('i');dim.className='navdim';u.appendChild(dim);document.body.appendChild(u);u.scrollTop=NAV7.y[D.tab+':0']||0;st.u=u;st.dim=dim;m.classList.add('navlive')}
   e.preventDefault();st.dx=Math.max(0,dx);st.s.push([t.clientX,performance.now()]);if(st.s.length>5)st.s.shift();const W=innerWidth,p=st.dx/W;
-  m.style.transform='translate3d('+st.dx+'px,0,0)';st.u.style.transform='translate3d('+(-W*.3*(1-p))+'px,0,0)';st.dim.style.opacity=String(1-p)},{passive:false});
+  m.style.transform='translate3d('+st.dx+'px,0,0)';st.u.style.transform='translate3d('+(-W*.3*(1-p))+'px,0,0)';st.dim.style.opacity=String(1-p)};window.mv7live=()=>mv7;
  const end=()=>{if(!st||!st.on){st=null;return}const o=st;st=null;const a0=o.s[0],b0=o.s[o.s.length-1],v=(b0[0]-a0[0])/Math.max(1,b0[1]-a0[1]),W=innerWidth,dx=o.dx||0;m.style.transform='';o.u.style.transform='';o.dim.style.opacity='';
   if(dx>W*.35||(v>.45&&dx>30)){D.sw=0;const a=A(m,[{transform:'translate3d('+dx+'px,0,0)'},{transform:'translate3d('+W+'px,0,0)'}],{sp:'snappy'});A(o.u,[{transform:'translate3d('+(-W*.3*(1-dx/W))+'px,0,0)'},{transform:'none'}],{sp:'snappy'});A(o.dim,[{opacity:1-dx/W},{opacity:0}],{sp:'snappy'});
    done(a,()=>{NAV7.skip=true;const b=m.querySelector('.back');if(b)b.click();else{NAV7.skip=false}a.cancel();o.u.remove();m.classList.remove('navlive')})}
@@ -3836,7 +3847,7 @@ function wdScan10(){try{if(document.hidden)return;const now=Date.now(),ms=wdMs10
   /* keyed by position, not by element: screens that re-render every second (Now Playing) keep the same clock */
   const idx={};els.forEach(([e,t])=>{const b=selOf(e);idx[b]=(idx[b]||0)+1;const k=b+'#'+idx[b]+(t?'t':''),s0=WDT10.get(k);seen.add(k);if(!s0)WDT10.set(k,now);else if(now-s0>ms){WDT10.delete(k);wdStuck10(e,t)}});
   for(const k of [...WDT10.keys()])if(!seen.has(k))WDT10.delete(k)}catch(e){er10(e,'wdScan')}}
-setInterval(()=>{if(!document.hidden)wdScan10()},4000);
+(function w15(){let busy=0;try{if(!document.hidden){wdScan10();busy=!!document.querySelector('.sk9,.sk,.fc9,[aria-busy=true]')}}catch(e){er10(e,'wd15')}setTimeout(w15,busy?1500:3000)})();
 function retry10(){try{CB10={};if(!$('#ap').hidden&&D.ap)return apOpen(D.ap,true);const m=$('#modal');if(!m.hidden&&D.lyId!=null&&m.querySelector('#lyr,.lyp'))return lyPage(D.lyId);if(!m.hidden&&D.fs9&&typeof fixSheet9=='function')return fixSheet9(D.fs9.id);if(!m.hidden)closeModal();draw()}catch(e){er10(e,'retry10')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=retry10]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();retry10()},true);
 /* bug captures carry the network log and every swallowed error */
@@ -4077,7 +4088,7 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  let tip=null,tm=0,LP=0,hid=0;
  const show=b=>{if(!tip){tip=document.createElement('div');tip.id='tip13';tip.setAttribute('role','tooltip');document.body.appendChild(tip)}tip.textContent=b.getAttribute('aria-label');const r=b.getBoundingClientRect();tip.style.left=Math.max(60,Math.min(innerWidth-60,r.left+r.width/2))+'px';tip.style.top=Math.max(48,r.top)+'px';tip.classList.add('on');LP=Date.now();clearTimeout(hid);hid=setTimeout(()=>tip&&tip.classList.remove('on'),1500)};
  const stop=()=>{clearTimeout(tm)};
- document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button[aria-label]');stop();if(!b||b.textContent.trim())return;tm=setTimeout(()=>show(b),450)},{passive:true,capture:true});
+ document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button[aria-label]');stop();if(!b||b.textContent.trim()||b.classList.contains('qh15'))return;tm=setTimeout(()=>show(b),450)},{passive:true,capture:true});
  ['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,stop,{passive:true,capture:true}));
  document.addEventListener('click',e=>{if(Date.now()-LP<900){e.stopImmediatePropagation();e.preventDefault();LP=0}},true);
  setTimeout(fillNames,600);{let ft=0;const mo=new MutationObserver(()=>{clearTimeout(ft);ft=setTimeout(()=>{mo.disconnect();try{fillNames()}finally{mo.takeRecords();mo.observe(document.body,{childList:true,subtree:true})}},350)});mo.observe(document.body,{childList:true,subtree:true})}
@@ -4306,11 +4317,19 @@ document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.c
  const row=e.target.closest&&e.target.closest('#modal .r.q');if(!row||e.target.closest('button'))return;const y=e.clientY,pid=e.pointerId;clearTimeout(LP);
  const off=ev=>{if(ev.type!=='pointermove'||Math.abs(ev.clientY-y)>8){clearTimeout(LP);removeEventListener('pointermove',off,true);removeEventListener('pointerup',off,true)}};
  addEventListener('pointermove',off,true);addEventListener('pointerup',off,true);LP=setTimeout(()=>{removeEventListener('pointermove',off,true);removeEventListener('pointerup',off,true);lift(row,y,pid)},420)},true);
-document.addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false,capture:true});
+$('#modal').addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false});
 document.addEventListener('click',e=>{if(D.qsup15&&Date.now()-D.qsup15<400&&e.target.closest&&e.target.closest('#modal .r.q')){e.stopImmediatePropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(DR||(e.target.closest&&e.target.closest('#modal .r.q')))e.preventDefault()},true);
 pl15();
 })();
+
+/* ===== grok15b: swipe confirmation — a small glass pill instead of a toast ===== */
+(function(){const qt=toast9;let q=0;toast9=function(){if(q)return;return qt.apply(this,arguments)};
+function pill(icn,txt,lk){const o=document.querySelector('.pill15');if(o)o.remove();const p=document.createElement('div');p.className='pill15'+(lk?' lk':'');p.setAttribute('role','status');p.innerHTML=ic(icn)+'<span>'+E(txt)+'</span>';document.body.appendChild(p);window.__pill15=txt;
+ const rm=matchMedia('(prefers-reduced-motion: reduce)').matches,T=x=>'translate3d(-50%,'+x;
+ const a=p.animate(rm?[{opacity:0},{opacity:1,offset:.2},{opacity:1,offset:.75},{opacity:0}]:[{opacity:0,transform:T('6px,0) scale(.8)')},{opacity:1,transform:T('0,0) scale(1)'),offset:.28},{opacity:1,transform:T('0,0) scale(1)'),offset:.75},{opacity:0,transform:T('-4px,0) scale(.97)')}],{duration:850,easing:'cubic-bezier(.2,.9,.3,1)'});a.onfinish=()=>p.remove()}
+window.pill15=pill;
+const g=gest;gest=function(k,id){if(k=='queue'||k=='next'||k=='like'){q=1;try{g(k,id)}finally{q=0}const t=byId(id);if(k=='like')pill(t&&t.fav?'heartF':'heart',t&&t.fav?'Liked':'Removed from Liked',t&&t.fav);else pill('queue',k=='next'?'Playing next':'Added to Up Next');return}return g.apply(this,arguments)}})();
 </script>
 </body>
 </html>

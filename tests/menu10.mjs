@@ -26,7 +26,7 @@ await W(650);let i=await info();console.log('   '+JSON.stringify(i));
 ok(i&&i.w>=250&&i.w<=280,'bubble is 250-280pt wide ('+(i&&i.w)+')');ok(i&&i.rad=='16px','16pt corner radius ('+(i&&i.rad)+')');
 ok(i&&/blur\(30px\)/.test(i.bf)&&/saturate\(1\.8|saturate\(180%/.test(i.bf),'frosted glass: blur 30 + saturate 180 ('+(i&&i.bf)+')');
 ok(i&&i.q.join('|')=='Play next|Like|Add to Up Next','three quick actions: '+(i&&i.q.join(', ')));
-ok(i&&i.rows.join('|')=='Play|Lyrics|Edit info|Fix info|Replace file…|Go to artist|About the artist|Add to playlist|Delete song|Report a problem','grouped rows in order: '+(i&&i.rows.join(', ')));
+ok(i&&i.rows.join('|')=='Play|Lyrics|Edit info|Fix info|Find HD cover|Replace file…|Go to artist|About the artist|Add to playlist|Delete song|Report a problem','grouped rows in order: '+(i&&i.rows.join(', ')));
 ok(i&&i.head,'compact header with cover, title and artist');
 ok(i&&i.l>=0&&i.rr<=402&&i.t>=62&&i.b<=874-34,'stays on screen '+JSON.stringify([i&&i.l,i&&i.rr,i&&i.t,i&&i.b]));
 const lay=await ev(()=>{const e=document.getElementById('cx10');const big=[...e.querySelectorAll('*')].filter(x=>{const cs=getComputedStyle(x),b=cs.backdropFilter||cs.webkitBackdropFilter;if(!b||b=='none')return false;const r=x.getBoundingClientRect();return r.width>=innerWidth-2&&r.height>=innerHeight-2}).length;

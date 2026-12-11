@@ -91,5 +91,8 @@ ok(/1200x1200bb/.test(m[0])&&/front-1200$/.test(m[1])&&/1000x1000-/.test(m[2])&&
 // --- battery: no endless animations while paused ---
 await ev(()=>{P.pause();act('np',{})});await W(900);m=await ev(()=>document.getAnimations().filter(a=>a.playState=='running'&&a.effect&&a.effect.getTiming().iterations===Infinity).length);ok(m==0,'Now Playing paused: no endless animations running ('+m+')');
 await ev(()=>act('ecl',{}));
+m=await ev(async()=>{gest('queue',3);await new Promise(r=>setTimeout(r,120));const p=document.querySelector('.pill15');return{t:window.__pill15,pe:p&&getComputedStyle(p).pointerEvents,toast:document.querySelector('#toast')&&document.querySelector('#toast').textContent}});ok(m.t=='Added to Up Next'&&m.pe=='none','swipe to Up Next shows a small glass pill that never blocks taps');
+await W(1100);ok(!(await ev(()=>!!document.querySelector('.pill15'))),'pill fades out and is removed');
+m=await ev(()=>{const c=document.createElement('span');c.className='ixi';c.style.setProperty('--c','#ff9f0a');document.body.appendChild(c);const b=getComputedStyle(c).backgroundColor;c.remove();const n=(b.match(/[\d.]+/g)||[]).map(Number);return{b,sat:Math.max(n[0],n[1],n[2])-Math.min(n[0],n[1],n[2])}});ok(m.sat<16,'settings icon tiles are neutral glass, not colored ('+m.b+')');
 ok(errs.length==0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
 await c.close();console.log(bad?'FAILED '+bad:'ALL PASS');process.exit(bad?1:0);
