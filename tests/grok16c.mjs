@@ -65,5 +65,17 @@ ok(m.sync.glyph&&m.sync.pressed&&m.sync.hap==1&&m.dt<16,'play/pause: glyph swap,
 ok(m.sync.still&&m.after,'the audio call runs after the paint, not inside the tap handler');
 m=await ev(async()=>{const b=document.querySelector('#np [data-a=nx]'),c0=D.cur;const t0=performance.now();b.dispatchEvent(new PointerEvent('pointerdown',{bubbles:true,cancelable:true,pointerId:13,button:0}));const dt=performance.now()-t0;const same=D.cur===c0;await new Promise(r=>setTimeout(r,200));document.dispatchEvent(new PointerEvent('pointerup',{bubbles:true,pointerId:13}));return{dt,same,moved:D.cur!==c0}});
 ok(m.dt<16&&m.same&&m.moved,'next: tap handler returns in '+m.dt.toFixed(1)+' ms; the heavy track change runs right after the paint');
+// Up Next back button + swipe-to-dismiss limited to the header
+await ev(()=>{start([1,2,3,4,5],1);queueView()});await W(800);
+m=await ev(()=>{const b=document.querySelector('#modal .shd .bk16'),c=b&&getComputedStyle(b);return{has:!!b,label:b&&b.getAttribute('aria-label'),bd:c&&c.borderTopWidth,bg:c&&c.backgroundColor,svg:!!(b&&b.querySelector('svg')),done:!![...document.querySelectorAll('#modal .shd .chip')].find(x=>/Done/.test(x.textContent))}});
+ok(m.has&&m.label=='Back'&&m.svg&&m.bd=='0px'&&/rgba\(0, 0, 0, 0\)|transparent/.test(m.bg),'Up Next has a bare back glyph (no outline, no fill) at the top ('+JSON.stringify(m)+')');
+const sw=(sel,dy)=>pg.evaluate(async([sel,dy])=>{const m=document.querySelector('#modal'),el=document.querySelector(sel),r=el.getBoundingClientRect(),x=r.left+r.width/2,y0=r.top+r.height/2,base=m.style.transform;
+ const T=(type,y)=>{const e=new Event(type,{bubbles:true,cancelable:true});const t={identifier:2,target:el,clientX:x,clientY:y,pageX:x,pageY:y};Object.defineProperty(e,'touches',{value:type==='touchend'?[]:[t]});Object.defineProperty(e,'changedTouches',{value:[t]});el.dispatchEvent(e)};
+ T('touchstart',y0);for(let i=1;i<=6;i++){T('touchmove',y0+i*dy/6);await new Promise(r=>requestAnimationFrame(r))}const mv=m.style.transform!==base;T('touchend',y0+dy);await new Promise(r=>setTimeout(r,500));return{mv,open:!m.hidden}},[sel,dy]);
+m=await sw('#modal .r.q',50);ok(!m.mv&&m.open,'swiping on a song row never moves the sheet');
+m=await sw('#modal .shd h2',50);ok(m.mv,'swiping on the header still moves (dismisses) the sheet');
+await ev(()=>{start([1,2,3,4,5],1);queueView()});await W(800);
+await ev(()=>document.querySelector('#modal .shd .bk16').click());await W(500);
+ok(await ev(()=>document.querySelector('#modal').hidden),'the back glyph closes Up Next');
 ok(errs.length==0,'no page errors'+(errs.length?': '+errs.slice(0,3).join(' | '):''));
 await c.close();console.log(bad?'FAILED '+bad:'ALL PASS');process.exit(bad?1:0);
