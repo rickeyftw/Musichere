@@ -5,7 +5,7 @@ const SAFE='(()=>{const add=()=>{if(!document.head)return false;const s=document
 let bad=0;const ok=(c,m)=>{console.log((c?'  PASS ':'  FAIL ')+m);if(!c)bad++};
 const only=process.argv[2]||'all';const B=(process.argv[3]||'webkit')=='chromium'?chromium:webkit;
 const dir='/tmp/fx9-'+Date.now();const c=await B.launchPersistentContext(dir,{viewport:{width:402,height:874},deviceScaleFactor:3,isMobile:B===webkit?undefined:true,hasTouch:true,serviceWorkers:'block'});await c.addInitScript(SAFE);
-const pg=c.pages()[0]||await c.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));const ev=(f,a)=>pg.evaluate(f,a);const W=ms=>pg.waitForTimeout(ms);
+const pg=c.pages()[0]||await c.newPage();const errs=[];pg.on('pageerror',e=>{/* WebKit reports a refused cross-origin request (e.g. iTunes rate-limit 403 without CORS headers) as a page error; that is network, not an app exception */if(/^\S*itunes\.apple\.com\/\S+ due to access control checks\.?$/.test(e.message))return;errs.push(e.message)});const ev=(f,a)=>pg.evaluate(f,a);const W=ms=>pg.waitForTimeout(ms);
 // ---- onboarding on a fresh install
 await pg.goto(U);await W(2200);
 const ob=await ev(()=>!!document.querySelector('.ob9'));ok(ob,'first run shows onboarding');
