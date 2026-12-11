@@ -45,7 +45,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
    clicked++;await pg.waitForTimeout(350);if(errs.length>e0)issues.push(tb+' '+s.a+'/'+s.v+' -> '+errs.slice(e0).join('|'));
    // every open sheet must have a close path and a bug button
    const st=await ev(()=>{const m=document.getElementById('modal');if(m.hidden)return null;return{isBug:!!m.querySelector('#bgd'),bug:!!m.querySelector('.bugb'),close:!!m.querySelector('[data-a=ecl],[data-a=bclose],[data-a=mcl],[data-a=idcl],.chip')}});
-   if(st&&!st.isBug&&(!st.bug||!st.close))issues.push(tb+' '+s.a+' sheet missing '+(!st.bug?'bug button ':'')+(!st.close?'close':''));
+   if(st&&!st.isBug&&(st.bug||!st.close))issues.push(tb+' '+s.a+' sheet '+(st.bug?'shows a report icon (reporting lives in Settings and the song menu) ':'')+(!st.close?'is missing close':''));
    // settings groups: click every visible control inside
    if(tb==='set'&&s.a==='sgo'){const L=await ev(()=>[...document.querySelectorAll('#main input[type=checkbox][data-k], #main select[data-k]')].map(e=>e.dataset.k));for(const k of L){if(/^(bugFab|shrink|ask)$/.test(k))continue;const e1=errs.length;await ev(k=>{const e=document.querySelector('#main [data-k="'+k+'"]');if(!e)return;if(e.type==='checkbox'){e.checked=!e.checked}else{e.selectedIndex=(e.selectedIndex+1)%e.options.length}e.dispatchEvent(new Event('change',{bubbles:true}))},k);await pg.waitForTimeout(120);if(errs.length>e1)issues.push('setting '+k+' -> '+errs.slice(e1).join('|'))}}
   }}

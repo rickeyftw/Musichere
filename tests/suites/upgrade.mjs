@@ -57,8 +57,10 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  ok(await ev(()=>VER)==='2026-12-10 grok10','grok10 loaded');
  link('/workspace/tunes-grok11/site');await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
  ok(await ev(()=>VER)==='2026-12-10 grok11','grok11 loaded');
- link((process.env.REPO||'/workspace/Musichere'));await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
+ link('/workspace/tunes-grok12/site');await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
  ok(await ev(()=>VER)==='2026-12-10 grok12','grok12 loaded');
+ link((process.env.REPO||'/workspace/Musichere'));await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
+ ok(await ev(()=>VER)==='2026-12-10 grok13','grok13 loaded');
  ok(await ev(()=>D.tab==='home'&&!!document.querySelector('.hero')),'opens on Home');
  await pg.click('#nav button[data-v=lib]');await pg.waitForTimeout(500);
  let t=await txt();ok(/3 songs/i.test(t)&&/Smile/.test(t)&&/1 YouTube/i.test(t),'library preserved grok1->grok2->grok3->grok4->grok5->grok6->grok7->grok8->grok9->grok10');
@@ -210,10 +212,10 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  R=await ev(()=>{S.dyn=false;S.acc='#38bdf8';sv();accent();const a=document.documentElement.style.getPropertyValue('--acc').trim();S.dyn=true;sv();accent();D.tab='set';D.sgo='Appearance';draw();const dis=!!document.querySelector('.accrow.dis');const ci=document.querySelector('.accrow input[type=color]');const r=ci?ci.getBoundingClientRect():null;S.dyn=false;sv();accent();draw();const dis2=!!document.querySelector('.accrow.dis');D.sgo=null;D.tab='home';draw();return{a,dis,dis2,ci:r?[Math.round(r.width),Math.round(r.height)]:null}});
  {const m=R.a.match(/rgb\((\d+) (\d+) (\d+)\)/);ok(m&&+m[3]>200&&+m[3]>+m[1]+60&&R.dis&&!R.dis2&&R.ci&&Math.abs(R.ci[0]-R.ci[1])<=1,'accent: fixed blue applied when cover accent is off ('+R.a+'), swatches disabled when on, color input is a circle '+JSON.stringify(R.ci))}
  // features within 2 taps
- const F2=[['home','[data-a=ident]'],['home','[data-a=add]'],['home','[data-a=shufall]'],['home','[data-a=golike]'],['home','.bugb'],['find','#sq'],['find','.scard[data-a=ident]'],['lib','#q'],['lib','[data-a=sub][data-v=albums]'],['lib','[data-a=sub][data-v=artists]'],['lib','[data-a=sub][data-v=lists]'],['lib','[data-a=sub][data-v=yt]'],['set','[data-a=eq]'],['set','[data-a=sgo][data-v=Identification]'],['set','[data-a=sgo][data-v=Backup]'],['set','[data-a=sgo][data-v=Appearance]'],['set','#ss']];
+ const F2=[['home','[data-a=ident]'],['home','[data-a=add]'],['home','[data-a=shufall]'],['home','[data-a=golike]'],['find','#sq'],['find','.scard[data-a=ident]'],['lib','#q'],['lib','[data-a=sub][data-v=albums]'],['lib','[data-a=sub][data-v=artists]'],['lib','[data-a=sub][data-v=lists]'],['lib','[data-a=sub][data-v=yt]'],['set','[data-a=eq]'],['set','[data-a=sgo][data-v=Identification]'],['set','[data-a=sgo][data-v=Backup]'],['set','[data-a=sgo][data-v=Appearance]'],['set','#ss']];
  let miss=[];for(const [tb,s] of F2){await pg.click('#nav [data-v='+tb+']');await pg.waitForTimeout(250);if(!(await pg.$('#main '+s)))miss.push(tb+' '+s)}
  await pg.click('#nav [data-v=lib]');await pg.waitForTimeout(300);await pg.click('#lst .r');await pg.waitForTimeout(700);await pg.click('[data-a=np]');await pg.waitForTimeout(700);
- for(const s of ['[data-a=lyr]','[data-a=queue]','[data-a=outp]','[data-a=slq]','[data-a=menu]','.bugb','[data-a=sk]','[data-a=rep]','[data-a=shufT]'])if(!(await pg.$('#np '+s)))miss.push('np '+s);
+ for(const s of ['[data-a=lyr]','[data-a=queue]','[data-a=outp]','[data-a=slq]','[data-a=menu]','[data-a=sk]','[data-a=rep]','[data-a=shufT]'])if(!(await pg.$('#np '+s)))miss.push('np '+s);
  ok(miss.length===0,'every feature reachable within 2 taps (tab or mini player, then control) '+miss.join(','));
  // lyrics (mocked LRCLIB get)
  await pg.click('#np [data-a=lyr]');await pg.waitForTimeout(900);R=await ev(()=>({p:document.querySelectorAll('#lyr p[data-a=lyseek]').length,src:(document.getElementById('lysrc')||{}).textContent}));
@@ -241,8 +243,8 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
   ok(uo.origin+uo.pathname==='https://github.com/rickeyftw/Musichere/issues/new'&&u.length<=7800&&/Tunes bug T-/.test(uo.searchParams.get('title'))&&(dec===null?/Copy full report/.test(body):dec&&dec.sid===r.sid)&&!Object.values(SECRETS).some(v=>u.includes(v)),lab+': valid GitHub issue URL ('+u.length+' chars, '+(dec===null?'summary + copy fallback':'full report embedded and decodes')+')');
   return r};
  await pg.click('#nav [data-v=lib]');await pg.waitForTimeout(300);await pg.click('[data-a=np]');await pg.waitForTimeout(700);
- await pg.click('#np .nph .bugb');const r1=await repChk('Now Playing',/^np/);await ev(()=>act6('bclose',{},document.body,null));await pg.waitForTimeout(300);
- await ev(()=>queueView());await pg.waitForTimeout(400);ok(await pg.$('#modal .sbug'),'sheet (Up Next) gets a bug button');await pg.click('#modal .sbug');const r2=await repChk('Up Next sheet',/^sheet:Up Next/);await ev(()=>act6('bclose',{},document.body,null));
+ ok(!(await pg.$('#np .nph .bugb, #np .bugb')),'Now Playing header has no report icon');await ev(()=>act6('bug',{ctx:'np'},document.body,D.cur));const r1=await repChk('Now Playing',/^np/);await ev(()=>act6('bclose',{},document.body,null));await pg.waitForTimeout(300);
+ await ev(()=>queueView());await pg.waitForTimeout(400);ok(!(await pg.$('#modal .sbug')),'sheet (Up Next) shows no report icon');await ev(()=>act6('bug',{ctx:'sheet:Up Next'},document.body,null));const r2=await repChk('Up Next sheet',/^sheet:Up Next/);await ev(()=>act6('bclose',{},document.body,null));
  await ev(()=>{const n=document.getElementById('np');if(!n.hidden)act('npc',{},document.body,null)});await pg.waitForTimeout(500);
  await pg.click('#lst .r:nth-child(1) [data-a=menu]');await pg.waitForTimeout(800);await pg.click('#cx10 [data-a=bug][data-ctx="row:song"]');const r3=await repChk('song row',/^row:song/);
  ok(r3.data.context.item&&r3.data.context.item.cover!==undefined&&r3.data.context.item.size>0,'song-row report carries the song metadata '+JSON.stringify(r3.data.context.item));
@@ -294,7 +296,7 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  // overflow
  for(const [w,h] of [[402,874],[390,844]]){await pg.setViewportSize({width:w,height:h});await pg.waitForTimeout(300);let det=[];
   for(const tab of ['home','lib','find','set']){await pg.click('#nav button[data-v='+tab+']');await pg.waitForTimeout(400);await settle();const o=await ev(SCAN),e=await ev(EDGE);if(o.length||e.length)det.push(tab+': '+o.join(';')+' '+e.join(';'))}
-  for(const g of ['Playback','Audio','YouTube','Appearance','Backgrounds','Library','Artist info','Identification','Feedback','Storage','Backup','Bug reports','About']){await ev(g=>{D.sgo=g;draw();document.querySelectorAll('.idg').forEach(d=>d.open=true)},g);await pg.waitForTimeout(120);await settle();const o=await ev(SCAN),e2=await ev(EDGE);if(o.length||e2.length)det.push('settings '+g+': '+o.join(';')+' '+e2.join(';'))}await ev(()=>{D.sgo=null;draw()});
+  for(const g of ['Playback','Audio','YouTube','Appearance','Backgrounds','Library','Artist info','Identification','Touch feedback','Storage','Backup','Help & Feedback','Advanced','About']){await ev(g=>{D.sgo=g;draw();document.querySelectorAll('.idg').forEach(d=>d.open=true)},g);await pg.waitForTimeout(120);await settle();const o=await ev(SCAN),e2=await ev(EDGE);if(o.length||e2.length)det.push('settings '+g+': '+o.join(';')+' '+e2.join(';'))}await ev(()=>{D.sgo=null;draw()});
   await ev(()=>{D.tab='home';draw();act('np',{},document.body,null)});await pg.waitForTimeout(500);{await settle();const o=await ev(SCAN);if(o.length)det.push('np: '+o.join(';'))}await ev(()=>act('npc',{},document.body,null));await pg.waitForTimeout(300);
   await ev(()=>idPage());await pg.waitForTimeout(300);await ev(()=>{const D=T5.D();D.idc=[];D.idSt=[];T5.idAdd([{title:'A very very long song title that goes on and on forever',artist:'An artist with a remarkably long name, and friends',album:'Album',conf:91,src:'AcoustID'},{title:'Short',artist:'B',conf:40,src:'MusicBrainz'}]);D.idSel=0;D.idr=D.idc[0];D.idSt=[{name:'AcoustID',ok:false,s:'AcoustID 21: a user API key is required (Settings → Identification) and some more words'}];idRender()});await pg.waitForTimeout(300);
   {await settle();const o=await ev(SCAN);if(o.length)det.push('identify: '+o.join(';'))}await ev(()=>closeModal());
