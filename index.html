@@ -1007,6 +1007,11 @@ input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
 #main,.cxpn,#modal .sheet,#modal .sh,#ap{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 /* offscreen home rails and settings groups skip rendering until near the viewport */
 #main>section,#main .rail,#main .sg{content-visibility:auto;contain-intrinsic-size:auto 320px}
+
+/* grok12: sort chevron back (it was lost under the glass background), and 44pt tap targets */
+#main label.r select[data-k=sort]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M2 7l4-4 4 4M2 13l4 4 4-4' fill='none' stroke='%23aaa' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/9px 15px,linear-gradient(180deg,var(--g12glass2),transparent 60%),var(--g12glass)!important;min-height:44px}
+.r .ic,.hd .rb,.hd .bugb,#np .ic,#np .rb{min-width:44px;min-height:44px}
+.chip{position:relative}.chip::after{content:"";position:absolute;inset:-5px -2px}
 /* ===== grok11: fill the screen in the Home Screen app =====
    iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
    when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
@@ -1402,7 +1407,7 @@ function togglePlay(){if(D.cur==null)return next();const t=byId(D.cur);if(!t)ret
  if(t.yt){if(YP.vid!==ytKey(t))return ytPlay(t,D.resT||0);return P.paused()?ytResume():ytPause()}
  if(String(au.dataset.id)!==String(D.cur)||!au.getAttribute('src'))return play(D.cur);
  au.paused?au.play().catch(()=>toast('Playback failed')):au.pause()}
-function tick(){const c=P.time(),d=P.dur(),s=$('#ns'),m=$('#mp');
+function tick(){const c=P.time(),d=P.dur(),hid=document.hidden,npH=hid||$('#np').hidden,s=npH?null:$('#ns'),m=hid?null:$('#mp');
  if(s&&document.activeElement!==s){if(d&&isFinite(d)&&+s.max!==d)s.max=d;s.value=c;seekP(s);const nc=$('#nc'),nd=$('#nd');if(nc)nc.textContent=tf(c);if(nd&&d)nd.textContent=tf(d)}
  if(m)m.style.transform='scaleX('+(d&&isFinite(d)?Math.min(1,c/d):0)+')';
  if(Date.now()-(D.ps||0)>2000){D.ps=Date.now();posState()}try{xfCheck()}catch(e){er10(e,'tick@1291')}}
@@ -3939,6 +3944,15 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  setTimeout(()=>{if(D.Y.length&&navigator.onLine){ytApi().catch(e=>er10(e,'promise@3739'));D.Y.filter(y=>y.nm).forEach(y=>ytMetaFill(y))}},2500)})();
 /* ===== grok11: tab switch crossfade (transform + opacity only) ===== */
 (function(){let last=null;const d0=draw;draw=function(){const t=D.tab,ch=last!==null&&t!==last&&!navDepth();last=t;d0.apply(this,arguments);if(ch&&!RM()){const m=$('#main');if(m)[...m.children].slice(0,8).forEach(c=>{try{c.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}catch(e){er10(e,'g11tab')}})}}})();
+
+/* ===== grok12: native wins ===== */
+/* each tab keeps its own scroll position; tapping the tab you are already on scrolls to the top (iOS) */
+(function(){const SP={};document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('#nav [data-a=tab]');if(!b)return;const m=$('#main'),from=D.tab,to=b.dataset.v;if(!m)return;
+ if(from===to&&!navDepth()){try{m.scrollTo({top:0,behavior:RM()?'auto':'smooth'})}catch(x){m.scrollTop=0}return}
+ if(!navDepth())SP[from]=m.scrollTop;const y=SP[to]||0;requestAnimationFrame(()=>{if(D.tab===to&&!navDepth()){m.scrollTop=y;try{vlUpdate9&&vlUpdate9(true)}catch(x){er10(x,'g12scroll')}}})},true)})();
+/* artwork for the previous and next songs is decoded ahead of time, so skipping never shows a blank cover */
+(function(){const done=new Set();const pre=t=>{try{if(!t)return;const u=t.cover?curl(t):(t.curl?srcFor(t.curl,true,0).src:'');if(!u||done.has(u))return;done.add(u);if(done.size>40)done.clear();const im=new Image();im.decoding='async';im.src=u;im.decode().catch(()=>0)}catch(x){er10(x,'g12pre')}};
+ const mm=mediaMeta;mediaMeta=function(t){mm.apply(this,arguments);idle9(()=>{try{if(!D.ord||D.pos==null)return;[D.ord[D.pos+1],D.ord[D.pos-1]].forEach(id=>id!=null&&pre(byId(id)))}catch(x){er10(x,'g12pre2')}},1200)}})();
 </script>
 </body>
 </html>
