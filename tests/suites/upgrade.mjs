@@ -55,8 +55,10 @@ for (const [n,B] of [['webkit',webkit],['chromium',chromium]]) {
  ok(await ev(()=>VER)==='2026-12-10 grok9','grok9 loaded');
  link('/workspace/tunes-grok10/site');await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
  ok(await ev(()=>VER)==='2026-12-10 grok10','grok10 loaded');
- link((process.env.REPO||'/workspace/Musichere'));await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
+ link('/workspace/tunes-grok11/site');await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
  ok(await ev(()=>VER)==='2026-12-10 grok11','grok11 loaded');
+ link((process.env.REPO||'/workspace/Musichere'));await pg.reload();await pg.waitForTimeout(2500);await pg.reload();await pg.waitForTimeout(2500);
+ ok(await ev(()=>VER)==='2026-12-10 grok12','grok12 loaded');
  ok(await ev(()=>D.tab==='home'&&!!document.querySelector('.hero')),'opens on Home');
  await pg.click('#nav button[data-v=lib]');await pg.waitForTimeout(500);
  let t=await txt();ok(/3 songs/i.test(t)&&/Smile/.test(t)&&/1 YouTube/i.test(t),'library preserved grok1->grok2->grok3->grok4->grok5->grok6->grok7->grok8->grok9->grok10');

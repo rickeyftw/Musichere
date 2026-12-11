@@ -44,6 +44,7 @@ step "regression corpus"     webkit   node tests/regressions/run.mjs webkit
 if [ "$QUICK" = 0 ]; then
 for E in webkit chromium; do
   step "iPhone 17 fill (no letterbox)" $E node tests/fit11.mjs $E
+  step "performance budget" $E node tests/perf12.mjs $E --budget
   step "artist network corpus" $E node tests/artist10.mjs $E
   step "context menu"          $E node tests/menu10.mjs $E
   step "stuck-state sweep"     $E node tests/sweep10.mjs $E

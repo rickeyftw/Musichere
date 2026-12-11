@@ -975,6 +975,38 @@ html.lowp9 #nav .tabs,html.lowp9 #nav .stab,html.lowp9 .mi{-webkit-backdrop-filt
 img.a,.a img{image-rendering:auto;object-fit:cover;-webkit-user-drag:none}
 /* tab switch crossfade */
 @media (prefers-reduced-motion:reduce){.lact .btn,.chip,#lst>.r>*,.rl>.r>*,.vl9>.r>*{transition:none!important}}
+/* ===== grok12: Liquid Glass redesign — neutral glass controls, accent only for tiny state cues ===== */
+:root{--g12glass:rgba(120,120,128,.20);--g12glass2:rgba(255,255,255,.10);--g12rim:rgba(255,255,255,.18);--g12spec:rgba(255,255,255,.22);--g12lbl:#fff;--g12card:rgba(28,28,32,.62)}
+:root[data-t=light]{--g12glass:rgba(255,255,255,.55);--g12glass2:rgba(255,255,255,.7);--g12rim:rgba(0,0,0,.08);--g12spec:rgba(255,255,255,.9);--g12lbl:#000;--g12card:rgba(255,255,255,.62)}
+/* buttons, chips, sort, header circles: neutral frosted capsules (no blur inside list rows; these sit above them) */
+.lact .btn,.lact button,.chip,.hd .rb,.hd .bugb,#main label.r select[data-k=sort]{background:linear-gradient(180deg,var(--g12glass2),transparent 60%),var(--g12glass)!important;color:var(--g12lbl)!important;box-shadow:inset 0 0 0 .5px var(--g12rim),inset 0 1px 0 var(--g12spec),0 4px 14px -6px rgba(0,0,0,.35)!important;border:0!important}
+.lact .btn svg,.lact button svg,.hd .rb svg,.hd .bugb svg{color:var(--g12lbl)!important}
+.chip.on{background:var(--g12lbl)!important;color:var(--bg)!important;box-shadow:0 4px 14px -6px rgba(0,0,0,.4)!important}
+#main label.r select[data-k=sort]{border-radius:999px;padding:0 30px 0 14px;height:36px;background-position:right 12px center,0 0,0 0!important;color:var(--g12lbl)!important}
+/* search field: glass capsule */
+#main input[type=search]{background:var(--g12glass)!important;border-radius:999px!important;box-shadow:inset 0 0 0 .5px var(--g12rim),inset 0 1px 0 var(--g12spec)!important;border:0!important}
+/* settings groups and cards: glass cards (one flat fill, no per-card blur to keep it cheap) */
+.sg,.card,.grp{background:var(--g12card)!important;box-shadow:inset 0 0 0 .5px var(--g12rim),inset 0 1px 0 rgba(255,255,255,.06)!important}
+/* sheets and menus keep their single backdrop layer; add the specular rim */
+#modal .sheet,#modal .sh,.cxm,.cxp{box-shadow:inset 0 0 0 .5px var(--g12rim),inset 0 1px 0 var(--g12spec),0 24px 64px rgba(0,0,0,.45)!important}
+/* Now Playing controls over blurred artwork: glass circles */
+#np .ic,#np .rb,#np button.c{background:var(--g12glass)!important;box-shadow:inset 0 0 0 .5px var(--g12rim),inset 0 1px 0 var(--g12spec)!important;color:#fff}
+/* dynamic artwork background behind the app so the glass has something to refract */
+body::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(60% 40% at 20% 0%,color-mix(in srgb,var(--acc) 34%,transparent),transparent 70%),radial-gradient(60% 45% at 100% 30%,color-mix(in srgb,var(--c2,var(--acc)) 26%,transparent),transparent 70%);opacity:.55}
+:root[data-t=light] body::before{opacity:.35}
+/* Reduce Transparency: solid surfaces, no blur */
+@media (prefers-reduced-transparency:reduce){
+ #nav .tabs,#nav .stab,.mi,.cxm,.cxp,.cxb,#modal .sheet,#modal .sh{-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+ #nav .tabs,#nav .stab,.mi,.cxm,.cxp{background:color-mix(in srgb,var(--bg) 80%,var(--fg) 12%)!important}
+ .lact .btn,.lact button,.chip:not(.on),.hd .rb,.hd .bugb,#main input[type=search],#main label.r select[data-k=sort]{background:color-mix(in srgb,var(--bg) 78%,var(--fg) 14%)!important}
+ body::before{display:none}}
+/* native feel: no grey tap flash, no callouts or text selection on controls, no double-tap delay */
+button,a,.r,.chip,.mi,#nav *{-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+input,textarea,[contenteditable]{-webkit-user-select:text;user-select:text}
+/* every scroller: native momentum + rubber band, contained */
+#main,.cxpn,#modal .sheet,#modal .sh,#ap{-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
+/* offscreen home rails and settings groups skip rendering until near the viewport */
+#main>section,#main .rail,#main .sg{content-visibility:auto;contain-intrinsic-size:auto 320px}
 /* ===== grok11: fill the screen in the Home Screen app =====
    iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
    when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
@@ -1034,7 +1066,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-10 grok11';
+const VER='2026-12-10 grok12';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};

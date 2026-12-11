@@ -13,7 +13,7 @@ async function mk(theme){const c=await B.launchPersistentContext('/tmp/ar10-'+Da
   localStorage.setItem('tn',JSON.stringify({auto:false,onb:1,theme}));localStorage.setItem('tn9ob','1');localStorage.setItem('tn10v','1')},[SEED,theme]);
  await pg.reload();await pg.waitForTimeout(2200);return{c,pg}}
 const {c,pg}=await mk('dark');const ev=(f,a)=>pg.evaluate(f,a),W=ms=>pg.waitForTimeout(ms);
-ok(await ev(()=>VER)==='2026-12-10 grok11','grok10 loaded');
+ok(await ev(()=>VER)==='2026-12-10 grok12','grok10 loaded');
 // ---- unit: Wikipedia candidates are judged on music, never taken by name
 const u=await ev(()=>({dis:wpOk10({type:'disambiguation',description:'Topics referred to by the same term',extract:'Grommet may refer to:'},false),eyelet:wpOk10({type:'standard',description:'Ring or edge strip inserted into a hole through thin material',extract:'A grommet is a ring or edge strip inserted into a hole through thin material, typically a sheet of textile.'},false),
  band:wpOk10({type:'standard',description:'English rock band',extract:'Bush are an English rock band formed in London in 1992.'},false),title:[wpTitleOk10('Bush (band)','Bush'),wpTitleOk10('Kate Bush','Bush')]}));
