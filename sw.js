@@ -1,6 +1,6 @@
 // Tunes service worker. The app shell opens straight from the cache (stale-while-revalidate): instant, and works offline.
 // A fresh copy is fetched in the background and used on the next launch. YouTube / Google video traffic is never intercepted or cached.
-const C='musichere-grok16b',I='tunes-img',F=['./','index.html','icon.png','icon-192.png','icon-512.png','apple-touch-icon.png','apple-touch-icon-167.png','apple-touch-icon-152.png','icon-maskable-512.png','favicon-32.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
+const C='musichere-grok16c',I='tunes-img',F=['./','index.html','icon.png','icon-192.png','icon-512.png','apple-touch-icon.png','apple-touch-icon-167.png','apple-touch-icon-152.png','icon-maskable-512.png','favicon-32.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
 const NOCACHE=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com|ggpht\.com|googleusercontent\.com|google\.com|gstatic\.com|googleapis\.com|doubleclick\.net|noembed\.com)$/i;
 const IMGMAX=400;let imgPuts=0;
 self.addEventListener('install',e=>{e.waitUntil(
