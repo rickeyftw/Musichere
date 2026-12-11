@@ -1,6 +1,6 @@
 // Tunes service worker. The app shell opens straight from the cache (stale-while-revalidate): instant, and works offline.
 // A fresh copy is fetched in the background and used on the next launch. YouTube / Google video traffic is never intercepted or cached.
-const C='musichere-grok14',I='tunes-img',F=['./','index.html','icon.png','icon-192.png','icon-512.png','apple-touch-icon.png','apple-touch-icon-167.png','apple-touch-icon-152.png','icon-maskable-512.png','favicon-32.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
+const C='musichere-grok15',I='tunes-img',F=['./','index.html','icon.png','icon-192.png','icon-512.png','apple-touch-icon.png','apple-touch-icon-167.png','apple-touch-icon-152.png','icon-maskable-512.png','favicon-32.png','manifest.json','vendor/chromaprint/rusty_chromaprint_wasm_bg.js','vendor/chromaprint/rusty_chromaprint_wasm_bg.wasm'];
 const NOCACHE=/(^|\.)(youtube\.com|youtube-nocookie\.com|youtu\.be|ytimg\.com|googlevideo\.com|ggpht\.com|googleusercontent\.com|google\.com|gstatic\.com|googleapis\.com|doubleclick\.net|noembed\.com)$/i;
 const IMGMAX=400;let imgPuts=0;
 self.addEventListener('install',e=>{e.waitUntil(
@@ -18,6 +18,7 @@ self.addEventListener('fetch',e=>{
  if(u.origin!==location.origin){
   if(r.destination==='image')e.respondWith(caches.open(I).then(c=>c.match(r).then(h=>h||fetch(r).then(x=>{if(x.ok||x.type==='opaque'){c.put(r,x.clone()).catch(()=>{});if(++imgPuts%40===0)trimImg(c)}return x}))));
   return}
+ if(u.pathname.indexOf('/art15/')>=0){e.respondWith(caches.open('tunes-art15').then(c=>c.match(r,{ignoreSearch:true})).then(h=>h||new Response('',{status:404})));return}
  if(u.pathname.endsWith('/sw.js'))return;
  const nav=r.mode==='navigate',key=nav?'index.html':r;
  e.respondWith(caches.open(C).then(c=>c.match(key,{ignoreSearch:true}).then(hit=>{

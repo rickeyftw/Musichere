@@ -1093,6 +1093,16 @@ html.np13g #np .play svg{color:#fff!important}
 @media (prefers-reduced-motion:reduce){#gb14{transition:none;transform:none}}
 :root[data-t=light] .gi14ly p.an14{background:rgba(0,0,0,.06);text-decoration-color:rgba(0,0,0,.25)}
 
+/* ===== grok15: battery — no endless animations unless music is playing and the app is on screen ===== */
+.mesh i,#np.pl .glow{animation:none!important}
+html:not(.pl15) .eq i,html.hid15 *{animation-play-state:paused!important}
+#np .nmeta h2.mq9>span{animation-iteration-count:4!important}
+.abt svg,.empty .big2{animation-iteration-count:3!important}
+.r.q .qh15{width:44px;height:44px;min-width:44px;border:0;outline:0;border-radius:12px;background:rgba(255,255,255,.07);color:var(--fg);display:grid;place-items:center;touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none}
+.r.q .qh15 svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;fill:none;opacity:.75}
+.r.q{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.r.q.sh15{transition:transform .28s cubic-bezier(.2,.9,.3,1.12)}
+.r.q.drag15{position:relative;z-index:5;transition:none!important;box-shadow:0 14px 34px rgba(0,0,0,.5);background:rgba(40,40,46,.92);border-radius:14px;cursor:grabbing;will-change:transform}
 /* ===== grok11: fill the screen in the Home Screen app =====
    iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
    when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
@@ -1152,7 +1162,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-10 grok14';
+const VER='2026-12-11 grok15';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};
@@ -1472,7 +1482,7 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
  el.ontimeupdate=me(tick)}
 [A1,A2].forEach(wireAu);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){saveRes();return}if(D.cur!=null&&!isYT()&&au.ended)next(true)});
-let unl=0;document.addEventListener('click',()=>{if(unl)return;unl=1;const o=au===A1?A2:A1;if(!o.getAttribute('src')){o.src=SIL;o.play().then(()=>{o.pause();if(o.getAttribute('src')===SIL)o.removeAttribute('src')}).catch(e=>er10(e,'promise@1271'))}},true);
+let unl=0;document.addEventListener('click',()=>{if(unl)return;unl=1;const o=au===A1?A2:A1;if(!o.getAttribute('src')){o.muted=true;o.src=SIL;o.play().then(()=>{o.pause();o.muted=false;if(o.getAttribute('src')===SIL)o.removeAttribute('src');try{ps15()}catch(x){void x}}).catch(e=>{o.muted=false;er10(e,'promise@1271')})}},true);
 if('mediaSession' in navigator)[['play',()=>P.play()],['pause',()=>P.pause()],['previoustrack',()=>prev()],['nexttrack',()=>next()],['seekto',d=>P.seek(d.seekTime)],['seekbackward',d=>P.seek(P.time()-((d&&d.seekOffset)||10))],['seekforward',d=>P.seek(P.time()+((d&&d.seekOffset)||10))]].forEach(([k,f])=>{try{navigator.mediaSession.setActionHandler(k,f)}catch(e){er10(e,'me@1272')}});
 
 /* ---------- player facade, YouTube, queue, menus, resume ---------- */
@@ -1492,7 +1502,7 @@ function togglePlay(){if(D.cur==null)return next();const t=byId(D.cur);if(!t)ret
 function tick(){const c=P.time(),d=P.dur(),hid=document.hidden,npH=hid||$('#np').hidden,s=npH?null:$('#ns'),m=hid?null:$('#mp');
  if(s&&document.activeElement!==s){if(d&&isFinite(d)&&+s.max!==d)s.max=d;s.value=c;seekP(s);const nc=$('#nc'),nd=$('#nd');if(nc)nc.textContent=tf(c);if(nd&&d)nd.textContent=tf(d)}
  if(m)m.style.transform='scaleX('+(d&&isFinite(d)?Math.min(1,c/d):0)+')';
- if(Date.now()-(D.ps||0)>2000){D.ps=Date.now();posState()}try{xfCheck()}catch(e){er10(e,'tick@1291')}}
+ if(Date.now()-(D.ps||0)>5000){D.ps=Date.now();posState()}try{xfCheck()}catch(e){er10(e,'tick@1291')}}
 function mediaMeta(t){if(!('mediaSession' in navigator)||!t)return;try{const u=t.yt?(t.v?'https://i.ytimg.com/vi/'+t.v+'/hqdefault.jpg':t.curl):curl(t);
  navigator.mediaSession.metadata=new MediaMetadata({title:t.title||'',artist:t.artist||'',album:t.album||'',artwork:u?[{src:u,sizes:t.yt?'480x360':'1200x1200',type:'image/jpeg'}]:[]})}catch(e){er10(e,'mediaMeta@1293')}}
 function posState(){if(!('mediaSession' in navigator)||!navigator.mediaSession.setPositionState)return;const d=P.dur(),c=P.time();
@@ -1582,7 +1592,7 @@ function restore(){if(!S.resume)return;let r=null;try{r=JSON.parse(localStorage.
  D.ord=(r.o||[]).filter(byId);D.pos=D.ord.findIndex(x=>x==r.c);if(D.pos<0){D.ord.unshift(t.id);D.pos=0}D.ctx=(r.x||[]).filter(byId);if(!D.ctx.length)D.ctx=D.ord.slice();D.cur=t.id;D.resT=+r.t||0;
  if(!t.yt){try{au.src=uo(t);au.dataset.id=String(t.id);au.preload='metadata';const s=D.resT;au.addEventListener('loadedmetadata',()=>{try{if(s>0&&s<au.duration-2)au.currentTime=s}catch(e){er10(e,'restore@1379')}},{once:true});au.load()}catch(e){er10(e,'restore@1379')}}
  mediaMeta(t)}
-setInterval(()=>{if(D.cur!=null&&!P.paused())saveRes()},5000);
+setInterval(()=>{if(D.cur!=null&&!P.paused())saveRes()},10000);
 addEventListener('pagehide',saveRes);
 
 /* sleep timer (session only) */
@@ -1598,7 +1608,7 @@ function menu(id){const t=byId(id);if(!t)return;const m=$('#modal');m.hidden=fal
 <div class="chips"><button class="chip" data-a="mdel" style="color:#ff6b6b">${t.yt?'Remove from YouTube list':'Delete song'}</button></div>`;ytShow()}
 function queueView(){const m=$('#modal');m.hidden=false;const up=D.ord.slice(D.pos+1,D.pos+201),t=D.cur==null?null:byId(D.cur);
  m.scrollTop=0;m.innerHTML=`<div class="shd"><button class="chip" data-a="ecl">Done</button><h2>Up Next</h2><span class="shs"></span></div>${t?'<p class="mut">Now playing: '+E(t.title)+'</p>':''}`+(up.length?'<div class="chips"><button class="chip" data-a="qclr">Clear up next</button></div>'+up.map((id,i)=>{const x=byId(id);if(!x)return'';const j=D.pos+1+i;
-  return `<div class="r q" data-a="qgo" data-i="${j}">${art(x)}<div class="g1"><b>${E(x.title)}</b><small>${x.yt?'<span class="badge">YT</span>':''}${E(x.artist)}</small></div><button class="ic" data-a="qup" data-i="${j}" aria-label="Move up"${i==0?' disabled':''}>${ic('up')}</button><button class="ic" data-a="qdn" data-i="${j}" aria-label="Move down"${i==up.length-1?' disabled':''}>${ic('down')}</button><button class="ic" data-a="qrm" data-i="${j}" aria-label="Remove">${ic('x')}</button></div>`}).join(''):'<p class="mut">Nothing queued. With Repeat set to All, the list starts again.</p>');ytShow()}
+  return `<div class="r q" data-a="qgo" data-i="${j}">${art(x)}<div class="g1"><b>${E(x.title)}</b><small>${x.yt?'<span class="badge">YT</span>':''}${E(x.artist)}</small></div><button class="ic" data-a="qrm" data-i="${j}" aria-label="Remove">${ic('x')}</button><button class="qh15" data-i="${j}" aria-label="Drag to reorder" type="button"><svg viewBox="0 0 24 24"><path d="M5 8h14M5 12h14M5 16h14"/></svg></button></div>`}).join(''):'<p class="mut">Nothing queued. With Repeat set to All, the list starts again.</p>');ytShow()}
 function bulkBar(){const b=$('#bulk');if(!b)return;if(!D.sel){b.hidden=true;b.innerHTML='';return}b.hidden=false;const n=D.sel.size,dis=n?'':' disabled';
  b.innerHTML=`<span class="mut" style="font-size:13px">${n} selected</span><button class="chip" data-a="ball">All</button><button class="chip" data-a="bnext"${dis}>Play next</button><button class="chip" data-a="bpl"${dis}>Add to playlist</button><button class="chip" data-a="bdel" style="color:#ff6b6b"${dis}>Delete</button><button class="btn" data-a="selm" style="margin:0;padding:8px 14px">Done</button>`}
 function bulkPl(){const m=$('#modal');m.hidden=false;m.innerHTML=`<button class="chip" data-a="ecl">Cancel</button><h2>Add ${D.sel.size} to playlist</h2>`+D.P.map(p=>`<div class="r" data-a="bpladd" data-id="${p.id}"><div class="a ph" style="background:hsl(${hue(p.name)} 40% 30%)"></div><div class="g1"><b>${E(p.name)}</b><small>${p.ids.filter(byId).length} items</small></div></div>`).join('')+'<button class="btn" data-a="bplnew">+ New playlist</button>';ytShow()}
@@ -2218,7 +2228,7 @@ async function rAcid(t){const buf=await trackBuf(t),f=await fpBuf(buf),j=await a
 async function mbEnrich(c){if(!c||!c.mbid||c.rich)return;c.rich=1;try{const j=await mbj('https://musicbrainz.org/ws/2/recording/'+encodeURIComponent(c.mbid)+'?inc=artists+releases&fmt=json');
  const ac=(j['artist-credit']||[]).map(a=>a.name+(a.joinphrase||'')).join('').trim();if(ac&&!c.artist)c.artist=ac;
  const rl=(j.releases||[]).filter(r=>r.status!='Bootleg').sort((a,b)=>String(a.date||'9999').localeCompare(String(b.date||'9999')));
- if(rl[0]){c.album=c.album||rl[0].title;c.year=c.year||yr(rl[0].date);if(!c.cover)c.cover='https://coverartarchive.org/release/'+rl[0].id+'/front-500'}if(!c.year)c.year=yr(j['first-release-date'])}catch(e){er10(e,'mbEnrich@2017')}}
+ if(rl[0]){c.album=c.album||rl[0].title;c.year=c.year||yr(rl[0].date);if(!c.cover)c.cover='https://coverartarchive.org/release/'+rl[0].id+'/front-1200'}if(!c.year)c.year=yr(j['first-release-date'])}catch(e){er10(e,'mbEnrich@2017')}}
 /* lyrics: LRCLIB searches titles/artists/albums, so Tunes checks each hit's lyrics for the typed line */
 const nl=s=>String(s||'').toLowerCase().replace(/[’'"]/g,'').replace(/[^\p{L}\p{N} ]+/gu,' ').replace(/\s+/g,' ').trim();
 async function rLyrics(line){line=String(line||'').trim();const n=nl(line);if(n.length<4)return[];const w=line.split(/\s+/),qs=[line];if(w.length>=4)qs.push(w.slice(0,4).join(' '),w.slice(0,3).join(' '),w.slice(-3).join(' '));
@@ -3567,7 +3577,7 @@ function replaceFile9(id){const t=byId(id);if(!t)return;const fi=document.create
 /* audio quality: keep originals, reduced-quality list */
 (()=>{try{if(!localStorage.getItem('tn9aq')){S.shrink=false;if(!(+S.kbps>=128))S.kbps=192;sv();localStorage.setItem('tn9aq','1')}if(+S.kbps<128)S.kbps=128}catch(e){er10(e,'replaceFile9@3357')}})();
 const LQ9=new Set();kget('lq9').then(a=>{(a||[]).forEach(x=>LQ9.add(String(x)))}).catch(e=>er10(e,'promise@3358'));
-setTimeout(()=>idle9(async()=>{try{const seen=new Set((await kget('lq9s'))||[]);let ch=0;for(const t of D.T){if(t.yt||!t.blob||seen.has(String(t.id)))continue;seen.add(String(t.id));if(/ogg|opus/.test(t.blob.type||'')){let d=0;try{d=await audioDur(t.blob)}catch(e){er10(e,'replaceFile9@3359')}if(d>20&&t.size*8/1000/d<120){LQ9.add(String(t.id));ch=1}}await wait(30)}
+setTimeout(()=>idle9(async()=>{try{const seen=new Set((await kget('lq9s'))||[]);let ch=0;for(const t of D.T){if(t.yt||!t.blob||seen.has(String(t.id)))continue;seen.add(String(t.id));if(/ogg|opus/.test(t.blob.type||'')){let d=0;try{d=await audioDur(t.blob)}catch(e){er10(e,'replaceFile9@3359')}if(d>20&&t.size*8/1000/d<120){LQ9.add(String(t.id));ch=1}await wait(30)}}
  await kset('lq9s',[...seen]);if(ch)await kset('lq9',[...LQ9])}catch(e){er10(e,'replaceFile9@3360')}},6000),12000);
 function lqRow9(){const n=D.T.filter(t=>LQ9.has(String(t.id))).length;return n?'<button class="sr bt" data-a="lq9"><span class="g1">Songs saved at reduced quality<small>'+n+' song'+(n>1?'s were':' was')+' made smaller when added. Replace them with the original files to restore full quality.</small></span>'+ic('chevR','chev')+'</button>':''}
 function lqSheet9(){const L=D.T.filter(t=>LQ9.has(String(t.id)));const m=$('#modal');m.hidden=false;
@@ -3826,7 +3836,7 @@ function wdScan10(){try{if(document.hidden)return;const now=Date.now(),ms=wdMs10
   /* keyed by position, not by element: screens that re-render every second (Now Playing) keep the same clock */
   const idx={};els.forEach(([e,t])=>{const b=selOf(e);idx[b]=(idx[b]||0)+1;const k=b+'#'+idx[b]+(t?'t':''),s0=WDT10.get(k);seen.add(k);if(!s0)WDT10.set(k,now);else if(now-s0>ms){WDT10.delete(k);wdStuck10(e,t)}});
   for(const k of [...WDT10.keys()])if(!seen.has(k))WDT10.delete(k)}catch(e){er10(e,'wdScan')}}
-setInterval(wdScan10,1500);
+setInterval(()=>{if(!document.hidden)wdScan10()},4000);
 function retry10(){try{CB10={};if(!$('#ap').hidden&&D.ap)return apOpen(D.ap,true);const m=$('#modal');if(!m.hidden&&D.lyId!=null&&m.querySelector('#lyr,.lyp'))return lyPage(D.lyId);if(!m.hidden&&D.fs9&&typeof fixSheet9=='function')return fixSheet9(D.fs9.id);if(!m.hidden)closeModal();draw()}catch(e){er10(e,'retry10')}}
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-a=retry10]');if(!b)return;e.stopImmediatePropagation();e.preventDefault();retry10()},true);
 /* bug captures carry the network log and every swallowed error */
@@ -3895,7 +3905,7 @@ function cxSong(t,an){const yt=!!t.yt,ao=artistOk(t),pr=an.press,dur=t.dur?Math.
  const quick='<div class="cxqs">'+qa.map(x=>'<button class="cxq'+(x[0]=='cx:fav'&&t.fav?' on':'')+'" '+(x[0].indexOf('cx:')==0?'data-cx="'+x[0].slice(3)+'"':'data-a="'+x[0]+'"')+' aria-label="'+x[2]+'"><span class="cxc">'+ic(x[1])+'</span><small>'+x[2]+'</small></button>').join('')+'</div>';
  const id='data-id="'+E(t.id)+'"',body=head+quick+
   cxGroup([cxRow('mplay','play','Play'),cxRow('lyr','quote','Lyrics',id)])+
-  cxGroup([yt?'<a class="cxr" href="'+E(ytUrl(t))+'" target="_blank" rel="noopener" data-cx="x"><span class="cxl">Open on YouTube</span>'+ic('yt')+'</a>':cxRow('medit','edit','Edit info'),yt?'':cxRow('fs9','sparkle','Fix info',id),yt?'':cxRow('rpl9','folder','Replace file…',id),!yt&&ORIG9.has(String(t.id))?cxRow('undo9','undo','Undo cleanup',id):''])+
+  cxGroup([yt?'<a class="cxr" href="'+E(ytUrl(t))+'" target="_blank" rel="noopener" data-cx="x"><span class="cxl">Open on YouTube</span>'+ic('yt')+'</a>':cxRow('medit','edit','Edit info'),yt?'':cxRow('fs9','sparkle','Fix info',id),yt?'':cxRow('hd15','sparkle','Find HD cover',id),yt?'':cxRow('rpl9','folder','Replace file…',id),!yt&&ORIG9.has(String(t.id))?cxRow('undo9','undo','Undo cleanup',id):''])+
   cxGroup(ao?[cxRow('martist','person','Go to artist'),cxRow('artist','note','About the artist','data-v="'+E(t.artist)+'"')]:[])+
   cxGroup([cxRow('cx:pl','chevR','Add to playlist')])+
   cxGroup([cxRow('mdel','trash',yt?'Remove from YouTube list':'Delete song','','red')])+
@@ -4070,7 +4080,7 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  document.addEventListener('pointerdown',e=>{const b=e.target.closest&&e.target.closest('button[aria-label]');stop();if(!b||b.textContent.trim())return;tm=setTimeout(()=>show(b),450)},{passive:true,capture:true});
  ['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,stop,{passive:true,capture:true}));
  document.addEventListener('click',e=>{if(Date.now()-LP<900){e.stopImmediatePropagation();e.preventDefault();LP=0}},true);
- setInterval(fillNames,4000);setTimeout(fillNames,600);
+ setTimeout(fillNames,600);{let ft=0;const mo=new MutationObserver(()=>{clearTimeout(ft);ft=setTimeout(()=>{mo.disconnect();try{fillNames()}finally{mo.takeRecords();mo.observe(document.body,{childList:true,subtree:true})}},350)});mo.observe(document.body,{childList:true,subtree:true})}
 })();
 
 /* ===== grok14: Genius tab — lyrics with annotations, about, credits, connections; fallback from Wikipedia, MusicBrainz & Discogs ===== */
@@ -4206,6 +4216,100 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  const npv1=npv;npv=function(){npv1.apply(this,arguments);try{const t=byId(D.cur);if(!t||$('#np').hidden)return;const k=key(t);if(G.lab[k])return;
    idle9(()=>{kget(k).then(c=>{if(c&&c.at){G.lab[k]=c.g?'Genius':'Song info';const s=$('#gi14nb span');if(s&&String(D.cur)===String(t.id))s.textContent=G.lab[k];return}
     if(GT()&&navigator.onLine)DL(gi14Get(t),60000,'song info prefetch').then(R=>{const s=$('#gi14nb span');if(R&&s&&String(D.cur)===String(t.id))s.textContent=R.g?'Genius':'Song info'})}).catch(e=>er10(e,'gi14 label'))},2500)}catch(e){er10(e,'gi14 npv')}};
+})();
+
+/* ===== grok15: battery, Media Session, playback robustness, HD covers, drag-to-reorder ===== */
+(function(){
+const MS='mediaSession' in navigator?navigator.mediaSession:null,R=document.documentElement;
+const live=()=>{try{return D.cur!=null&&!P.paused()}catch(e){return false}};
+/* -- 1. CSS animations only run while music actually plays and the app is visible -- */
+function pl15(){R.classList.toggle('pl15',live());R.classList.toggle('hid15',document.hidden)}
+window.pl15=pl15;
+/* -- 2. Media Session: always mirror the element you can actually hear -- */
+const st15=()=>{if(D.cur==null)return 'none';if(isYT())return YP.st==1||YP.st==3?'playing':'paused';return au.paused||au.ended?'paused':'playing'};
+function ps15(){pl15();if(!MS)return;try{const s=st15();if(MS.playbackState!==s)MS.playbackState=s}catch(e){er10(e,'ps15')}}
+posState=function(){if(!MS||!MS.setPositionState)return;try{const d=+P.dur(),c=+P.time(),r=isYT()?1:(+au.playbackRate||+S.speed||1);
+ if(!(d>0)||!isFinite(d)||!isFinite(c)||!(r>0)||!isFinite(r))return;MS.setPositionState({duration:d,position:Math.min(d,Math.max(0,c)),playbackRate:r});D.ps=Date.now()}catch(e){er10(e,'posState15')}};
+const H15={play:()=>{audSess();if(D.cur==null)return next();const t=byId(D.cur);if(t&&!t.yt&&(String(au.dataset.id)!==String(D.cur)||!au.getAttribute('src')))return play(D.cur);P.play()},
+ pause:()=>{D.up15=Date.now();P.pause()},stop:()=>{D.up15=Date.now();P.pause()},previoustrack:()=>prev(),nexttrack:()=>next(),
+ seekto:d=>{if(!d||!isFinite(+d.seekTime))return;if(d.fastSeek&&!isYT()&&au.fastSeek)au.fastSeek(d.seekTime);else P.seek(d.seekTime);posState()}};
+function reg15(){if(!MS)return;for(const k in H15){try{MS.setActionHandler(k,H15[k])}catch(e){er10(e,'reg15 '+k)}}
+ /* iOS swaps previous/next for 10-second skip buttons whenever these exist, so they are never registered */
+ for(const k of ['seekbackward','seekforward']){try{MS.setActionHandler(k,null)}catch(e){void e}}}
+window.reg15=reg15;window.ps15=ps15;reg15();
+const meta15=()=>{const t=D.cur==null?null:byId(D.cur);if(t)mediaMeta(t)};
+function wire15(el){if(el.w15)return;el.w15=1;
+ ['play','playing','pause','seeked','ratechange','durationchange','ended','emptied'].forEach(ev=>el.addEventListener(ev,()=>{if(el!==au||isYT())return;ps15();posState();if(ev==='playing'){reg15();if(MS&&!MS.metadata)meta15()}}));
+ el.addEventListener('timeupdate',()=>{if(el!==au||isYT())return;if(Date.now()-(D.ps15||0)>5000){D.ps15=Date.now();ps15();posState()}});
+ /* stalls: if the clock stops while we should be playing, reload at the same spot */
+ ['waiting','stalled'].forEach(ev=>el.addEventListener(ev,()=>{if(el!==au||isYT()||el.paused)return;const t0=el.currentTime,id=el.dataset.id;clearTimeout(D.stT15);
+  D.stT15=setTimeout(()=>{if(el!==au||el.paused||el.ended||el.dataset.id!==id||Math.abs(el.currentTime-t0)>.2)return;D.stalls15=(D.stalls15||0)+1;try{const t=byId(D.cur);if(!t||t.yt)return;const at=t0;el.src=uo(t);el.addEventListener('loadedmetadata',()=>{try{el.currentTime=at}catch(e){er10(e,'stall seek')}el.play().catch(e=>er10(e,'stall play'))},{once:true});el.load()}catch(e){er10(e,'stall15')}},4000)}));
+ /* auto-advance safety net: if the track ended (screen locked, app in the background) and nothing moved on, move on */
+ el.addEventListener('ended',()=>{if(el!==au||isYT()||el.loop)return;const id=D.cur;clearTimeout(D.enT15);D.enT15=setTimeout(()=>{if(D.cur===id&&el===au&&au.ended&&!isYT()){D.adv15=(D.adv15||0)+1;next(true)}},700)})}
+const w8o=wire8;wire8=function(el){w8o(el);wire15(el)};[A1,A2].forEach(wire15);
+const mm15=mediaMeta;mediaMeta=function(t){mm15.apply(this,arguments);try{if(t&&t.yt){const v=t.v||((t.curl||'').match(/vi\/([^\/]+)/)||[])[1];if(v&&MS)MS.metadata=new MediaMetadata({title:t.title||'',artist:t.artist||'',album:t.album||'',artwork:[{src:'https://i.ytimg.com/vi/'+v+'/hqdefault.jpg',sizes:'480x360',type:'image/jpeg'},{src:'https://i.ytimg.com/vi/'+v+'/maxresdefault.jpg',sizes:'1280x720',type:'image/jpeg'}]})}
+ else if(t&&t.cover)art15(t).then(aw=>{if(aw&&aw.length&&MS&&String(D.cur)===String(t.id))MS.metadata=new MediaMetadata({title:t.title||'',artist:t.artist||'',album:t.album||'',artwork:aw})}).catch(e=>er10(e,'art15'))}catch(e){er10(e,'mediaMeta15')}reg15();ps15()};
+/* HD lock-screen artwork at real https URLs (iOS ignores blob: art): sized JPEGs live in Cache Storage and the service worker serves them */
+const A15=new Map();
+async function art15(t){if(!t||!t.cover)return null;const k=t.id+'-'+(t.cover.size||0);if(A15.has(k))return A15.get(k);
+ const bm=await createImageBitmap(t.cover),W=Math.min(bm.width,bm.height),ok=!!(window.caches&&navigator.serviceWorker&&navigator.serviceWorker.controller),c=ok?await caches.open('tunes-art15'):null,out=[];
+ for(const s of [256,512,1024]){const z=Math.min(s,W);if(out.some(a=>a.sizes===z+'x'+z))continue;const cv=document.createElement('canvas');cv.width=cv.height=z;const x=cv.getContext('2d');x.imageSmoothingQuality='high';x.drawImage(bm,(bm.width-W)/2,(bm.height-W)/2,W,W,0,0,z,z);
+  const b=await new Promise(r=>cv.toBlob(r,'image/jpeg',.9));if(!b)continue;let src;if(c){src=new URL('art15/'+k+'-'+z+'.jpg',location.href).href;await c.put(src,new Response(b,{headers:{'content-type':'image/jpeg'}}))}else src=URL.createObjectURL(b);out.push({src,sizes:z+'x'+z,type:'image/jpeg'})}
+ try{bm.close()}catch(e){void e}A15.set(k,out);if(A15.size>8){const f=A15.keys().next().value;A15.delete(f)}
+ if(c){try{const ks=await c.keys();if(ks.length>60)for(const q of ks.slice(0,ks.length-60))await c.delete(q)}catch(e){er10(e,'art15 trim')}}return out}
+window.art15=art15;
+const yts15=ytState;ytState=function(e){yts15(e);ps15();if(e&&e.data==1)reg15()};
+document.addEventListener('visibilitychange',()=>{pl15();if(!document.hidden){reg15();meta15();ps15();posState()}else{ps15();posState()}});
+/* -- 3. playback robustness -- */
+const sk15=P.seek;P.seek=s=>{s=+s||0;const d=+P.dur();if(d>0&&isFinite(d)&&s>d-.35)s=Math.max(0,d-.35);sk15(s);setTimeout(posState,0)};
+const pp15=P.play;P.play=()=>{if(D.pl15&&Date.now()-D.pl15<250&&!P.paused())return;D.pl15=Date.now();pp15();setTimeout(ps15,0)};
+const pa15=P.pause;P.pause=()=>{pa15();setTimeout(ps15,0)};
+const tp15=togglePlay;togglePlay=function(){const n=Date.now();if(D.tg15&&n-D.tg15<180)return;D.tg15=n;const r=tp15.apply(this,arguments);setTimeout(ps15,0);return r};
+const ui15=ui;ui=function(){ui15.apply(this,arguments);pl15()};
+/* -- 4. HD covers -- */
+window.hdUrl15=u=>String(u||'').replace(/\/(\d+)x(\d+)(bb)?\.(jpg|png|webp)$/,(m,a,b,c,e)=>/mzstatic/.test(u)?'/1200x1200bb.jpg':m).replace(/(coverartarchive\.org\/release\/[^\/]+\/front)-(250|500)$/,'$1-1200').replace(/(dzcdn\.net\/images\/cover\/[0-9a-f]+)\/\d+x\d+-/,'$1/1000x1000-').replace(/(i\.ytimg\.com\/vi\/[^\/]+)\/(mq|hq|sd)default\.jpg/,'$1/maxresdefault.jpg');
+async function hdApply15(t,r){let w=0;if(t.cover){try{w=Math.min(...Object.values(await imgDims(t.cover)))}catch(e){w=0}}
+ if(!r||!r.blob)return 0;const d=await imgDims(r.blob);if(w&&Math.min(d.w,d.h)<=w)return 0;t.cover=r.blob;t.curl=null;if(cu[t.id]){try{URL.revokeObjectURL(cu[t.id])}catch(e){er10(e,'hd15 revoke')}delete cu[t.id]}await put(t);return Math.min(d.w,d.h)}
+window.hd15=async function(t){if(!t||t.yt)return;if(!navigator.onLine)return toast('Connect to the internet to look for an HD cover.');toast('Looking for an HD cover…');
+ try{const r=await hiCover(t),w=await hdApply15(t,r);if(w){ui();if(typeof render=='function')try{render()}catch(e){er10(e,'hd15 render')}if(String(D.cur)===String(t.id))mediaMeta(t);toast('HD cover added ('+w+'×'+w+')')}else toast('This is already the sharpest cover we could find.')}catch(e){er10(e,'hd15');toast('Couldn’t look for a cover right now.')}};
+/* background upgrade: visible, online, one song per minute, at most 10 per session, each song tried once */
+let bgN=0,bgT=0;async function bg15(){bgT=0;if(document.hidden||!navigator.onLine||bgN>=10||D.upc)return;let tried;try{tried=new Set((await kget('hd15t'))||[])}catch(e){tried=new Set()}
+ let k=0;for(const t of D.T){if(t.yt||!t.cover||tried.has(String(t.id)))continue;if(++k>25)break;tried.add(String(t.id));let w=0;try{w=Math.min(...Object.values(await imgDims(t.cover)))}catch(e){w=0}
+  if(w&&w<600){bgN++;try{const r=await hiCover(t);if(await hdApply15(t,r))D.hdBg15=(D.hdBg15||0)+1}catch(e){er10(e,'bg15')}break}}
+ try{await kset('hd15t',[...tried])}catch(e){er10(e,'bg15 save')}if(k&&bgN<10)bgT=setTimeout(()=>idle9(bg15,5000),60000)}
+setTimeout(()=>idle9(bg15,8000),45000);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&!bgT&&bgN<10)bgT=setTimeout(()=>idle9(bg15,8000),30000)});
+const act15=act;act=function(a,d,b,id){if(a==='hd15'){d=d||{};const t=byId(d.id!=null?d.id:(D.mt&&D.mt.id));try{if(typeof cxClose=='function')cxClose()}catch(e){er10(e,'hd15 close')}hd15(t);return}return act15.apply(this,arguments)};
+/* -- 5. Up Next: drag to reorder (handle or long-press), transform-only, rAF only while a finger is down -- */
+let DR=null,LP=0;const qd15=window.qd15={get active(){return !!DR},raf:0,frames:[],work:[],last:null};
+function rowsOf(){return [...document.querySelectorAll('#modal .r.q')]}
+function lift(row,y,pid){const m=$('#modal'),rs=rowsOf(),i=rs.indexOf(row);if(i<0)return;const st=rs.length>1?(rs[Math.min(i+1,rs.length-1)].offsetTop-rs[Math.max(i-1,0)].offsetTop)/(i>0&&i<rs.length-1?2:1)||row.offsetHeight:row.offsetHeight;
+ DR={row,rs,i,to:i,y0:y,y,s0:m.scrollTop,m,st:Math.abs(st)||row.offsetHeight,pid,moved:0};row.classList.add('drag15');rs.forEach(r=>{if(r!==row)r.classList.add('sh15')});try{navigator.vibrate&&navigator.vibrate(8)}catch(e){void e}
+ addEventListener('pointermove',mv,true);addEventListener('pointerup',up,true);addEventListener('pointercancel',cancel,true);addEventListener('keydown',esc,true);frame0()}
+function frame0(){if(!qd15.raf)qd15.raf=requestAnimationFrame(fr)}
+function fr(ts){qd15.raf=0;if(!DR)return;qd15.frames.push(ts);const w0=performance.now();try{fr2()}finally{qd15.work.push(performance.now()-w0)}}
+function fr2(){const {m,row,rs,i}=DR,mr=m.getBoundingClientRect();let as=0;
+ if(DR.y<mr.top+64)as=-Math.ceil((mr.top+64-DR.y)/6);else if(DR.y>mr.bottom-64)as=Math.ceil((DR.y-(mr.bottom-64))/6);if(as){const b=m.scrollTop;m.scrollTop=b+as}
+ const dy=DR.y-DR.y0+(m.scrollTop-DR.s0);row.style.transform='translate3d(0,'+dy+'px,0) scale(1.03)';const to=Math.max(0,Math.min(rs.length-1,i+Math.round(dy/DR.st)));
+ if(to!==DR.to){DR.to=to;rs.forEach((r,k)=>{if(r===row)return;const sh=k>i&&k<=to?-DR.st:k<i&&k>=to?DR.st:0;r.style.transform=sh?'translate3d(0,'+sh+'px,0)':''})}
+ if(as&&DR.moved)frame0()}
+function mv(e){if(!DR||e.pointerId!==DR.pid)return;e.preventDefault();DR.y=e.clientY;DR.moved=1;frame0()}
+function end(commit){if(!DR)return;const d=DR;DR=null;if(qd15.raf){cancelAnimationFrame(qd15.raf);qd15.raf=0}
+ removeEventListener('pointermove',mv,true);removeEventListener('pointerup',up,true);removeEventListener('pointercancel',cancel,true);removeEventListener('keydown',esc,true);
+ const from=+d.row.dataset.i,to=from+(d.to-d.i);qd15.last={from,to,commit};
+ if(commit&&to!==from&&from>D.pos&&to>D.pos&&to<D.ord.length){const [x]=D.ord.splice(from,1);D.ord.splice(to,0,x);saveRes();D.qsup15=Date.now();queueView()}
+ else{d.rs.forEach(r=>{r.classList.add('sh15');r.style.transform=''});d.row.classList.remove('drag15');setTimeout(()=>d.rs.forEach(r=>r.classList.remove('sh15')),320)}}
+function up(e){if(DR&&e.pointerId===DR.pid){e.preventDefault();D.qsup15=Date.now();end(true)}}
+function cancel(e){if(DR&&e.pointerId===DR.pid)end(false)}
+function esc(e){if(e.key==='Escape'&&DR){e.preventDefault();e.stopImmediatePropagation();end(false)}}
+const b15=build;build=function(first){if(first!=null&&!D.ctx.some(x=>String(x)===String(first)))first=null;return b15(first)};
+document.addEventListener('pointerdown',e=>{const h=e.target.closest&&e.target.closest('#modal .qh15');if(h){e.preventDefault();e.stopPropagation();lift(h.closest('.r.q'),e.clientY,e.pointerId);return}
+ const row=e.target.closest&&e.target.closest('#modal .r.q');if(!row||e.target.closest('button'))return;const y=e.clientY,pid=e.pointerId;clearTimeout(LP);
+ const off=ev=>{if(ev.type!=='pointermove'||Math.abs(ev.clientY-y)>8){clearTimeout(LP);removeEventListener('pointermove',off,true);removeEventListener('pointerup',off,true)}};
+ addEventListener('pointermove',off,true);addEventListener('pointerup',off,true);LP=setTimeout(()=>{removeEventListener('pointermove',off,true);removeEventListener('pointerup',off,true);lift(row,y,pid)},420)},true);
+document.addEventListener('touchmove',e=>{if(DR)e.preventDefault()},{passive:false,capture:true});
+document.addEventListener('click',e=>{if(D.qsup15&&Date.now()-D.qsup15<400&&e.target.closest&&e.target.closest('#modal .r.q')){e.stopImmediatePropagation();e.preventDefault()}},true);
+document.addEventListener('contextmenu',e=>{if(DR||(e.target.closest&&e.target.closest('#modal .r.q')))e.preventDefault()},true);
+pl15();
 })();
 </script>
 </body>
