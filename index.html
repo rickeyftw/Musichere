@@ -1035,7 +1035,7 @@ details.keys13>summary{padding:14px 16px;font-weight:600;min-height:44px;display
 /* dense buttons (chips, in-list, sheet buttons, sort, plain .btn): the same dark tint without blur, so lists stay cheap */
 .chip:not(.on),.btn:not(.lact *),.r .ic,#main label.r select[data-k=sort],.shd .chip,#modal .chip{background:var(--g13d2)!important;color:#fff!important;box-shadow:none!important;-webkit-backdrop-filter:none;backdrop-filter:none}
 .r .ic{background:transparent!important}
-.chip.on{background:rgba(255,255,255,.26)!important;color:#fff!important;box-shadow:none!important;font-weight:650}
+.chip.on{background:rgba(10,10,14,.9)!important;color:#fff!important;box-shadow:none!important;font-weight:650}
 .btn svg,.chip svg,.hd .rb svg,.lact svg,#np .ic svg,#np .rb svg{color:#fff!important}
 .btn,.chip{-webkit-text-fill-color:#fff}
 #main input[type=search]{background:var(--g13d2)!important;color:#fff!important;box-shadow:none!important}
@@ -1056,6 +1056,8 @@ details.keys13>summary{padding:14px 16px;font-weight:600;min-height:44px;display
 #np .play svg{color:#111!important}
 html.np13g #np .play{background:var(--g13d)!important;color:#fff!important;-webkit-backdrop-filter:var(--g13blur);backdrop-filter:var(--g13blur)}
 html.np13g #np .play svg{color:#fff!important}
+#main label.r select[data-k=sort]{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 20'%3E%3Cpath d='M2 7l4-4 4 4M2 13l4 4 4-4' fill='none' stroke='%23fff' stroke-opacity='.75' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 12px center/9px 15px,var(--g13d2)!important;border-radius:999px!important;padding:0 30px 0 16px}
+#np .nbar button{border-radius:18px}#np .sk{border-radius:999px}
 /* long-press label for symbol buttons */
 #tip13{position:fixed;z-index:9999;pointer-events:none;background:rgba(14,14,18,.86);color:#fff;font:600 13px/1 -apple-system,system-ui,sans-serif;padding:9px 12px;border-radius:12px;transform:translate(-50%,-120%) scale(.96);opacity:0;transition:opacity .16s ease,transform .2s cubic-bezier(.2,.9,.25,1.2);white-space:nowrap}
 #tip13.on{opacity:1;transform:translate(-50%,-120%) scale(1)}
