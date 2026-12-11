@@ -1108,7 +1108,8 @@ html:not(.pl15) .eq i,html.hid15 *{animation-play-state:paused!important}
 /* ===== grok15b palette: neutral grayscale + ONE accent (var(--acc)) for playing/progress/active/selection; red only for destructive ===== */
 :root{--p-fg1:color-mix(in srgb,var(--fg) 90%,transparent);--p-fg2:color-mix(in srgb,var(--fg) 58%,transparent);--p-glass:color-mix(in srgb,var(--fg) 9%,transparent);--p-acc:var(--acc);--p-red:#ff3b30}
 .ixi{background:var(--p-glass)!important;color:var(--p-fg1)!important}
-.qa .qi{background:var(--p-glass)!important;color:var(--p-fg1)!important}
+.qa .qi,.qii{background:var(--p-glass)!important;color:var(--p-fg1)!important}
+.hero .hplay{background:color-mix(in srgb,var(--fg) 16%,transparent)!important;color:var(--fg)!important;box-shadow:none!important}
 .sri{color:var(--p-fg1)}
 .pill15{position:fixed;left:50%;bottom:calc(var(--tbb,24px) + 150px);z-index:60;pointer-events:none;display:flex;align-items:center;gap:7px;padding:9px 15px;border-radius:999px;background:color-mix(in srgb,var(--bg) 72%,transparent);-webkit-backdrop-filter:blur(18px) saturate(1.6);backdrop-filter:blur(18px) saturate(1.6);color:var(--p-fg1);font-weight:600;font-size:13px;transform:translate3d(-50%,0,0);opacity:0}
 .pill15 svg{width:16px;height:16px}.pill15.lk svg{color:var(--p-acc)}
