@@ -19,7 +19,9 @@ const u=await ev(()=>({dis:wpOk10({type:'disambiguation',description:'Topics ref
  band:wpOk10({type:'standard',description:'English rock band',extract:'Bush are an English rock band formed in London in 1992.'},false),title:[wpTitleOk10('Bush (band)','Bush'),wpTitleOk10('Kate Bush','Bush')]}));
 ok(u.dis===false&&u.eyelet===false&&u.band===true&&u.title[0]===true&&u.title[1]===false,'Wikipedia filter: rejects disambiguation and the eyelet page, accepts a band page '+JSON.stringify(u));
 // ---- Grommet, real network
-const t0=Date.now();const G=await ev(async()=>{const R=await arFetch('Grommet');return JSON.parse(JSON.stringify(R))});console.log('   (Grommet took '+Math.round((Date.now()-t0)/100)/10+'s)');
+const t0=Date.now();let G=null;
+// MusicBrainz is a shared public server that answers 503 under load: retry the whole lookup up to 3 times with backoff (fresh cache and circuit each time). The assertions below are unchanged.
+for(let at=1;at<=3;at++){G=await ev(async()=>{const R=await arFetch('Grommet');return JSON.parse(JSON.stringify(R))});if(G&&G.mbid&&G.ver10&&G.ver10.mb)break;console.log('   (MusicBrainz attempt '+at+' found no artist; retrying in '+(at*4)+'s)');await pg.waitForTimeout(at*4000);await ev(async()=>{try{for(const k in CB10)delete CB10[k];await kclr('ar10:')}catch(e){}})}console.log('   (Grommet took '+Math.round((Date.now()-t0)/100)/10+'s)');
 console.log('   '+JSON.stringify({src:G.src,country:G.country,mbid:G.mbid,wp:G.wp&&G.wp.d,links:Object.keys(G.links),albums:G.albums.slice(0,4).map(a=>a.t+' '+a.y+' '+a.k),tops:G.tops.map(x=>x.t),photos:(G.photos||[]).length,fans:G.fans,bio:G.bio&&G.bio.s,facts:G.facts.length}));
 ok(!G.wp||(/band|music|singer|rapper|duo|DJ|producer/i.test(G.wp.d)&&!/eyelet|ring or edge|hole/i.test(G.wp.x)),'Grommet: Wikipedia is either absent or about music, never the eyelet page');
 ok(G.mbid==='55122951-ec61-41cd-aac4-4d9c46c07f08'||G.mbid,'Grommet: MusicBrainz artist found ('+G.mbid+')');
