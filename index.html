@@ -1066,6 +1066,33 @@ html.np13g #np .play svg{color:#fff!important}
 #tip13.on{opacity:1;transform:translate(-50%,-120%) scale(1)}
 @media (prefers-reduced-transparency:reduce){.hd .rb,.lact .btn,.lact .chip,.lact button,#np .ctl .ic,#np .nph .rb,#np .nmeta .ic,#np .nbar button,#np .sk{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;background:rgba(20,20,24,.86)!important}}
 
+
+/* ===== grok14: Genius / Song info sheet ===== */
+.gi14seg{margin:4px 0 10px;padding:0 16px;display:flex;gap:6px;flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;scrollbar-width:none}.gi14seg::-webkit-scrollbar{display:none}.gi14seg .chip{flex:none;padding:0 13px;font-size:15px}
+.gi14b{padding:0 0 12px}
+.gi14ld{display:grid;gap:10px;padding:18px 16px}.gi14ld .sk9{height:16px;border-radius:8px}
+.gi14ly p{transition:color .25s ease,background-color .25s ease}
+.gi14ly p.an14{background:rgba(255,255,255,.09);border-radius:10px;margin-left:-8px;margin-right:-8px;padding-left:8px;padding-right:8px;cursor:pointer;text-decoration:underline;text-decoration-color:rgba(255,255,255,.28);text-decoration-thickness:1.5px;text-underline-offset:5px}
+.gi14ly p.an14.sel14{background:rgba(255,255,255,.2)}
+.gi14ly p.gi14gap{min-height:12px}
+.gi14hint{margin:14px 16px 0;font-size:13px}
+.gi14meta{margin:6px 16px 10px;font-weight:600}
+.gi14ab{margin:0 16px;line-height:1.5}.gi14ab p{margin:0 0 10px}
+.gi14by{margin:10px 16px 0;font-size:12px;color:var(--l2)}
+.gi14cr .sr .g1 small{display:block;color:var(--l2);font-size:12px;margin-bottom:2px}
+.gi14h3{margin:16px 16px 6px}
+.gi14cn{display:flex;align-items:center;gap:8px}
+.gi14cn .gi14go{flex:1;text-align:left;background:none;border:0;color:inherit;padding:8px 0;min-height:44px;display:flex;flex-direction:column;justify-content:center}
+.gi14cn .gi14go small{color:var(--l2)}
+#gb14{position:fixed;z-index:120;max-height:46vh;display:flex;flex-direction:column;background:rgba(22,22,26,.72);-webkit-backdrop-filter:blur(24px) saturate(1.8);backdrop-filter:blur(24px) saturate(1.8);border-radius:22px;box-shadow:0 24px 64px rgba(0,0,0,.45);color:#fff;padding:14px 16px 10px;opacity:0;transform:translateY(6px) scale(.98);transition:opacity .18s ease,transform .26s cubic-bezier(.2,.9,.25,1.15)}
+#gb14.on{opacity:1;transform:none}
+.gb14q{font-weight:650;font-size:14px;opacity:.75;margin-bottom:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gb14t{overflow:auto;-webkit-overflow-scrolling:touch;line-height:1.45;font-size:15px}.gb14t p{margin:0 0 8px}
+.gb14f{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}.gb14f small{opacity:.65}.gb14f span{display:flex;gap:6px}
+@media (prefers-reduced-transparency:reduce){#gb14{-webkit-backdrop-filter:none;backdrop-filter:none;background:#1c1c20}}
+@media (prefers-reduced-motion:reduce){#gb14{transition:none;transform:none}}
+:root[data-t=light] .gi14ly p.an14{background:rgba(0,0,0,.06);text-decoration-color:rgba(0,0,0,.25)}
+
 /* ===== grok11: fill the screen in the Home Screen app =====
    iOS launches a standalone web app one status bar short (812 of 874pt on iPhone 17) and only grows the web view
    when the root is taller than that. A root sized 100% / 100dvh keeps it short forever (the black strip). So in the
@@ -1125,7 +1152,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-10 grok13';
+const VER='2026-12-10 grok14';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};
@@ -1949,7 +1976,7 @@ const XDB=odb('tunes-x',d=>d.createObjectStore('kv')),BDB=odb('tunes-bugs',d=>d.
 const tx=(dbf,st,m,f)=>dbf().then(d=>new Promise((ok,no)=>{const t=d.transaction(st,m),r=f(t.objectStore(st));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}));
 const kget0=k=>tx(XDB,'kv','readonly',s=>s.get(k)),kset0=(k,v)=>tx(XDB,'kv','readwrite',s=>s.put(v,k)),kdel=k=>tx(XDB,'kv','readwrite',s=>s.delete(k));
 /* cached lookups are stored as {__e,sv,vr,d}; a different schema version, or an old unversioned entry, is dropped on read */
-const VK10=/^(ar10:|ly:|cand9:|api9:|bg:|ln9:)/;
+const VK10=/^(ar10:|ly:|cand9:|api9:|bg:|ln9:|gn14:)/;
 const kget=async k=>{const v=await kget0(k);if(!VK10.test(k)||v===undefined)return v;if(v&&v.__e===1&&v.sv===SV10)return v.d;kdel(k).catch(e=>er10(e,'cache-purge'));return undefined};
 const kset=(k,v)=>VK10.test(k)?kset0(k,{__e:1,sv:SV10,at:Date.now(),vr:(v&&v.ver10)||{ok:true,how:'unverified'},d:v}):kset0(k,v);
 const kclr=pre=>tx(XDB,'kv','readwrite',s=>s.delete(IDBKeyRange.bound(pre,pre+'\uffff')));
@@ -2624,7 +2651,7 @@ npv=function(){const n=$('#np'),t=D.cur==null?null:byId(D.cur);if(n.hidden)retur
  '<div class="seek"><input type="range" id="ns" min="0" max="'+(d&&isFinite(d)?d:100)+'" step="any" value="'+(c||0)+'" aria-label="Seek"><div class="tm"><small id="nc">'+tf(c)+'</small><span class="skb"><button class="sk" data-a="sk" data-v="-15" aria-label="Back 15 seconds">'+ic('back15')+'15</button><button class="sk" data-a="sk" data-v="15" aria-label="Forward 15 seconds">15'+ic('fwd15')+'</button></span><small id="nd">'+tf(d)+'</small></div></div>'+
  '<div class="ctl"><button class="ic f2" id="nsh" data-a="shufT" aria-label="Shuffle">'+ic('shuffle')+'</button><button class="ic" data-a="pv" aria-label="Previous">'+ic('prev')+'</button><button class="play" id="npp" data-a="pp" aria-label="Play or pause">'+pi()+'</button><button class="ic" data-a="nx" aria-label="Next">'+ic('next')+'</button><button class="ic f2" id="nrp" data-a="rep" aria-label="Repeat">'+ic('repeat')+'</button></div>'+
  '<div class="eq" aria-hidden="true">'+EQB+'</div>'+
- '<div class="nbar"><button data-a="lyr" data-id="'+E(t.id)+'">'+ic('quote')+'Lyrics</button>'+(ao?'<button data-a="artist" data-v="'+E(t.artist)+'">'+ic('person')+'Artist</button>':'')+(yt?'':'<button id="outb" class="'+(D.wl?'hot':'')+'" data-a="outp">'+ic('airplay')+'Output</button>')+'<button data-a="queue">'+ic('queue')+'Up Next</button></div>';
+ '<div class="nbar"><button data-a="lyr" data-id="'+E(t.id)+'">'+ic('quote')+'Lyrics</button>'+(typeof gi14Btn=='function'?gi14Btn(t):'')+(ao?'<button data-a="artist" data-v="'+E(t.artist)+'">'+ic('person')+'Artist</button>':'')+(yt?'':'<button id="outb" class="'+(D.wl?'hot':'')+'" data-a="outp">'+ic('airplay')+'Output</button>')+'<button data-a="queue">'+ic('queue')+'Up Next</button></div>';
  const s=$('#ns');if(s)seekP(s);npUpd(n,t);npBgApply();arPrefetch(t)};
 /* lyrics (LRCLIB) */
 async function lyGet(t){const key='ly:'+norm(t.title)+'|'+norm(t.artist||'');try{const c=await kget(key);if(c&&(!c.none||Date.now()-c.at<864e5))return c}catch(e){er10(e,'lyGet@2451')}
@@ -4044,6 +4071,141 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  ['pointerup','pointercancel','scroll'].forEach(t=>document.addEventListener(t,stop,{passive:true,capture:true}));
  document.addEventListener('click',e=>{if(Date.now()-LP<900){e.stopImmediatePropagation();e.preventDefault();LP=0}},true);
  setInterval(fillNames,4000);setTimeout(fillNames,600);
+})();
+
+/* ===== grok14: Genius tab — lyrics with annotations, about, credits, connections; fallback from Wikipedia, MusicBrainz & Discogs ===== */
+(function(){
+ const GT=()=>String(S.gnTok||'').trim(),DT=()=>String(S.dcTok||'').trim(),enc=encodeURIComponent;
+ /* every region has a deadline: on timeout it resolves null, logs, and the sheet moves on */
+ const DL=(p,ms,lab)=>new Promise(ok=>{let d=0;const tm=setTimeout(()=>{if(d)return;d=1;ev10({src:'song info',err:lab+': no answer after '+Math.round(ms/1000)+' s'});ok(null)},ms);Promise.resolve().then(()=>p).then(v=>{if(d)return;d=1;clearTimeout(tm);ok(v)},e=>{if(d)return;d=1;clearTimeout(tm);er10(e,'gi14 '+lab);if(e&&e.status===401)G.bad=1;ok(null)})});
+ const G={bad:0,lab:{},busy:{}};window.GI14=G;
+ const QUAL=/\b(remix|remixed|live|demo|acoustic|translations?|traducci\w*|romanized|cover|instrumental|edit|version|mix|karaoke|reprise|sped up|slowed|remaster(?:ed)?)\b/i;
+ /* strict entity rules: the core title must match (same words, or 90% similar), qualifiers like Remix / Live must agree, and the artist must match */
+ function tOK(lt,gt){const a=nz9(coreT9(lt)),b=nz9(coreT9(gt));if(!a||!b)return false;if(a!==b&&!near(a,b))return false;const ql=(String(lt).match(QUAL)||[''])[0].toLowerCase(),qg=(String(gt).match(QUAL)||[''])[0].toLowerCase();if(qg&&qg!==ql&&!/^remaster/.test(qg))return false;return true}
+ /* same words in the same order; a word of 5+ letters may differ by one typo (Lanterns vs Lantern), nothing looser */
+ function lev1(x,y){if(Math.abs(x.length-y.length)>1)return false;let i=0,j=0,d=0;while(i<x.length&&j<y.length){if(x[i]===y[j]){i++;j++;continue}if(++d>1)return false;if(x.length>y.length)i++;else if(y.length>x.length)j++;else{i++;j++}}return d+(x.length-i)+(y.length-j)<=1}
+ function near(a,b){const A=a.split(' '),B=b.split(' ');return A.length===B.length&&A.every((w,i)=>w===B[i]||(w.length>=5&&B[i].length>=5&&lev1(w,B[i])))}
+ function aOK(la,names){if(!la||unk(la))return false;return (names||[]).some(n=>n&&!/^genius\b/i.test(n)&&artSim9(la,n)>=.8)}
+ window.gi14tOK=tOK;window.gi14aOK=aOK;
+ const key=t=>{const q=tidy(t);return 'gn14:'+norm(coreT9(q.title))+'|'+norm(unk(q.artist)?'':q.artist)};
+ const dur=t=>Math.round((String(t.id)===String(D.cur)?P.dur():0)||t.dur||0);
+ const gNames=r=>[r.primary_artist&&r.primary_artist.name].concat((r.primary_artists||[]).map(x=>x.name),(r.featured_artists||[]).map(x=>x.name)).filter(Boolean);
+ window.gnPick14=function(t,hits){const q=tidy(t);for(const h of hits||[]){const r=h&&h.result;if(!r||h.type&&h.type!=='song')continue;if(tOK(q.title,r.title)&&aOK(q.artist,gNames(r)))return r;}
+  if((hits||[]).length){const r=hits[0].result||{};ev10({src:'Genius',err:'no match: closest was “'+(r.title||'?')+'” by '+((r.primary_artist||{}).name||'?')});REJ10.push({k:'genius',t:r.title})}return null};
+ const gj=p=>vj('https://api.genius.com'+p+(p.indexOf('?')>=0?'&':'?')+'access_token='+enc(GT()),{to:9000,tries:2});
+ const ROLE={samples:'Samples',sampled_in:'Sampled in',interpolates:'Interpolates',interpolated_by:'Interpolated by',cover_of:'Cover of',covered_by:'Covered by',remix_of:'Remix of',remixed_by:'Remixed by'};
+ const txt=s=>String(s||'').replace(/\s+\n/g,'\n').replace(/\n{3,}/g,'\n\n').trim();
+ async function refsOf(id){const out=[];for(let pg=1;pg<=3;pg++){const j=await gj('/referents?song_id='+id+'&text_format=plain&per_page=50&page='+pg);const L=(j.response&&j.response.referents)||[];
+   for(const r of L){const a=(r.annotations||[])[0],b=a&&a.body&&a.body.plain;if(r.fragment&&b&&String(b).trim()&&String(b).trim()!=='?')out.push({f:String(r.fragment).slice(0,400),a:txt(b).slice(0,1600),v:!!(a.verified)})}if(L.length<50)break}return out}
+ async function genius(t){if(!GT())return{none:'notoken'};const q=tidy(t);if(unk(q.artist))return{none:'nomatch'};
+  const j=await DL(gj('/search?per_page=10&q='+enc((coreT9(q.title)+' '+q.artist).trim())),10000,'Genius search');if(!j)return{none:G.bad?'badtoken':'down'};
+  const hit=gnPick14(t,(j.response&&j.response.hits)||[]);if(!hit)return{none:'nomatch'};
+  const [sj,rf]=await Promise.all([DL(gj('/songs/'+hit.id+'?text_format=plain'),10000,'Genius song'),DL(refsOf(hit.id),12000,'Genius annotations')]);
+  const s=sj&&sj.response&&sj.response.song;if(!s)return{none:'down'};
+  if(!tOK(q.title,s.title)||!aOK(q.artist,gNames(s))){ev10({src:'Genius',err:'rejected song '+s.id+' “'+s.title+'”'});return{none:'nomatch'}}
+  const cr=[];const add=(r,L)=>{const n=[...new Set((L||[]).map(x=>x&&x.name).filter(Boolean))];if(n.length)cr.push({r,n,src:'Genius'})};
+  add('Written by',s.writer_artists);add('Produced by',s.producer_artists);add('Featuring',s.featured_artists);
+  (s.custom_performances||[]).slice(0,6).forEach(c=>add(c.label,c.artists));
+  const cn=[];(s.song_relationships||[]).forEach(rl=>{const lab=ROLE[rl.relationship_type||rl.type];const it=(rl.songs||[]).slice(0,8).map(x=>({t:x.title,a:(x.primary_artist||{}).name||''})).filter(x=>x.t);if(lab&&it.length)cn.push({r:lab,items:it,src:'Genius'})});
+  const ab=txt(s.description&&s.description.plain);
+  return{g:1,id:s.id,url:s.url,title:s.title,artist:(s.primary_artist||{}).name,about:{x:ab&&ab!=='?'?ab:'',date:s.release_date_for_display||'',album:(s.album&&s.album.name)||'',src:'Genius'},credits:cr,conns:cn,refs:rf||[],refsOK:!!rf}}
+ /* fallback: MusicBrainz recording (title + artist + duration within 5 s) → work → Wikidata → Wikipedia; Discogs release credits */
+ const mbj=p=>vj('https://musicbrainz.org/ws/2/'+p+(p.indexOf('?')>=0?'&':'?')+'fmt=json');
+ const acNames=ac=>(ac||[]).map(x=>x.name||(x.artist&&x.artist.name)).filter(Boolean);
+ async function mbFind(t){const q=tidy(t),d=dur(t);const j=await mbj('recording?limit=15&query='+enc('recording:"'+coreT9(q.title).replace(/"/g,'')+'" AND artist:"'+q.artist.replace(/"/g,'')+'"'));
+  const c=(j.recordings||[]).filter(r=>tOK(q.title,r.title)&&aOK(q.artist,acNames(r['artist-credit']))&&(!d||!r.length||Math.abs(r.length/1000-d)<=5)&&!(r.video));
+  if(!c.length){ev10({src:'MusicBrainz',err:'no recording matched “'+q.title+'”'});return null}
+  c.sort((a,b)=>(+(!!b.length&&!!d)-+(!!a.length&&!!d))||((b.score||0)-(a.score||0)));const best=c[0];
+  const alb=(best.releases||[]).find(r=>r['release-group']&&r['release-group']['primary-type']==='Album'&&!(r['release-group']['secondary-types']||[]).length);
+  return{id:best.id,date:best['first-release-date']||'',album:alb?alb.title:'',dur:!!(d&&best.length)}}
+ async function fallback(t){const q=tidy(t);if(unk(q.artist))return null;const out={g:0,about:null,credits:[],conns:[],srcs:[]};
+  const mb=await DL(mbFind(t),16000,'MusicBrainz search');let wd=null;
+  if(mb){const rec=await DL(mbj('recording/'+mb.id+'?inc=artist-rels+work-rels+recording-rels+url-rels'),12000,'MusicBrainz recording');
+   if(rec){const R=rec.relations||[],cr={};const put2=(role,n)=>{if(!n)return;(cr[role]=cr[role]||new Set()).add(n)};
+    R.forEach(r=>{if(r['target-type']==='artist'&&r.artist){if(r.type==='producer')put2('Produced by',r.artist.name);else if(r.type==='mix')put2('Mixed by',r.artist.name)}
+     if(r['target-type']==='recording'&&r.recording){const lab=r.type==='samples material'?(r.direction==='backward'?'Sampled in':'Samples'):r.type==='remix'?(r.direction==='backward'?'Remixed by':'Remix of'):null;if(lab){let g=out.conns.find(x=>x.r===lab);if(!g)out.conns.push(g={r:lab,items:[],src:'MusicBrainz'});if(g.items.length<8)g.items.push({t:r.recording.title,a:acNames(r.recording['artist-credit']).join(', ')})}}
+     if(r['target-type']==='url'&&r.url&&/wikidata\.org\/wiki\/(Q\d+)/.test(r.url.resource))wd=RegExp.$1});
+    const w=R.find(r=>r['target-type']==='work'&&r.type==='performance'&&r.work);
+    if(w){const wk=await DL(mbj('work/'+w.work.id+'?inc=artist-rels+url-rels+work-rels'),12000,'MusicBrainz work');
+     if(wk){(wk.relations||[]).forEach(r=>{if(r['target-type']==='artist'&&r.artist){const m={composer:'Music by',lyricist:'Lyrics by',writer:'Written by',arranger:'Arranged by'}[r.type];if(m)put2(m,r.artist.name)}
+      if(r['target-type']==='url'&&r.url&&/wikidata\.org\/wiki\/(Q\d+)/.test(r.url.resource))wd=RegExp.$1;
+      if(r['target-type']==='work'&&r.work&&r.type==='based on'){let g=out.conns.find(x=>x.r==='Based on');if(!g)out.conns.push(g={r:'Based on',items:[],src:'MusicBrainz'});g.items.push({t:r.work.title,a:''})}})}}
+    Object.keys(cr).forEach(k=>out.credits.push({r:k,n:[...cr[k]],src:'MusicBrainz'}));out.srcs.push('MusicBrainz')}
+   if(wd){const wj=await DL(vj('https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&origin=*&props=sitelinks&sitefilter=enwiki&ids='+wd),8000,'Wikidata');
+    const tl=wj&&wj.entities&&wj.entities[wd]&&wj.entities[wd].sitelinks&&wj.entities[wd].sitelinks.enwiki&&wj.entities[wd].sitelinks.enwiki.title;
+    if(tl){const sm=await DL(vj('https://en.wikipedia.org/api/rest_v1/page/summary/'+enc(tl.replace(/ /g,'_'))),8000,'Wikipedia');
+     const base=String(tl).replace(/\s*\([^)]*\)\s*$/,'');
+     if(sm&&sm.type==='standard'&&sm.extract&&tOK(q.title,base)&&/\b(song|single|track|composition|ballad|anthem|hymn)\b/i.test((sm.description||'')+' '+sm.extract)){out.about={x:txt(sm.extract),u:sm.content_urls&&sm.content_urls.desktop&&sm.content_urls.desktop.page,src:'Wikipedia',date:mb.date||'',album:mb.album||''};out.srcs.push('Wikipedia')}
+     else if(sm)ev10({src:'Wikipedia',err:'not a song article: '+tl})}}
+   if(!out.about&&(mb.date||mb.album))out.about={x:'',date:mb.date,album:mb.album,src:'MusicBrainz'}}
+  if(DT()){const dc=await DL(discogs(t),12000,'Discogs');if(dc&&dc.length){dc.forEach(c=>{const ex=out.credits.find(x=>x.r===c.r);if(ex){c.n.forEach(n=>{if(!ex.n.includes(n))ex.n.push(n)});if(ex.src.indexOf('Discogs')<0)ex.src+=' & Discogs'}else out.credits.push(c)});out.srcs.push('Discogs')}}
+  return out.about||out.credits.length||out.conns.length?out:null}
+ async function discogs(t){const q=tidy(t),tk=enc(DT());const j=await vj('https://api.discogs.com/database/search?type=release&per_page=5&token='+tk+'&track='+enc(coreT9(q.title))+'&artist='+enc(q.artist));
+  for(const r of (j.results||[]).slice(0,3)){const ra=String(r.title||'').split(' - ')[0];if(!aOK(q.artist,[ra.replace(/\s*\(\d+\)$/,'')]))continue;
+   const rel=await vj('https://api.discogs.com/releases/'+r.id+'?token='+tk);const tr=(rel.tracklist||[]).find(x=>tOK(q.title,x.title));if(!tr)continue;
+   const ex=(tr.extraartists||[]).concat(rel.extraartists||[]).filter(x=>!x.tracks||x.tracks===''||(tr.position&&String(x.tracks).split(/[, ]+/).includes(tr.position)));
+   const map=[['Written-By','Written by'],['Lyrics By','Lyrics by'],['Music By','Music by'],['Producer','Produced by'],['Mixed By','Mixed by']],cr={};
+   ex.forEach(x=>{map.forEach(([k,lab])=>{if(String(x.role||'').indexOf(k)>=0){(cr[lab]=cr[lab]||[]);const n=String(x.name||'').replace(/\s*\(\d+\)$/,'');if(n&&!cr[lab].includes(n))cr[lab].push(n)}})});
+   const L=Object.keys(cr).map(k=>({r:k,n:cr[k],src:'Discogs'}));if(L.length)return L}return null}
+ /* cached per song (versioned "gn14:" entries): a match for 30 days, "nothing found" for a day */
+ window.gi14Get=async function(t,force){const k=key(t);if(!force){try{const c=await kget(k);if(c&&Date.now()-c.at<(c.none?864e5:30*864e5)){G.lab[k]=c.g?'Genius':'Song info';return c}}catch(e){er10(e,'gi14 cache')}}
+  if(G.busy[k])return G.busy[k];
+  const run=(async()=>{let R=await DL(genius(t),28000,'Genius');if(!R||!R.g){const why=R&&R.none;const f=await DL(fallback(t),40000,'fallback');R=f?Object.assign(f,{why}):{none:1,why}}
+   R.at=Date.now();R.ver10={ok:true,how:R.g?'genius title+artist':'mb title+artist'+(dur(t)?'+duration':'')};G.lab[k]=R.g?'Genius':'Song info';
+   if(!(R.why==='down'&&!R.g))kset(k,R).catch(e=>er10(e,'gi14 save'));return R})();
+  G.busy[k]=run;try{return await run}finally{delete G.busy[k]}};
+ window.gi14Label=t=>G.lab[key(t)]||'Song info';
+ window.gi14Btn=t=>'<button id="gi14nb" data-a="gi14" data-id="'+E(t.id)+'" aria-label="Song info, credits and annotations">'+ic('info')+'<span>'+E(gi14Label(t))+'</span></button>';
+ /* fuzzy-map each annotation fragment onto lyric lines */
+ const toks=s=>norm(s).split(' ').filter(w=>w.length>1);
+ window.gi14Map=function(lines,refs){const LT=lines.map(toks),map=new Array(lines.length).fill(-1);
+  refs.forEach((r,ri)=>{const fl=String(r.f).split(/\n+/).map(s=>s.trim()).filter(Boolean);if(!fl.length)return;const f0=toks(fl[0]);if(!f0.length)return;let best=-1,bs=0;
+   for(let i=0;i<lines.length;i++){const L=new Set(LT[i]);if(!L.size)continue;let h=0;f0.forEach(w=>{if(L.has(w))h++});const s=h/Math.max(f0.length,Math.min(L.size,f0.length+2));if(s>bs){bs=s;best=i}}
+   if(best<0||bs<.7)return;for(let k=0;k<fl.length&&best+k<lines.length;k++){if(k>0){const L=new Set(LT[best+k]),fk=toks(fl[k]);let h=0;fk.forEach(w=>{if(L.has(w))h++});if(!fk.length||h/fk.length<.6)break}if(map[best+k]<0)map[best+k]=ri}});return map};
+ /* the sheet */
+ const P2={ly:'Lyrics',ab:'About',cr:'Credits',cn:'Connections'};
+ window.gi14Open=async function(id,force){const t=byId(id)||byId(D.cur);if(!t)return;const m=$('#modal');m.hidden=false;m.scrollTop=0;D.lyId=t.id;D.mt=t;D.gi14=t.id;clearInterval(D.lyT);
+  m.innerHTML='<div class="shd"><button class="chip" data-a="ecl">Done</button><h2 id="gi14h">'+E(gi14Label(t))+'</h2><span class="shs"></span></div><div class="mhd">'+art(t)+'<div class="g1"><b>'+E(t.title)+'</b><small>'+E(t.artist||'')+'</small></div></div><div class="seg gi14seg" role="tablist" hidden></div><div id="gi14b" class="gi14b"><div class="gi14ld"><span class="sk9"></span><span class="sk9"></span><span class="sk9"></span><p class="mut">Looking up lyrics and song info…</p></div></div><p class="mut srcs gi14src" id="gi14src"></p>';
+  const [ly,R]=await Promise.all([DL(lyGet(t),16000,'lyrics'),DL(gi14Get(t,force),60000,'song info')]);
+  if(D.gi14!==t.id||m.hidden||!$('#gi14b'))return;gi14Render(t,ly||{},R||{none:1})};
+ window.gi14Render=function(t,ly,R){const b=$('#gi14b'),sg=document.querySelector('#modal .gi14seg'),h=$('#gi14h'),src=$('#gi14src');if(!b)return;
+  const syn=lyParse(ly.synced||''),lines=syn.length?syn.map(l=>l.x):String(ly.plain||'').split('\n');const hasLy=!!(syn.length||String(ly.plain||'').trim());
+  const refs=R.g&&R.refs||[],map=hasLy&&refs.length?gi14Map(lines,refs):[];D.gi14R=R;D.gi14refs=refs;
+  const P={};
+  if(hasLy)P.ly='<div id="lyr" class="lyr gi14ly'+(syn.length?'':' plain')+'">'+lines.map((x,i)=>{const ri=map[i]>=0?map[i]:-1,v=syn.length?' data-v="'+syn[i].t+'"':'';if(!String(x).trim())return '<p class="gi14gap"'+v+'></p>';
+     return ri>=0?'<p class="an14" data-a="gi14an" data-i="'+ri+'"'+v+' role="button" aria-label="Show annotation">'+E(x)+'</p>':'<p'+(syn.length?' data-a="lyseek"':'')+v+'>'+E(x)+'</p>'}).join('')+'</div>'+(refs.length?'<p class="mut gi14hint">Highlighted lines have notes from Genius. Tap one to read it.</p>':'');
+  const ab=R.about;if(ab&&(ab.x||ab.date||ab.album)){const meta=[ab.date?'Released '+ab.date:'',ab.album?'On '+ab.album:''].filter(Boolean).join(' · ');
+   P.ab=(meta?'<p class="gi14meta">'+E(meta)+'</p>':'')+(ab.x?'<div class="gi14ab">'+ab.x.split(/\n+/).slice(0,8).map(p=>'<p>'+E(p)+'</p>').join('')+'</div>':'')+'<p class="gi14by">From '+E(ab.src)+(ab.u?' · <a href="'+E(ab.u)+'" target="_blank" rel="noopener">Read more</a>':'')+'</p>'}
+  if((R.credits||[]).length)P.cr='<div class="sgc gi14cr">'+R.credits.map(c=>'<div class="sr"><span class="g1"><small>'+E(c.r)+'</small>'+E(c.n.join(', '))+'</span></div>').join('')+'</div><p class="gi14by">From '+E([...new Set(R.credits.map(c=>c.src))].join(', '))+'</p>';
+  if((R.conns||[]).length)P.cn=R.conns.map(g=>'<h3 class="gi14h3">'+E(g.r)+'</h3><div class="sgc">'+g.items.map(x=>{const q=(x.t+' '+(x.a||'')).trim();return '<div class="sr gi14cn"><button class="g1 gi14go" data-a="gi14go" data-q="'+E(q)+'"><b>'+E(x.t)+'</b>'+(x.a?'<small>'+E(x.a)+'</small>':'')+'</button><button class="chip" data-a="gi14yt" data-q="'+E(q)+'" aria-label="Search YouTube for '+E(x.t)+'">'+ic('yt')+'</button></div>'}).join('')+'</div>').join('')+'<p class="gi14by">From '+E([...new Set(R.conns.map(c=>c.src))].join(', '))+'. Tap a song to look for it in your library.</p>';
+  const ks=Object.keys(P2).filter(k=>P[k]);
+  if(h)h.textContent=R.g?'Genius':'Song info';const nb=$('#gi14nb span');if(nb)nb.textContent=R.g?'Genius':'Song info';
+  if(!ks.length){if(sg)sg.hidden=true;b.innerHTML='<div class="empty emp13"><div class="big2"></div><h2>Nothing found for this song yet</h2><p class="mut">'+(navigator.onLine?'Song info and lyrics usually turn up for well-known songs. Check the title and artist, or try again in a bit.':'You’re offline. Try again when you’re connected.')+'</p><button class="btn" data-a="gi14retry">Try again</button></div>';if(src)src.textContent='';return}
+  if(sg){sg.hidden=ks.length<2;sg.innerHTML=ks.map((k,i)=>'<button class="chip'+(i?'':' on')+'" role="tab" aria-selected="'+(!i)+'" data-a="gi14p" data-v="'+k+'">'+P2[k]+'</button>').join('')}
+  b.innerHTML=ks.map((k,i)=>'<section class="gi14pane" data-p="'+k+'"'+(i?' hidden':'')+'>'+P[k]+'</section>').join('');
+  if(src){const used=R.g?['Genius']:(R.srcs||[]);const lyS=hasLy?'Lyrics from '+(ly.via||'LRCLIB')+'. ':'';src.textContent=lyS+(R.g?'Notes, credits and connections from Genius.':used.length?'From '+(used.length>1?used.slice(0,-1).join(', ')+' & '+used[used.length-1]:used[0])+'.':'')+(G.bad?' Your Genius key didn’t work, so this uses other sources.':(!GT()&&!R.g?' Add a Genius key in Settings › Identification for notes on the lyrics.':''))}
+  if(syn.length&&ks[0]==='ly')lyLoop()};
+ function bubble(el,i){const r=D.gi14refs&&D.gi14refs[i];if(!r)return;let bb=$('#gb14');if(!bb){bb=document.createElement('div');bb.id='gb14';bb.setAttribute('role','dialog');document.body.appendChild(bb)}
+  const v=el.dataset.v;bb.innerHTML='<div class="gb14q">'+E(r.f.split('\n')[0])+'</div><div class="gb14t">'+r.a.split(/\n+/).map(p=>'<p>'+E(p)+'</p>').join('')+'</div><div class="gb14f"><small>'+(r.v?'Verified by the artist · ':'')+'Note from Genius</small><span>'+(v!=null&&String(D.cur)===String(D.lyId)?'<button class="chip" data-a="lyseek" data-v="'+E(v)+'" aria-label="Play from this line">'+ic('play')+'</button>':'')+'<button class="chip" data-a="gi14x" aria-label="Close note">'+ic('x')+'</button></span></div>';
+  const rc=el.getBoundingClientRect(),H=innerHeight;bb.className='gb14';bb.style.left='12px';bb.style.right='12px';
+  if(rc.bottom<H*.55){bb.style.top=Math.round(rc.bottom+8)+'px';bb.style.bottom=''}else{bb.style.bottom=Math.round(H-rc.top+8)+'px';bb.style.top=''}
+  document.querySelectorAll('#lyr .an14.sel14').forEach(x=>x.classList.remove('sel14'));el.classList.add('sel14');requestAnimationFrame(()=>bb.classList.add('on'))}
+ const bclose=()=>{const bb=$('#gb14');if(bb){bb.classList.remove('on');setTimeout(()=>{if(bb&&!bb.classList.contains('on'))bb.remove()},220)}document.querySelectorAll('#lyr .sel14').forEach(x=>x.classList.remove('sel14'))};window.gi14Close=bclose;
+ document.addEventListener('pointerdown',e=>{const bb=$('#gb14');if(bb&&!bb.contains(e.target)&&!(e.target.closest&&e.target.closest('.an14')))bclose()},{passive:true,capture:true});
+ const mo=$('#modal');if(mo)mo.addEventListener('scroll',()=>{if($('#gb14'))bclose()},{passive:true});
+ const act1=act;act=function(a,d,b,id){d=d||{};switch(a){
+  case 'gi14':gi14Open(id!=null&&!Number.isNaN(id)?id:D.cur);return true;
+  case 'gi14p':{document.querySelectorAll('#modal .gi14seg .chip').forEach(c=>{const on=c.dataset.v===d.v;c.classList.toggle('on',on);c.setAttribute('aria-selected',on)});document.querySelectorAll('#gi14b .gi14pane').forEach(p=>p.hidden=p.dataset.p!==d.v);bclose();const L=$('#lyr');if(L&&d.v==='ly'&&L.querySelector('[data-v]')){L.classList.remove('plain');lyLoop()}else if(L&&L.querySelector('[data-v]'))L.classList.add('plain');return true}
+  case 'gi14an':{const el=b&&b.closest?b.closest('.an14'):document.querySelector('#lyr .an14[data-i="'+d.i+'"]');if(el)bubble(el,+el.dataset.i);return true}
+  case 'gi14x':bclose();return true;
+  case 'gi14retry':{try{CB10={}}catch(e){er10(e,'gi14 retry')}const t=byId(D.gi14);if(t)kdel(key(t)).catch(e=>er10(e,'gi14 kdel')).then(()=>gi14Open(t.id,true));return true}
+  case 'gi14go':{const q=d.q||'';bclose();closeModal();if(!$('#np').hidden)act('npc',{},document.body,null);D.tab='find';D.sqv=q;draw();ui();toast9('Looking for “'+q+'” in your library');return true}
+  case 'gi14yt':window.open('https://www.youtube.com/results?search_query='+enc(d.q||''),'_blank','noopener');return true}
+  return act1.apply(this,arguments)};
+ /* label the Now Playing button: when a Genius key is set, check quietly in the background once Now Playing is open */
+ const npv1=npv;npv=function(){npv1.apply(this,arguments);try{const t=byId(D.cur);if(!t||$('#np').hidden)return;const k=key(t);if(G.lab[k])return;
+   idle9(()=>{kget(k).then(c=>{if(c&&c.at){G.lab[k]=c.g?'Genius':'Song info';const s=$('#gi14nb span');if(s&&String(D.cur)===String(t.id))s.textContent=G.lab[k];return}
+    if(GT()&&navigator.onLine)DL(gi14Get(t),60000,'song info prefetch').then(R=>{const s=$('#gi14nb span');if(R&&s&&String(D.cur)===String(t.id))s.textContent=R.g?'Genius':'Song info'})}).catch(e=>er10(e,'gi14 label'))},2500)}catch(e){er10(e,'gi14 npv')}};
 })();
 </script>
 </body>

@@ -35,7 +35,7 @@ if(mode=='all'||mode=='layout'){
  link('/workspace/tunes-grok7-site');{const c=await ctxFor(webkit,{viewport:{width:402,height:812},screen:{width:402,height:874}},[SAFE,STANDALONE]);const pg=c.pages()[0]||await c.newPage();await seed(pg);await playSome(pg);await pg.screenshot({path:OUT+'before-home-letterbox.png'});console.log('  before letterbox geometry',JSON.stringify(await pg.evaluate(GEO)));await c.close()}
  // ---------- after (grok8) ----------
  link((process.env.REPO||'/workspace/Musichere'));
- {const c=await ctxFor(webkit,{},[SAFE]);const pg=c.pages()[0]||await c.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));await seed(pg);ok(await pg.evaluate(()=>VER)=='2026-12-10 grok13','grok10 loaded');await playSome(pg);
+ {const c=await ctxFor(webkit,{},[SAFE]);const pg=c.pages()[0]||await c.newPage();const errs=[];pg.on('pageerror',e=>errs.push(e.message));await seed(pg);ok(await pg.evaluate(()=>VER)=='2026-12-10 grok14','grok10 loaded');await playSome(pg);
   const g=await pg.evaluate(GEO);ok(g.mainTop===0&&g.mainBottom===874&&g.bodyH===874,'content area fills the screen top to bottom '+JSON.stringify(g));
   ok(g.navBottom===874-26,'tab bar sits just above the home indicator (safe-area bottom 34 → bar bottom at '+g.navBottom+', expected 848)');
   ok(g.hitInMain,'bottom edge shows the page, not an empty backdrop (hit: '+g.hit+')');
