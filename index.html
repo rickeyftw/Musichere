@@ -1214,7 +1214,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-15 id-qol';
+const VER='2026-12-15 polish';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};
@@ -1427,6 +1427,30 @@ function more(){let ids=D.ctx.filter(byId);if(!ids.length)return;
  if(S.shuf&&ids.length>1&&ids[0]==D.ord[D.ord.length-1])ids.push(ids.shift());
  D.ord=D.ord.concat(ids)}
 function nid(){if(S.rep=='one')return D.cur;if(D.pos+1>=D.ord.length){if(S.rep=='off')return null;more()}return D.ord[D.pos+1]}
+
+/* stall watchdog */
+let _lastT=0,_stall=0;
+setInterval(()=>{
+  if(D.cur==null||P.paused()||document.hidden){ _stall=0; return }
+  const t=P.time();
+  if(Math.abs(t-_lastT)<0.15 && t>0.5){ _stall++ } else { _stall=0 }
+  _lastT=t;
+  if(_stall>=4){ // ~8s stuck
+    _stall=0;
+    const tr=byId(D.cur);
+    if(tr&&!tr.yt&&tr.blob){
+      try{
+        const oldU=U.get(tr.id);
+        if(oldU){ try{URL.revokeObjectURL(oldU)}catch(e){} U.delete(tr.id) }
+        au.src=uo(tr); au.dataset.id=String(tr.id);
+        if(t>1) au.currentTime=Math.max(0,t-1);
+        au.play().catch(()=>{});
+        toast('Recovered stalled playback');
+      }catch(e){}
+    }
+  }
+},2000);
+
 function preload(){
  if(D.cur==null||!D.ord.length)return;
  const i=nid(),o=au===A1?A2:A1;
@@ -1529,7 +1553,8 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
     }catch(e){er10(e,'me@1263')}
    }
   }
-  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{D.errs=0; next(true)},500)}
+  if(D.errs<=2){setTimeout(()=>{try{el.play().catch(()=>{})}catch(e){}},400); return}
+  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{D.errs=0; next(true)},700)}
  });
  el.ontimeupdate=me(tick)}
 [A1,A2].forEach(wireAu);
