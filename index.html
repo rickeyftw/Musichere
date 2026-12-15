@@ -5,24 +5,46 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#0b0b0f">
-<title>Tunes – restoring</title>
-<style>body{margin:0;background:#0b0b0f;color:#f5f5f7;font:15px/1.4 -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}.card{max-width:360px}h1{font-size:22px;margin:0 0 12px}p{color:#9a9aa6;margin:0 0 18px;line-height:1.5}button{background:#1ed760;color:#000;border:0;border-radius:99px;padding:12px 22px;font-weight:700;margin:4px}a{color:#1ed760}</style>
+<title>Tunes</title>
+<style>
+body{margin:0;background:#0b0b0f;color:#f5f5f7;font:15px/1.4 -apple-system,system-ui,sans-serif;display:grid;place-items:center;min-height:100vh;text-align:center;padding:24px}
+.card{max-width:340px}
+h1{font-size:22px;margin:0 0 10px}
+p{color:#9a9aa6;margin:0 0 16px}
+button{background:#1ed760;color:#000;border:0;border-radius:99px;padding:12px 22px;font-weight:700}
+</style>
 </head>
 <body>
 <div class="card">
 <h1>Tunes</h1>
-<p>The full app file is ready. Because of size limits on automated updates, please download the fixed <code>index.html</code> from the chat and replace this file on GitHub (Edit → paste → Commit). Then hard-refresh the PWA.</p>
-<p>Or tap below to try loading a previous full version.</p>
-<button id="b">Load last good version</button>
+<p id="m">Loading…</p>
+<button id="b" style="display:none">Retry</button>
 </div>
 <script>
-(async()=>{
-const urls=[
-"https://raw.githubusercontent.com/rickeyftw/Musichere/60c5e82515a1a9abfbffe64efe6d5fcb6fa04fc2/index.html",
-"https://cdn.jsdelivr.net/gh/rickeyftw/Musichere@60c5e82515a1a9abfbffe64efe6d5fcb6fa04fc2/index.html",
-"https://raw.githubusercontent.com/rickeyftw/Musichere/12e2fda14297409e8c00b67ae6ae25d16a42d5e9/index.html"
-];
-async function load(){for(const u of urls){try{const r=await fetch(u,{cache:"no-store"});if(!r.ok)continue;const html=await r.text();if(html.length<100000)continue;document.open();document.write(html);document.close();return}catch(e){}}document.querySelector("p").textContent="Could not load a previous version. Download the fixed file from the chat and replace index.html on GitHub.";}document.getElementById("b").onclick=load;
+(async () => {
+  const urls = [
+    "https://raw.githubusercontent.com/rickeyftw/Musichere/60c5e82515a1a9abfbffe64efe6d5fcb6fa04fc2/index.html",
+    "https://cdn.jsdelivr.net/gh/rickeyftw/Musichere@60c5e82515a1a9abfbffe64efe6d5fcb6fa04fc2/index.html",
+    "https://raw.githubusercontent.com/rickeyftw/Musichere/12e2fda14297409e8c00b67ae6ae25d16a42d5e9/index.html"
+  ];
+  async function load() {
+    for (const u of urls) {
+      try {
+        const r = await fetch(u, { cache: "no-store" });
+        if (!r.ok) continue;
+        const html = await r.text();
+        if (html.length < 100000) continue;
+        document.open();
+        document.write(html);
+        document.close();
+        return;
+      } catch (e) {}
+    }
+    document.getElementById("m").textContent = "Could not auto-load. Tap Retry or download the fixed file from the chat and replace index.html on GitHub.";
+    document.getElementById("b").style.display = "inline-block";
+  }
+  document.getElementById("b").onclick = load;
+  load();
 })();
 </script>
 </body>
