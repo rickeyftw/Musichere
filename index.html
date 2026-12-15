@@ -1151,6 +1151,16 @@ body *:not(#nav):not(.tabs):not(.stab):not(.mi):not(#modal):not(#ap):not(#cx10):
    installed app html and body are 100vh; in a browser tab they stay 100%. */
 @media (display-mode: standalone),(display-mode: fullscreen){html,html body{height:100vh!important;min-height:100vh!important}}
 html.sa11,html.sa11 body{height:100vh!important;min-height:100vh!important}
+/* grok17: Now Playing controls are bare glyphs again (grok13's dark pills were covering them),
+   and the played part of the scrubber uses the one accent. */
+#np .ctl .ic,#np .nph .rb,#np .nmeta .ic,#np .nbar button,#np .sk{background:transparent!important;box-shadow:none!important;color:var(--fg)!important}
+#np .ctl .ic.f2,#np .nbar button,#np .sk{color:color-mix(in srgb,var(--fg) 72%,transparent)!important}
+#np .ctl #nsh.on16,#np .ctl #nrp.hot,#np .nmeta .ic.hot,#np .nbar button.hot{color:var(--acc)!important}
+#np .ctl .ic.pd16,#np .nbar button.pd16,#np .sk.pd16,#np .nph .rb.pd16,#np .nmeta .ic.pd16{background-color:color-mix(in srgb,var(--fg) 14%,transparent)!important}
+#np .play{background:#fff!important;color:#111!important;box-shadow:0 10px 28px -8px rgba(0,0,0,.55)!important}
+#np .nbar button{border-radius:14px!important}
+#ns::-webkit-slider-runnable-track{background:linear-gradient(var(--acc),var(--acc)) 0 0/var(--p) 100% no-repeat,color-mix(in srgb,var(--fg) 22%,transparent)!important}
+#ns::-webkit-slider-thumb{background:#fff!important}
 </style>
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
 </head>
@@ -1204,7 +1214,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-11 grok16';
+const VER='2026-12-14 grok17';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};
@@ -4412,8 +4422,8 @@ document.addEventListener('input',e=>{if(e.target&&e.target.id==='ns'&&SC.on)e.s
 document.addEventListener('change',e=>{if(e.target&&e.target.id==='ns'&&(SC.on||Date.now()-SC.hold<400))e.stopImmediatePropagation()},true);
 /* progress: tick no longer fights the finger; rAF moves the thumb only when it would move a pixel, only while Now Playing is visible and playing */
 const tk16=tick;tick=function(){const s=$('#ns');if(SC.on||Date.now()-SC.hold<700){const v=s&&s.value;tk16.apply(this,arguments);if(s&&v!=null){s.value=v;seekP(s)}return}tk16.apply(this,arguments);const d=P.dur(),c=P.time();const nd=$('#nd');if(nd&&d&&isFinite(d)&&!$('#np').hidden)nd.textContent='-'+tf2(d-c);loop()};
-let RA=0,lastPx=-1;function loop(){if(RA)return;if(document.hidden||$('#np').hidden||P.paused())return;RA=requestAnimationFrame(fr)}
-function fr(){RA=0;if(document.hidden||$('#np').hidden||P.paused())return;const s=$('#ns');if(s&&!SC.on&&Date.now()-SC.hold>700){const d=+P.dur(),c=+P.time();if(d>0&&isFinite(d)){const w=s.clientWidth||300,px=Math.round(c/d*w);if(px!==lastPx){lastPx=px;s.value=c;seekP(s)}}}RA=requestAnimationFrame(fr)}
+let RA=0,lastPx=-1,lastSec=-1;function loop(){if(RA)return;if(document.hidden||$('#np').hidden||P.paused())return;RA=requestAnimationFrame(fr)}
+function fr(){RA=0;if(document.hidden||$('#np').hidden||P.paused())return;const s=$('#ns');if(s&&!SC.on&&Date.now()-SC.hold>700){const d=+P.dur(),c=+P.time();if(d>0&&isFinite(d)){const w=s.clientWidth||300,px=Math.round(c/d*w);if(px!==lastPx){lastPx=px;s.value=c;seekP(s)}const sec=c|0;if(sec!==lastSec){lastSec=sec;times(c,d)}}}RA=requestAnimationFrame(fr)}
 window.loop16=loop;document.addEventListener('visibilitychange',()=>{if(!document.hidden)loop()});
 /* -- artwork carousel: previous, current and next side by side, 1:1, fling, rubber band, spring settle, commit when settled -- */
 const CR={};window.car16=CR;
@@ -4434,7 +4444,7 @@ CR.end=function(el,dx,vx){if(!el||CR.el!==el){if(el){el.style.transform='';el.st
   D.car16=1;D.swSkip=true;D.swDir=dir;D.sw=Date.now();dir>0?next():prev();D.car16=0;a.cancel();fin();
   const img=document.querySelector('#np .artw img');const gone=()=>{hold.animate([{opacity:1},{opacity:0}],{duration:120}).onfinish=()=>hold.remove()};
   if(img&&img.decode)img.decode().then(()=>requestAnimationFrame(gone),()=>gone());else requestAnimationFrame(gone);setTimeout(()=>hold.isConnected&&hold.remove(),1200)}};
-const npv16=npv;npv=function(){npv16.apply(this,arguments);clearTimeout(CR.pt);CR.pt=setTimeout(()=>{if(!CR.el){CR.pel=null;CR.n=null;CR.prep(document.querySelector('#np .artw'))}},600)};
+const npv16=npv;npv=function(){npv16.apply(this,arguments);try{if(!$('#np').hidden&&!SC.on){const d=+P.dur(),c=+P.time();if(d>0&&isFinite(d)){lastSec=c|0;times(c,d)}}}catch(e){er10(e,'np times')}if(!P.paused())loop();clearTimeout(CR.pt);CR.pt=setTimeout(()=>{if(!CR.el){CR.pel=null;CR.n=null;CR.prep(document.querySelector('#np .artw'))}},600)};
 const act16c=act;act=function(a,d,b,id){const r=act16c.apply(this,arguments);if(a==='shufT'||a==='rep')setTimeout(()=>{try{fb16(a)}catch(e){er10(e,'fb16')}},0);return r};
 function fb16(a){const sh=a==='shufT',el=$(sh?'#nsh':'#nrp'),on=sh?!!S.shuf:S.rep!=='off';
  if(el){el.classList.toggle('on16',sh&&on);el.classList.toggle('hot',on);if(!sh)el.classList.toggle('one16',S.rep==='one');
