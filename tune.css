@@ -1,0 +1,146 @@
+/* Tunes motion + scroll. Loaded last so it wins over the older layers.
+   Live backdrop-filter over a moving list is what makes iPhone scrolling hitch.
+   Solid bars, no content-visibility, and no per-row transitions. */
+
+html.tune18 #nav .tabs,
+html.tune18 #nav .stab,
+html.tune18 .mi,
+html.tune18 #tbar7,
+html.tune18 #toast,
+html.tune18 .pill15,
+html.tune18 .lyb16,
+html.tune18 #gb14,
+html.tune18 .cxb,
+html.tune18 .cxm,
+html.tune18 .cxp,
+html.tune18 #bfab,
+html.tune18 body::after {
+  -webkit-backdrop-filter: none !important;
+  backdrop-filter: none !important;
+}
+
+html.tune18 #nav .tabs,
+html.tune18 #nav .stab {
+  background: #1c1c1e !important;
+}
+html.tune18 .mi {
+  background: #1c1c1e !important;
+}
+html.tune18[data-t=light] #nav .tabs,
+html.tune18[data-t=light] #nav .stab,
+html.tune18[data-t=light] .mi {
+  background: #f7f7f8 !important;
+}
+html.tune18 #tbar7 {
+  background: #0e0e10 !important;
+}
+html.tune18[data-t=light] #tbar7 {
+  background: #f4f4f6 !important;
+}
+html.tune18 .cxm,
+html.tune18 .cxp {
+  background: #2c2c2e !important;
+}
+html.tune18[data-t=light] .cxm,
+html.tune18[data-t=light] .cxp {
+  background: #fff !important;
+}
+html.tune18 #gb14,
+html.tune18 .pill15,
+html.tune18 .lyb16,
+html.tune18 #toast {
+  background: #2c2c2e !important;
+}
+
+/* WebKit paints blank gaps and jumps the scroll offset when content-visibility flips. */
+html.tune18 #main .r,
+html.tune18 #main > section,
+html.tune18 #main .rail,
+html.tune18 #main .sg,
+html.tune18 #lst .r,
+html.tune18 .r.q,
+html.tune18 .vl9 > .r {
+  content-visibility: visible !important;
+  contain-intrinsic-size: none !important;
+}
+
+/* Newly mounted rows must not ease into place while the finger is moving. */
+html.tune18 #lst > .r > *,
+html.tune18 .rl > .r > *,
+html.tune18 .vl9 > .r > * {
+  transition: none !important;
+}
+
+html.tune18 #main {
+  overflow-anchor: none;
+}
+
+/* Entrance staggers and the huge colour orbs stay off the scroll thread. */
+html.tune18 #main.pg > *,
+html.tune18 #main.pg #lst > *,
+html.tune18 .mesh i,
+html.tune18 .glow,
+html.tune18 .empty .big2,
+html.tune18 .abt svg {
+  animation: none !important;
+}
+html.tune18 .mesh i,
+html.tune18 #np,
+html.tune18 #modal,
+html.tune18 #ap,
+html.tune18 .tind {
+  will-change: auto !important;
+}
+
+/* Short press, no overshoot. The half-second spring made taps feel late. */
+html.tune18 button:not(.pd16),
+html.tune18 .chip:not(.pd16),
+html.tune18 .btn:not(.pd16),
+html.tune18 .qp,
+html.tune18 .hero,
+html.tune18 .r,
+html.tune18 .sr,
+html.tune18 #nav button:not(.pd16) {
+  transition: transform .16s ease-out, background-color .16s ease, color .16s ease, opacity .16s ease;
+}
+html.tune18 button:active,
+html.tune18 .chip:active,
+html.tune18 .btn:active,
+html.tune18 .qp:active,
+html.tune18 .hero:active {
+  transition-duration: .05s;
+}
+
+html.tune18.scrolling .tind,
+html.tune18.scrolling .sk9,
+html.tune18.scrolling #toast {
+  transition: none !important;
+  animation: none !important;
+}
+
+/* Mini player progress: one composited scale, sitting inside the bar. */
+html.tune18 #mini {
+  overflow: visible;
+}
+html.tune18 #mp {
+  display: block !important;
+  position: absolute;
+  left: 18px;
+  right: 18px;
+  bottom: 0;
+  height: 2px;
+  margin: 0 !important;
+  border-radius: 0 0 99px 99px;
+  background: var(--acc);
+  transform-origin: 0 50%;
+  pointer-events: none;
+  z-index: 2;
+}
+
+/* Now Playing artwork swipe stays on the compositor. */
+html.tune18 #np .artw {
+  touch-action: pan-y;
+}
+html.tune18 #np .artw .a.big {
+  transition: transform .45s cubic-bezier(.2, .9, .25, 1), border-radius .3s;
+}
