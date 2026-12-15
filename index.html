@@ -1214,7 +1214,7 @@ const S4={rad:1,dens:'comfy',fs:15,shape:'round',glass:70,anim:'full',fbVis:true
  grp:'none',showYT:true,arAuto:true,arWiki:true,arWD:true,arTour:true,auddTok:'',acrHost:'',acrKey:'',acrSec:'',acrHHost:'',acrHKey:'',acrHSec:'',acidApp:'',acidUser:'',scName:'Tunes Identify',sleepDef:30,bugFab:false};
 for(const k in S4)if(!(k in S))S[k]=S4[k];['clk','clkNp','clk24','clkSec'].forEach(k=>delete S[k]);if(!Array.isArray(S.eqG)||S.eqG.length!==10)S.eqG=S4.eqG.slice();if(!S.eqC||typeof S.eqC!='object')S.eqC={};
 const sv=()=>{try{localStorage.setItem('tn',JSON.stringify(S))}catch(e){er10(e,'sv@951')}};
-const VER='2026-12-14 grok17';
+const VER='2026-12-15 id-qol';
 /*VF10-BEGIN the ONLY place that talks to the network. Features call vf (a drop-in for fetch), vj (validated JSON) or vjp (validated JSONP). tests/lint10.mjs fails the build on a raw fetch() or <script> loader anywhere else.*/
 const SV10=10,FL10=[],CAUGHT10=[],REJ10=[],AU10=new Set();let AUN10=0,CB10={};const HQ10={};
 const HC10={'musicbrainz.org':{name:'MusicBrainz',gap:1100,tries:5,to:15000},'api.deezer.com':{name:'Deezer'},'itunes.apple.com':{name:'Apple Music'},'en.wikipedia.org':{name:'Wikipedia'},'www.wikidata.org':{name:'Wikidata'},'lrclib.net':{name:'LRCLIB'},'api.lyrics.ovh':{name:'lyrics.ovh'},'api.genius.com':{name:'Genius'},'api.discogs.com':{name:'Discogs'},'archive.org':{name:'Internet Archive',to:20000},'coverartarchive.org':{name:'Cover Art Archive'},'rest.bandsintown.com':{name:'Bandsintown'},'api.audd.io':{name:'AudD',cool:20e3},'api.acoustid.org':{name:'AcoustID',cool:20e3}};
@@ -1871,9 +1871,17 @@ async function tags(f){const o={};
 const norm=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 ]+/g,' ').replace(/\s+/g,' ').trim();
 const tcase=s=>/[a-z]/.test(s)&&/[A-Z]/.test(s)?s:s.toLowerCase().replace(/(^|[\s(\-])([a-z])/g,(m,a,b)=>a+b.toUpperCase());
 const unk=s=>/^unknown/i.test(s||'');
-function tidy(t){let n=t.title.replace(/[_.]+/g,' ').replace(/^\s*\d{1,3}\s*[-.)]*\s+(?=\D)/,'').replace(/\s*[\[(](?:official|lyrics?|audio|hd|\d+\s*kbps)[^\])]*[\])]/ig,'').replace(/\s+/g,' ').trim(),a=t.artist;
- const m=n.match(/^(.{2,40}?)\s+-\s+(.+)$/);if(m&&unk(a)){a=tcase(m[1]);n=m[2]}
- return{title:tcase(n)||t.title,artist:a}}
+function tidy(t){
+ let n=String(t.title||'').replace(/[_.]+/g,' ').replace(/\s+/g,' ').trim();
+ n=n.replace(/^\s*\d{1,3}\s*[-.)]*\s+(?=\D)/,'');
+ n=n.replace(/\s*[\[(](?:official(?:\s+(?:music\s+)?video)?|lyrics?|audio|hd|visualizer|live|remix|feat\.?|ft\.?|\d+\s*kbps)[^\])]*[\])]/ig,'');
+ n=n.replace(/\s*[-–]\s*(official|lyrics?|audio|hd|video)\s*$/i,'').trim();
+ let a=t.artist;
+ const m=n.match(/^(.{2,40}?)\s+[-–]\s+(.+)$/);
+ if(m&&unk(a)){a=tcase(m[1]);n=m[2]}
+ n=n.replace(/\s*\((?:feat\.?|ft\.?|featuring)\s+[^)]+\)$/i,'').trim();
+ return{title:tcase(n)||t.title,artist:a}
+}
 const wait=ms=>new Promise(r=>setTimeout(r,ms));
 const jget=async u=>{const r=await vf(u);if(!r.ok)throw 0;return r.json()};
 const jsonp=(u,o)=>vjp(u,o);
@@ -1931,15 +1939,15 @@ async function lookup(t){
  const agree=(a,b)=>a!==b&&a.s!==b.s&&norm(a.title)==norm(b.title)&&(norm(a.artist).includes(norm(b.artist))||norm(b.artist).includes(norm(a.artist)));
  C.forEach(c=>{
   c.ag=new Set(C.filter(o=>agree(c,o)).map(o=>o.s));
-  const m=d&&c.dur?Math.abs(c.dur-d):null; c.m=m; c.ok=m!=null&&m<=Math.max(4,d*.03);
+  const m=d&&c.dur?Math.abs(c.dur-d):null; c.m=m; c.ok=m!=null&&m<=Math.max(5,d*.04);
   const titleExact=norm(c.title)===n;
   const titleClose=like(c.title);
-  // Prefer exact title matches even if artist in file tags was wrong
-  c.sc=c.ag.size*2+(c.ok?3:m==null?0:m<=15?0:-2)+(c.s=='MusicBrainz'?.5:0)+(titleExact?4:titleClose?1:0);
+  const artistKnown=known && norm(c.artist) && (norm(c.artist).includes(norm(q.artist))||norm(q.artist).includes(norm(c.artist)));
+  c.sc=c.ag.size*2 + (c.ok?5:m==null?0:m<=20?1:-3) + (c.s=='MusicBrainz'?.5:0) + (titleExact?6:titleClose?2:0) + (artistKnown?3:0);
 });
  C.sort((a,b)=>b.sc-a.sc);const b=C[0]||null;
  const o={title:q.title,artist:q.artist,album:null,cover:null,curl:null,hit:0,log,d,conf:'none',ver:'No match found'};
- if(b){const bg=b.ag.size,conf=b.ok&&bg?'high':(b.ok||bg)?'med':'low';o.conf=conf;o.hit=(conf!='low')?1:(b&&(b.sc>=2||norm(b.title)===n)?1:0);
+ if(b){const bg=b.ag.size,conf=b.ok&&bg?'high':(b.ok||bg)?'med':'low';o.conf=conf;o.hit=(conf!='low')?1:(b&&(b.sc>=2||norm(b.title)===n||titleExact)?1:0);
   o.ver=[b.s,...b.ag].join(' + ')+(b.m!=null?' · length '+(b.ok?'matches':'off by '+Math.round(b.m)+'s'):'')+(conf=='low'?' · unverified':'');
   if(conf!='low'){o.title=b.title;o.artist=b.artist||o.artist;o.album=b.album;
    const arts=[...b.art,...C.filter(c=>c!==b).flatMap(c=>c.art)];for(const u of arts){try{o.cover=await img(u);break}catch(e){er10(e,'agree@1679')}}
