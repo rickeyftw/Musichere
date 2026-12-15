@@ -69,23 +69,22 @@
     lim = null;
   }, { passive: true });
 
-  /* Virtual rows are recycled. FLIP-animating them makes the list jump. */
+  /* Queue rows settle themselves. FLIP on top of that is the jump. */
   if (typeof window.flip === 'function') {
     var flip0 = window.flip;
     window.flip = function (sel) {
-      if (typeof sel === 'string' && sel.indexOf('#lst') === 0 && document.querySelector('.vl9')) return;
+      if (typeof sel === 'string' && (sel.indexOf('#modal .r.q') === 0 || (sel.indexOf('#lst') === 0 && document.querySelector('.vl9')))) return;
       if (R.classList.contains('scrolling')) return;
       return flip0.apply(this, arguments);
     };
   }
 
-  /* Drop the staggered fade on tab changes. One short fade is enough. */
+  /* Keep the spring durations. Shortening them is what made the app feel cheap.
+     Only skip the work when the phone is backgrounded. */
   if (typeof window.A === 'function') {
     var A0 = window.A;
     window.A = function (el, kf, o) {
       o = o ? Object.assign({}, o) : {};
-      if (o.delay > 16) o.delay = 0;
-      if (!o.d && (o.sp === 'smooth' || !o.sp)) o.d = 200;
       if (document.hidden) o.d = 1;
       return A0.call(this, el, kf, o);
     };

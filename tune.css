@@ -92,23 +92,24 @@ html.tune18 .tind {
   will-change: auto !important;
 }
 
-/* Short press, no overshoot. The half-second spring made taps feel late. */
+/* Press in quickly, release on a long ease. Transform only, so the phone
+   doesn't repaint color on every tap. Rows are not part of this — a
+   transform transition on a row is what makes Up Next shoot to the finger. */
 html.tune18 button:not(.pd16),
 html.tune18 .chip:not(.pd16),
 html.tune18 .btn:not(.pd16),
 html.tune18 .qp,
 html.tune18 .hero,
-html.tune18 .r,
 html.tune18 .sr,
 html.tune18 #nav button:not(.pd16) {
-  transition: transform .16s ease-out, background-color .16s ease, color .16s ease, opacity .16s ease;
+  transition: transform .48s cubic-bezier(.22, 1, .36, 1), opacity .32s ease !important;
 }
-html.tune18 button:active,
-html.tune18 .chip:active,
-html.tune18 .btn:active,
-html.tune18 .qp:active,
-html.tune18 .hero:active {
-  transition-duration: .05s;
+html.tune18 .pd16 {
+  transform: scale(.96) !important;
+  transition: transform .12s cubic-bezier(.32, .72, 0, 1), opacity .12s ease !important;
+}
+html.tune18 #np .ctl .play.pd16 {
+  transform: scale(.94) !important;
 }
 
 html.tune18.scrolling .tind,
@@ -116,6 +117,12 @@ html.tune18.scrolling .sk9,
 html.tune18.scrolling #toast {
   transition: none !important;
   animation: none !important;
+}
+
+/* Tab pill glides. Width is set instantly so the bar doesn't reflow. */
+html.tune18 .tind {
+  transition: transform .5s cubic-bezier(.22, 1, .36, 1) !important;
+  will-change: auto !important;
 }
 
 /* Mini player progress: one composited scale, sitting inside the bar. */
@@ -137,10 +144,62 @@ html.tune18 #mp {
   z-index: 2;
 }
 
-/* Now Playing artwork swipe stays on the compositor. */
+/* Artwork swipe is 1:1. A transform or border-radius transition here
+   eases every finger sample and is what makes skip feel choppy. */
+html.tune18 #np .artw,
+html.tune18 #np .artw .a.big,
+html.tune18 #np .artw .car16,
+html.tune18 .car16h,
+html.tune18 #np .nmeta .g1 {
+  transition: none !important;
+}
+html.tune18 #np .artw .a.big {
+  transform: none !important;
+  border-radius: 12px;
+}
+html.tune18 #np.pl .artw .a.big {
+  transform: none !important;
+}
+html.tune18 #np .artw.sw16,
+html.tune18 #np.sw16 .artw,
+html.tune18 #np.sw16 .nmeta .g1 {
+  will-change: transform, opacity;
+}
 html.tune18 #np .artw {
   touch-action: pan-y;
 }
-html.tune18 #np .artw .a.big {
-  transition: transform .45s cubic-bezier(.2, .9, .25, 1), border-radius .3s;
+
+/* Up Next. The lifted row tracks the finger with `translate` (no timing).
+   Only the scale eases, which is the float. Neighbors glide on `translate`. */
+html.tune18 #modal .r.q {
+  transition: none !important;
+}
+html.tune18 #modal .r.q.sh15:not(.drag15) {
+  transition: translate .46s cubic-bezier(.22, 1, .36, 1), scale .34s cubic-bezier(.22, 1, .36, 1) !important;
+}
+html.tune18 #modal .r.q.drag15 {
+  transition: scale .34s cubic-bezier(.22, 1, .36, 1) !important;
+  position: relative;
+  z-index: 6;
+  background: #2c2c2e;
+  border-radius: 14px;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, .34);
+}
+html.tune18[data-t=light] #modal .r.q.drag15 {
+  background: #fff;
+  box-shadow: 0 16px 36px rgba(0, 0, 0, .16);
+}
+html.tune18 .r.q .qh15 svg {
+  display: none;
+}
+html.tune18 .r.q .qh15 {
+  color: color-mix(in srgb, var(--fg) 55%, transparent);
+}
+html.tune18 .r.q .qh15::before {
+  content: "";
+  width: 16px;
+  height: 2px;
+  border-radius: 1px;
+  background: currentColor;
+  box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
 }
