@@ -1295,7 +1295,7 @@ const canShrink=!!(window.AudioEncoder&&window.AudioData&&au.canPlayType('audio/
 /* ---------- storage ---------- */
 let dbp;try{dbp=new Promise((ok,no)=>{const r=indexedDB.open('tunes',1);r.onupgradeneeded=()=>r.result.createObjectStore('t',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}catch(e){dbp=Promise.reject(e)}
 const db=(m,f)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('t',m),r=f(t.objectStore('t'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}));
-const put=t=>db('readwrite',s=>s.put(t)).catch(()=>toast('Couldn’t save that. Your phone’s storage may be full.'));
+const put=t=>{D.libVer=(D.libVer||0)+1;return db('readwrite',s=>s.put(t)).catch(()=>toast('Couldn’t save that. Your phone’s storage may be full.'))};
 const save=t=>t&&t.yt?(svy(),Promise.resolve()):put(t);
 const persistReq=()=>{try{navigator.storage.persist()}catch(e){er10(e,'persistReq@1031')}};
 
@@ -1345,14 +1345,23 @@ async function maybeShrink(b){
 let IX=null,IXT=null,IXY=null,IXN=-1;
 const byId=id=>{if(id==null)return undefined;if(!IX||IXT!==D.T||IXY!==D.Y||IXN!==D.T.length+D.Y.length*1e6){IX=new Map();D.T.forEach(t=>IX.set(String(t.id),t));D.Y.forEach(y=>IX.set(String(y.id),y));IXT=D.T;IXY=D.Y;IXN=D.T.length+D.Y.length*1e6}return IX.get(String(id))};
 async function addT(o){const t=Object.assign({id:D.nid++,size:o.blob.size,fav:false,cover:null},o);D.T.push(t);await put(t);if((D.tab=='lib'||D.tab=='home')&&!D.v)draw();return t}
-function shown(){let L=D.T;const q=D.q.toLowerCase();
+let SH9={arr:null,rev:-1,key:'',list:[]};
+function shown(){let L;const q=D.q.toLowerCase();
  if(D.v&&D.v.k=='pl')L=(D.P.find(p=>p.id==D.v.v)||{ids:[]}).ids.map(byId).filter(Boolean);
  else if(!D.v&&D.sub=='yt')L=[...D.Y].sort((a,b)=>(b.added||0)-(a.added||0));
- else{if(D.v)L=L.filter(t=>t[D.v.k]==D.v.v);else if(D.sub=='liked')L=L.filter(t=>t.fav);else if(D.sub=='check')L=L.filter(t=>t.chk);
-  const lc=(a,b)=>String(a||'').localeCompare(String(b||''));
-  const c={title:(a,b)=>lc(a.title,b.title),artist:(a,b)=>lc(a.artist,b.artist)||lc(a.title,b.title),old:(a,b)=>a.id-b.id,new:(a,b)=>b.id-a.id}[D.v?'old':(D.sub=='songs'&&S.grp=='artist')?'artist':(D.sub=='songs'&&S.grp=='letter'&&(S.sort=='new'||S.sort=='old'))?'title':S.sort]||((a,b)=>b.id-a.id);L=[...L].sort(c);
+ else{
+  const key=[D.v?D.v.k:'',D.v?String(D.v.v):'',D.sub,S.sort,S.grp].join('|');
+  if(SH9.arr!==D.T||SH9.rev!==D.libVer||SH9.key!==key){
+   let base=D.T;
+   if(D.v)base=base.filter(t=>t[D.v.k]==D.v.v);else if(D.sub=='liked')base=base.filter(t=>t.fav);else if(D.sub=='check')base=base.filter(t=>t.chk);
+   const lc=(a,b)=>String(a||'').localeCompare(String(b||''));
+   const c={title:(a,b)=>lc(a.title,b.title),artist:(a,b)=>lc(a.artist,b.artist)||lc(a.title,b.title),old:(a,b)=>a.id-b.id,new:(a,b)=>b.id-a.id}[D.v?'old':(D.sub=='songs'&&S.grp=='artist')?'artist':(D.sub=='songs'&&S.grp=='letter'&&(S.sort=='new'||S.sort=='old'))?'title':S.sort]||((a,b)=>b.id-a.id);
+   SH9={arr:D.T,rev:D.libVer,key,list:[...base].sort(c)};
+  }
+  L=SH9.list;
   if(!S.showYT);else if(!D.v&&D.sub=='liked')L=L.concat(D.Y.filter(y=>y.fav));
-  else if(!D.v&&D.sub=='songs'&&q)L=L.concat(D.Y)}
+  else if(!D.v&&D.sub=='songs'&&q)L=L.concat(D.Y)
+ }
  return q?L.filter(sMatch9(q)):L}
 const grp=k=>{const m=new Map();shown().forEach(t=>{m.has(t[k])?m.get(t[k]).push(t):m.set(t[k],[t])});return[...m]};
 
@@ -1850,11 +1859,11 @@ async function esave(){const t=ed.t,old=t.album,v=x=>$(x).value.trim(),L=$('#eal
  for(const x of L){if(x===t)x.title=v('#et')||x.title;x.fx=1;x.chk=0;x.artist=v('#ea')||x.artist;x.album=v('#eb')||x.album;
   if(ed.cov!==undefined){if(cu[x.id]){URL.revokeObjectURL(cu[x.id]);delete cu[x.id]}x.cover=ed.cov}await put(x)}
  closeModal();if(D.v&&!shown().length)D.v=null;ui();draw()}
-async function removeT(id){const wp=String(au.dataset.id)===String(id)&&!au.paused;D.T=D.T.filter(t=>t.id!=id);await db('readwrite',s=>s.delete(id)).catch(e=>er10(e,'promise@1541'));
+async function removeT(id){const wp=String(au.dataset.id)===String(id)&&!au.paused;D.T=D.T.filter(t=>t.id!=id);D.libVer=(D.libVer||0)+1;await db('readwrite',s=>s.delete(id)).catch(e=>er10(e,'promise@1541'));
  if(cu[id]){URL.revokeObjectURL(cu[id]);delete cu[id]}
  D.P.forEach(p=>{p.ids=p.ids.filter(x=>x!=id)});spl();dropFromQueue(id,wp)}
 async function clearAll(){if(!D.T.length||(S.ask&&!confirm('Remove all downloaded songs? YouTube items stay.')))return;
- const local=!isYT();D.T=[];D.v=null;await db('readwrite',s=>s.clear()).catch(e=>er10(e,'promise@1545'));
+ const local=!isYT();D.T=[];D.libVer=(D.libVer||0)+1;D.v=null;await db('readwrite',s=>s.clear()).catch(e=>er10(e,'promise@1545'));
  [A1,A2].forEach(el=>{try{el.pause();el.removeAttribute('src');el.dataset.id=''}catch(e){er10(e,'clearAll@1546')}});if(local)D.cur=null;
  for(const k in cu){try{URL.revokeObjectURL(cu[k])}catch(e){er10(e,'clearAll@1547')}delete cu[k]}for(const[,u] of U){try{URL.revokeObjectURL(u)}catch(e){er10(e,'clearAll@1547')}}U.clear();
  D.ord=D.ord.filter(x=>byId(x));D.ctx=D.ctx.filter(x=>byId(x));D.pos=D.cur!=null?D.ord.findIndex(x=>x==D.cur):-1;saveRes();ui();draw()}
@@ -3318,8 +3327,8 @@ async function thIdx9(list){try{if(!THI9.idx)THI9.idx=(await kget('th9i'))||{};f
 function cuCap9(){if(cuS.size<=600)return;for(const [k,u] of cuS){if(cuS.size<=480)break;if(document.querySelector('img[src="'+u+'"]'))continue;try{URL.revokeObjectURL(u)}catch(e){er10(e,'cuCap9@2988')}cuS.delete(k);TQS.delete(k)}}
 function applyThumb9(t,k,b,dc){if(!b)return;const u=URL.createObjectURL(b);const o=cuS.get(k);cuS.set(k,u);if(o&&o!==u){try{URL.revokeObjectURL(o)}catch(e){er10(e,'applyThumb9@2989')}}setDC9(t.id,dc);document.querySelectorAll('img[data-ct="'+k+'"]').forEach(i=>{i.src=u});cuCap9()}
 tRun=async function(){if(TQR===2)return;TQR=2;try{while(TQ.length){const batch=TQ.splice(0,24);let hits={};try{hits=await kgetMany9(batch.map(x=>'th9:'+x[2]))}catch(e){er10(e,'tRun@2990')}
- const put=[];for(const [t,sz,k] of batch){const h=hits['th9:'+k];if(h&&h.b){applyThumb9(t,k,h.b,h.dc);continue}
-  try{if(!t.cover)continue;const r=await mkThumb9(t.cover,[sz]);if(r&&r.bs&&r.bs[0]){applyThumb9(t,k,r.bs[0],r.dc);put.push(['th9:'+k,{b:r.bs[0],dc:r.dc,n:r.bs[0].size,at:Date.now()}])}}catch(e){er10(e,'tRun@2992')}}
+ const put=[];for(const [t,sz,k] of batch){try{const h=hits['th9:'+k];if(h&&h.b){applyThumb9(t,k,h.b,h.dc);continue}
+  if(!t.cover)continue;const r=await mkThumb9(t.cover,[sz]);if(r&&r.bs&&r.bs[0]){applyThumb9(t,k,r.bs[0],r.dc);put.push(['th9:'+k,{b:r.bs[0],dc:r.dc,n:r.bs[0].size,at:Date.now()}])}}catch(e){er10(e,'tRun@2992')}finally{TQS.delete(k)}}
  if(put.length)kputMany9(put).then(()=>thIdx9(put)).catch(e=>er10(e,'promise@2993'))}}finally{TQR=0}};
 /* big artwork: a 1260px copy is plenty for a 3x screen; originals stay untouched in the library */
 function bigArt9(t){if(!t||!t.cover||t.cover.size<350000)return null;const k=t.id+':1260:'+t.cover.size,su=cuS.get(k);if(su)return su;qThumb(t,1260);return null}
@@ -4145,7 +4154,7 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  try{const s9=snapGet9(),m9=$('#main');if(s9){m9.innerHTML=s9;m9.classList.add('snap9','nopg9');NAV7.skip=true;setTimeout(()=>m9.classList.remove('nopg9'),900)}else m9.innerHTML='<div class="empty"><div class="big2"></div><p>Loading your library…</p></div>'}catch(e){er10(e,'?@3730')}
  try{if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).catch(e=>er10(e,'promise@3731'))}catch(e){er10(e,'?@3731')}
  const safeDraw=()=>{try{draw()}catch(e){window.__showErr&&window.__showErr('Could not draw the screen: '+(e&&e.message||e))}};
- const load=async()=>{const got=(await db('readonly',s=>s.getAll()))||[];const keep=D.T.filter(x=>!got.some(y=>y.id===x.id));D.T=got.concat(keep);D.T.sort((a,b)=>a.id-b.id);D.nid=Math.max(D.nid,D.T.reduce((m,t)=>Math.max(m,t.id),0)+1)};
+ const load=async()=>{const got=(await db('readonly',s=>s.getAll()))||[];const keep=D.T.filter(x=>!got.some(y=>y.id===x.id));D.T=got.concat(keep);D.libVer=(D.libVer||0)+1;D.T.sort((a,b)=>a.id-b.id);D.nid=Math.max(D.nid,D.T.reduce((m,t)=>Math.max(m,t.id),0)+1)};
  const lp=load();
  const first=await Promise.race([lp.then(()=>'ok',()=>'err'),new Promise(r=>setTimeout(()=>r('slow'),6000))]);
  if(first=='err')toast('This browser won’t let Tunes keep songs. Open Tunes from its Home Screen icon.');
