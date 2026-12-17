@@ -1545,7 +1545,7 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
  el.onerror=me(()=>{
   if(D.cur==null||!el.getAttribute('src')||String(el.dataset.id)!==String(D.cur)) return;
   const failedId=String(D.cur),failedSrc=el.getAttribute('src');
-  D.errs=(D.errs||0)+1;
+  D.errs=(D.errs||0)+1;BB.push('play-error',{id:failedId,count:D.errs,code:el.error&&el.error.code||0});
   // First error on this track: rebuild blob URL and retry once
   if(D.errs==1){
    const t=byId(D.cur);
@@ -1565,7 +1565,7 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
    if(el!==au||String(D.cur)!==failedId||String(el.dataset.id)!==failedId||el.getAttribute('src')!==failedSrc)return;
    el.play().catch(e=>er10(e,'promise@1264'));
   },400); return}
-  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{
+  if(D.errs<=D.T.length){BB.push('skip-after-error',{id:failedId,count:D.errs});toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{
    /* Likewise, a late failure from the old song must not advance the new song's queue. */
    if(el!==au||String(D.cur)!==failedId||String(el.dataset.id)!==failedId||el.getAttribute('src')!==failedSrc)return;
    D.errs=0;next(true)
@@ -4355,7 +4355,7 @@ function wire15(el){if(el.w15)return;el.w15=1;
  ['play','playing','pause','seeked','ratechange','durationchange','ended','emptied'].forEach(ev=>el.addEventListener(ev,()=>{if(el!==au||isYT())return;ps15();posState();if(ev==='playing'){reg15();if(MS&&!MS.metadata)meta15()}}));
  el.addEventListener('timeupdate',()=>{if(el!==au||isYT())return;if(Date.now()-(D.ps15||0)>5000){D.ps15=Date.now();ps15();posState()}});
  /* stalls: if the clock stops while we should be playing, reload at the same spot */
- ['waiting','stalled'].forEach(ev=>el.addEventListener(ev,()=>{if(el!==au||isYT()||el.paused)return;const t0=el.currentTime,id=el.dataset.id;clearTimeout(D.stT15);
+ ['waiting','stalled'].forEach(ev=>el.addEventListener(ev,()=>{if(el!==au||isYT()||el.paused)return;const t0=el.currentTime,id=el.dataset.id;BB.push('buffer-wait',{id:String(id||''),event:ev});clearTimeout(D.stT15);
   D.stT15=setTimeout(()=>{if(el!==au||el.paused||el.ended||el.dataset.id!==id||Math.abs(el.currentTime-t0)>.2)return;D.stalls15=(D.stalls15||0)+1;try{const t=byId(D.cur);if(!t||t.yt)return;const at=t0;el.src=uo(t);el.addEventListener('loadedmetadata',()=>{try{el.currentTime=at}catch(e){er10(e,'stall seek')}el.play().catch(e=>er10(e,'stall play'))},{once:true});el.load()}catch(e){er10(e,'stall15')}},4000)}));
  /* auto-advance safety net: if the track ended (screen locked, app in the background) and nothing moved on, move on */
  el.addEventListener('ended',()=>{if(el!==au||isYT()||el.loop)return;const id=D.cur;clearTimeout(D.enT15);D.enT15=setTimeout(()=>{if(D.cur===id&&el===au&&au.ended&&!isYT()){D.adv15=(D.adv15||0)+1;next(true)}},700)})}
