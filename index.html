@@ -1542,6 +1542,7 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
  el.onloadedmetadata=me(()=>{ui();posState()});el.onratechange=me(posState);el.onended=me(()=>next(true));el.onplaying=me(()=>{D.errs=0});
  el.onerror=me(()=>{
   if(D.cur==null||!el.getAttribute('src')) return;
+  const failedId=String(D.cur),failedSrc=el.getAttribute('src');
   D.errs=(D.errs||0)+1;
   // First error on this track: rebuild blob URL and retry once
   if(D.errs==1){
@@ -1557,8 +1558,16 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
     }catch(e){er10(e,'me@1263')}
    }
   }
-  if(D.errs<=2){setTimeout(()=>{try{el.play().catch(()=>{})}catch(e){}},400); return}
-  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{D.errs=0; next(true)},700)}
+  if(D.errs<=2){setTimeout(()=>{
+   /* A delayed retry must never resurrect a track after the user has skipped away. */
+   if(el!==au||String(D.cur)!==failedId||String(el.dataset.id)!==failedId||el.getAttribute('src')!==failedSrc)return;
+   el.play().catch(e=>er10(e,'promise@1264'));
+  },400); return}
+  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{
+   /* Likewise, a late failure from the old song must not advance the new song's queue. */
+   if(el!==au||String(D.cur)!==failedId||String(el.dataset.id)!==failedId||el.getAttribute('src')!==failedSrc)return;
+   D.errs=0;next(true)
+  },700)}
  });
  el.ontimeupdate=me(tick)}
 [A1,A2].forEach(wireAu);
