@@ -34,18 +34,62 @@
 
   async function extractVideoAudio(blob) {
     const Ctx = window.AudioContext || window.webkitAudioContext;
-    if (!Ctx) throw new Error('This browser cannot extract audio from that video format.');
-    let ctx;
+    if (!Ctx || !window.MediaRecorder) throw new Error('This browser cannot extract audio from video files.');
+    const video = document.createElement('video');
+    const objectUrl = URL.createObjectURL(blob);
+    let stream = null, recorder = null, ctx = null;
     try {
+      video.preload = 'auto';
+      video.playsInline = true;
+      video.src = objectUrl;
+      await new Promise((resolve, reject) => {
+        video.onloadedmetadata = resolve;
+        video.onerror = () => reject(new Error('This video format is not supported on this device.'));
+      });
+      const capture = video.captureStream || video.mozCaptureStream;
+      if (!capture) throw new Error('Video audio extraction is not supported in this browser. Try importing an audio file instead.');
+      stream = capture.call(video);
+      const audioTracks = stream.getAudioTracks();
+      if (!audioTracks.length) throw new Error('This video does not contain an audio track.');
+      const audioStream = new MediaStream(audioTracks);
+      const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm', 'audio/ogg'].find(t => {
+        try { return MediaRecorder.isTypeSupported(t); } catch (_) { return false; }
+      });
+      recorder = new MediaRecorder(audioStream, mime ? { mimeType: mime } : undefined);
+      const chunks = [];
+      recorder.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+      const finished = new Promise((resolve, reject) => {
+        recorder.onstop = resolve;
+        recorder.onerror = () => reject(new Error('The browser could not record the video audio track.'));
+      });
+      recorder.start(500);
+      const ended = new Promise((resolve, reject) => {
+        video.onended = resolve;
+        video.onerror = () => reject(new Error('Playback failed while extracting audio.'));
+      });
+      const playback = video.play();
+      if (playback && playback.catch) await playback.catch(() => { throw new Error('The browser blocked video playback. Tap to retry or import an audio file.'); });
+      const duration = Number.isFinite(video.duration) ? video.duration : 0;
+      if (duration > 2 * 60 * 60) throw new Error('Videos longer than two hours are not supported.');
+      await Promise.race([ended, new Promise((_, reject) => setTimeout(() => reject(new Error('Video extraction timed out.')), Math.max(60000, (duration + 30) * 1000)))]);
+      if (recorder.state !== 'inactive') recorder.stop();
+      await finished;
+      const recorded = new Blob(chunks, { type: recorder.mimeType || 'audio/webm' });
+      if (!recorded.size) throw new Error('No audio data could be extracted from this video.');
       ctx = new Ctx();
-      const decoded = await ctx.decodeAudioData(await blob.arrayBuffer());
-      if (!decoded || !decoded.length) throw new Error('No audio track was found, or this video format is unsupported.');
+      const decoded = await ctx.decodeAudioData(await recorded.arrayBuffer());
+      if (!decoded || !decoded.length) throw new Error('The extracted audio could not be decoded.');
       return encodeWav(decoded);
     } catch (e) {
-      if (e && /audio track|unsupported|too large|cannot extract/i.test(e.message || '')) throw e;
-      throw new Error('Could not decode the video audio. Try an MP4/MOV with a supported audio track.');
+      if (recorder && recorder.state !== 'inactive') { try { recorder.stop(); } catch (_) {} }
+      if (e && /not supported|does not contain|blocked|timed out|two hours|No audio|could not/i.test(e.message || '')) throw e;
+      throw new Error('Could not extract audio from this video on this device. Try importing an audio file.');
     } finally {
+      video.pause();
+      video.removeAttribute('src');
+      if (stream) stream.getTracks().forEach(t => t.stop());
       if (ctx && ctx.state !== 'closed') ctx.close().catch(() => {});
+      URL.revokeObjectURL(objectUrl);
     }
   }
 
