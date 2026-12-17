@@ -1391,7 +1391,7 @@ function vFind(){
  if(D.res=='load')return h+'<p class="mut">Searching…</p>';
  if(D.res=='err')return h+'<p class="mut">Search failed. Check your connection.</p>';
  if(D.res)return h+(D.res.length?D.res.map(r=>`<div class="r" data-a="item" data-id="${E(r.identifier)}" data-n="${E(r.title)}"><div class="g1"><b>${E(r.title)}</b><small>${E([].concat(r.creator||'')[0])}</small></div>&#8250;</div>`).join(''):'<p class="mut">No results.</p>');
- return h+'<p class="mut">Search for an artist, album, or collection, or paste an archive.org link or a direct link to an audio file. Songs download into the app and play offline. YouTube links are saved to Library → YouTube and stream online.</p>'}
+ return h+'<div class="card mi-import"><b>Import audio or video</b><p class="mut">Paste a direct media-file link, or choose a file from Files. Video audio is extracted on this device.</p><form id="mi-url-form"><input id="mi-url" type="url" inputmode="url" placeholder="https://example.com/audio.mp3" autocomplete="url"><button class="btn" id="mi-url-submit" type="submit">Import link</button></form><input id="mi-file" type="file" hidden accept="audio/*,video/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav,.mp4,.mov,.m4v,.webm" multiple><button class="chip" type="button" data-mi-action="choose">Choose audio or video file</button><p class="mut" style="font-size:12px">Direct links must allow browser access (CORS). YouTube, Spotify and other protected streaming pages cannot be downloaded here. Video extraction saves WAV; it does not claim to create MP3.</p></div><p class="mut">Search for an artist, album, or collection, or paste an archive.org link. Songs download into the app and play offline. YouTube links are saved to Library → YouTube and stream online.</p>'}
 const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,n])=>`<option value="${v}"${S[k]==v?' selected':''}>${n}</option>`).join('')}</select>`;
 const chk=(k,n)=>`<label class="r"><span class="g1">${n}</span><input type="checkbox" data-k="${k}"${S[k]?' checked':''}></label>`;
 const opt=(n,c)=>`<label class="r"><span class="g1">${n}</span>${c}</label>`;
@@ -1419,10 +1419,17 @@ function play(id,swap){const t=byId(id);if(!t)return;D.cur=t.id;D.errs=0;D.resT=
  const o=au===A1?A2:A1,go=el=>{el.defaultPlaybackRate=el.playbackRate=+S.speed;return el.play()};
  const readySwap=swap&&!document.hidden&&String(o.dataset.id)===String(id)&&o.getAttribute('src')&&o.readyState>=2;
  if(readySwap){
-  const old=au; au=o; try{au.currentTime=0}catch(e){er10(e,'play@1152')} if(!D.xfing)old.pause();
-  go(au).catch(()=>{au=old; au.src=uo(t); au.dataset.id=String(id); go(au).catch(e=>{if(!e||e.name!='AbortError')toast('Couldn’t play that song. Try another one.')})});
+  const old=au;au=o;try{au.currentTime=0}catch(e){er10(e,'play@1152')}if(!D.xfing)old.pause();
+  go(o).catch(()=>{
+   /* A rejected preload belongs to the track that requested it, not whichever track is current later. */
+   if(au!==o||String(D.cur)!==String(id)||String(o.dataset.id)!==String(id))return;
+   au=old;old.src=uo(t);old.dataset.id=String(id);
+   go(old).catch(e=>{if(au===old&&String(D.cur)===String(id)&&String(old.dataset.id)===String(id)&&(!e||e.name!='AbortError'))toast('Couldn’t play that song. Try another one.')})
+  });
  }else{
-  try{au.src=uo(t); au.dataset.id=String(id); go(au).catch(e=>{if(!e||e.name!='AbortError')toast('Couldn’t play that song. Try another one.')})}catch(e){toast('Couldn’t play that song. Try another one.')}
+  const target=au;
+  try{target.src=uo(t);target.dataset.id=String(id);go(target).catch(e=>{if(target===au&&String(D.cur)===String(id)&&String(target.dataset.id)===String(id)&&(!e||e.name!='AbortError'))toast('Couldn’t play that song. Try another one.')})}
+  catch(e){if(target===au&&String(D.cur)===String(id)&&String(target.dataset.id)===String(id))toast('Couldn’t play that song. Try another one.')}
  }
  mediaMeta(t);ui();saveRes()}
 function pick(id){build(id);play(id)}
@@ -1541,7 +1548,8 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
  el.onplay=el.onpause=me(()=>{if(isYT())return;if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=el.paused?'paused':'playing'}catch(e){er10(e,'me@1247')}ui();if(el.paused)saveRes()});
  el.onloadedmetadata=me(()=>{ui();posState()});el.onratechange=me(posState);el.onended=me(()=>next(true));el.onplaying=me(()=>{D.errs=0});
  el.onerror=me(()=>{
-  if(D.cur==null||!el.getAttribute('src')) return;
+  if(D.cur==null||!el.getAttribute('src')||String(el.dataset.id)!==String(D.cur)) return;
+  const failedId=String(D.cur),failedSrc=el.getAttribute('src');
   D.errs=(D.errs||0)+1;
   // First error on this track: rebuild blob URL and retry once
   if(D.errs==1){
@@ -1557,8 +1565,16 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
     }catch(e){er10(e,'me@1263')}
    }
   }
-  if(D.errs<=2){setTimeout(()=>{try{el.play().catch(()=>{})}catch(e){}},400); return}
-  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{D.errs=0; next(true)},700)}
+  if(D.errs<=2){setTimeout(()=>{
+   /* A delayed retry must never resurrect a track after the user has skipped away. */
+   if(el!==au||String(D.cur)!==failedId||String(el.dataset.id)!==failedId||el.getAttribute('src')!==failedSrc)return;
+   el.play().catch(e=>er10(e,'promise@1264'));
+  },400); return}
+  if(D.errs<=D.T.length){toast('That file can’t be played, so Tunes skipped it.'); setTimeout(()=>{
+   /* Likewise, a late failure from the old song must not advance the new song's queue. */
+   if(el!==au||String(D.cur)!==failedId||String(el.dataset.id)!==failedId||el.getAttribute('src')!==failedSrc)return;
+   D.errs=0;next(true)
+  },700)}
  });
  el.ontimeupdate=me(tick)}
 [A1,A2].forEach(wireAu);
@@ -2356,7 +2372,8 @@ async function idRun(kind,inp,all){D.idc=[];D.idSel=-1;D.idr=null;D.idSt=[];D.id
  const top=D.idc[0];if(top&&top.mbid&&(!top.album||!top.cover))await mbEnrich(top);
  if(top&&top.conf>=60){D.idSel=0;D.idr=top;idSave({title:top.title,artist:top.artist,album:top.album,src:top.srcs.join(' + '),conf:top.conf,at:Date.now()})}
  idRender();return D.idc}
-const libHit=c=>{const n=norm(c.title),a=norm(c.artist);return D.T.find(t=>norm(t.title)==n&&(!a||!t.artist||norm(t.artist).includes(a)||a.includes(norm(t.artist))))};
+let idHitIndex9=new Map();
+const libHit=c=>{const n=norm(c.title),a=norm(c.artist),L=idHitIndex9.get(n)||[];return L.find(t=>!a||!t.artist||norm(t.artist).includes(a)||a.includes(norm(t.artist)))};
 function idActs(c,hit){const cur=D.cur!=null?byId(D.cur):null;return `<div class="idacts">${hit?`<button class="btn" data-a="idplay" data-id="${E(hit.id)}">Play from library</button>`:'<button class="chip" data-a="idlib">Search my library</button>'}<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.title+' '+c.artist).trim())}" target="_blank" rel="noopener">Search YouTube</a>${c.artist?`<button class="chip" data-a="artist" data-v="${E(String(c.artist).split(/,|&/)[0].trim())}">About the artist</button>`:''}<button class="chip" data-a="idarc">Find on archive.org</button>${cur&&!cur.yt?`<button class="chip" data-a="idfix">Fix info of “${E(cur.title.slice(0,22))}”</button>`:''}</div>`}
 function idRow(c,i){const sel=D.idSel==i,hit=libHit(c);return `<div class="cand${sel?' on':''}"><div class="r" data-a="idpick" data-i="${i}">${c.cover?`<img class="a" src="${E(c.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div class="a ph" style="background:hsl(${hue(c.title)} 40% 30%)"></div>`}<div class="g1"><b>${E(c.title)}</b><small>${E([c.artist||'Unknown artist',c.album,c.year].filter(Boolean).join(' · '))}</small><small class="src">${E(c.srcs.join(' + '))}${c.lyr?' · line found in lyrics':''}${hit?' · in your library':''}</small></div><span class="pill${c.conf>=85?' on':''}" title="Confidence">${c.conf}%</span></div>${sel?idActs(c,hit):''}</div>`}
 function idRender(){const e=$('#idout');if(!e)return;let h='';const L=D.idLast;
@@ -3493,8 +3510,12 @@ idRender=function(){const e=$('#idout');if(!e)return;const L=D.idLast;let h='';
  else if(L&&!D.idBusy&&(D.idSt&&D.idSt.length)){h+='<div class="card fail9"><b>Couldn’t recognize this one</b><p class="mut">Try a longer clip closer to the speaker, or hum the melody.</p><div class="ra9"><button class="btn" data-a="idagain9">Try again</button><button class="chip" data-a="idhum">Try humming</button></div></div>'}
  if(L&&L.kind=='lyrics'){const q='"'+L.inp.q+'"';h+='<div class="chips idlk"><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(q+' lyrics')+'">Google the line</a><a class="chip" target="_blank" rel="noopener" href="https://genius.com/search?q='+encodeURIComponent(q)+'">Search Genius</a></div>'}
  if(D.idStopped&&!D.idBusy)h+='<button class="chip" data-a="idall">Search all sources</button>';
+
  if(D.idSt&&D.idSt.length)h+='<details class="card det9"><summary>Details</summary>'+D.idSt.map(r=>'<div><b>'+E(r.name)+'</b><span class="'+(r.ok===false?'bad':r.ok?'good':'')+'">'+E(r.s)+'</span></div>').join('')+'</details>';
  const keep=$('#lyr9')&&$('#lyr9').innerHTML;e.innerHTML=h;if(keep&&$('#lyr9'))$('#lyr9').innerHTML=keep};
+/* Build the local-title index once per identify render; candidate rows then use constant-time title buckets. */
+const idRenderIndexed9=idRender;
+idRender=function(){idHitIndex9=new Map();for(const t of D.T){const k=norm(t.title);if(!idHitIndex9.has(k))idHitIndex9.set(k,[]);idHitIndex9.get(k).push(t)}return idRenderIndexed9.apply(this,arguments)};
 function act9b(a,d,b,id){switch(a){
  case 'fix1':{const t=typeof ed!=='undefined'&&ed&&ed.t;if(!t)return false;closeModal();toast9('Looking up song info…',{busy:1});
   fixOne(t,true).then(h=>{ui();draw();const r=D.fx9;if(h)toast9('Updated info for '+t.title);else if(r&&r.conf==='amb'&&r.top.length)pick9(t,r.top);else if(r&&r.err)toast9('Couldn’t look that up. Check your connection.');else toast9('Couldn’t find this song’s info',{act:'Fix info',a:'fixinfo9',id:t.id})}).catch(()=>toast9('Couldn’t look that up. Check your connection.'));return true}
@@ -4585,5 +4606,6 @@ document.addEventListener('touchcancel',()=>{try{window.qdCancel15&&qdCancel15(!
 })();
 </script>
 <script src="tune.js"></script>
+<script src="importer.js"></script>
 </body>
 </html>
