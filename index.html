@@ -3978,7 +3978,7 @@ function lyVerify10(t,o){if(!o||o.none||!(o.plain||o.synced||o.inst||o.link))ret
  if(o.tn||o.an||o.dur){if(!lyOk10(t,o)){ev10({src:'lyrics',err:'rejected: '+(o.tn||'?')+' — '+(o.an||'?')+' ('+(o.dur||'?')+'s)'});REJ10.push({k:'lyrics',t:o.tn});auto10('reject','lyrics:'+norm(t.title),'dropped lyrics for “'+(o.tn||'?')+'” by '+(o.an||'?')+' ('+(o.dur||'?')+' s) against “'+t.title+'”');return{none:1,rej:1,at:Date.now()}}
   const td=Math.round((t.id==D.cur?P.dur():0)||t.dur||0);return Object.assign({},o,{conf:td&&o.dur?100:85,how:td&&o.dur?'title+artist+duration':'title+artist'})}
  return Object.assign({},o,{conf:60,how:'exact title/artist query'})}
-const lyGet10=lyGet;lyGet=async function(t){const o=await lyGet10(t);return lyVerify10(t,o)};
+const lyGet10=lyGet;lyGet=async function(t){if(!navigator.onLine){try{const c=await kget('ly:'+norm(t.title)+'|'+norm(t.artist||''));if(c)return c}catch(e){er10(e,'offline lyric cache')}return{none:1,offline:1,at:Date.now()}}const o=await lyGet10(t);return lyVerify10(t,o)};
 
 
 /* ===== grok10: iOS-style glass context menus (song, playlist, artist). Sheets stay for big content: Lyrics, Fix info, Up Next, Edit info. ===== */
