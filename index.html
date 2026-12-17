@@ -2054,7 +2054,7 @@ async function exportLib(){
  const [xk,xv]=await Promise.all([tx(XDB,'kv','readonly',s=>s.getAllKeys()),tx(XDB,'kv','readonly',s=>s.getAll())]);
  const secrets=['auddTok','acrKey','acrSec','acrHKey','acrHSec','acidApp','acidUser','gnTok','dcTok','lfKey','lfTok','lastFmKey'];
  const settings=Object.assign({},S);secrets.forEach(k=>delete settings[k]);
- const payload={v:2,t,p:D.P,y:D.Y,s:settings,x:xk.map((k,i)=>[k,xv[i]]),h:D.H||[],bb:BB.ev.slice(-BB.max)};
+ const reports=await tx(BDB,'r','readonly',s=>s.getAll());let resume=null;try{resume=localStorage.getItem('tnr')}catch(e){er10(e,'backup resume')}const payload={v:2,t,p:D.P,y:D.Y,s:settings,x:xk.map((k,i)=>[k,xv[i]]),h:D.H||[],bb:BB.ev.slice(-BB.max),bugs:reports||[],resume};
  const head=new TextEncoder().encode(JSON.stringify(payload)),n=new Uint8Array(4);new DataView(n.buffer).setUint32(0,head.length);
  const f=new File([new Uint8Array([84,85,78,69,83,66,75,50]),n,head,...parts],'tunes-complete-backup.tunes',{type:'application/octet-stream'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e&&e.name=='AbortError')return}
@@ -2078,6 +2078,8 @@ async function importLib(f){
   if(Array.isArray(J.x)&&J.x.length)await tx(XDB,'kv','readwrite',s=>{J.x.forEach(p=>{if(Array.isArray(p)&&p.length===2)s.put(p[1],p[0])})});
   if(Array.isArray(J.h)){D.H=J.h.slice(-500);try{localStorage.setItem('tnh',JSON.stringify(D.H))}catch(e){er10(e,'backup history')}}
   if(Array.isArray(J.bb)){BB.ev=J.bb.slice(-BB.max);BB.save()}
+  if(J.resume){try{localStorage.setItem('tnr',J.resume)}catch(e){er10(e,'restore resume')}}
+  if(Array.isArray(J.bugs)&&J.bugs.length)await tx(BDB,'r','readwrite',s=>{J.bugs.forEach(v=>{const q=Object.assign({},v);delete q.id;s.add(q)})});
   persistReq();draw();toast(`Imported ${n} song${n==1?'':'s'} and restored saved offline information.`)}
  catch(e){toast('That doesn’t look like a Tunes library file.')}}
 
@@ -4286,7 +4288,7 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
    ex.forEach(x=>{map.forEach(([k,lab])=>{if(String(x.role||'').indexOf(k)>=0){(cr[lab]=cr[lab]||[]);const n=String(x.name||'').replace(/\s*\(\d+\)$/,'');if(n&&!cr[lab].includes(n))cr[lab].push(n)}})});
    const L=Object.keys(cr).map(k=>({r:k,n:cr[k],src:'Discogs'}));if(L.length)return L}return null}
  /* cached per song (versioned "gn14:" entries): a match for 30 days, "nothing found" for a day */
- window.gi14Get=async function(t,force){const k=key(t);if(!force){try{const c=await kget(k);if(c&&(!c.none||Date.now()-c.at<864e5||!navigator.onLine)){G.lab[k]=c.g?'Genius':'Song info';return c}}catch(e){er10(e,'gi14 cache')}}
+ window.gi14Get=async function(t,force){const k=key(t);if(!force||!navigator.onLine){try{const c=await kget(k);if(c&&(!c.none||Date.now()-c.at<864e5||!navigator.onLine)){G.lab[k]=c.g?'Genius':'Song info';return c}}catch(e){er10(e,'gi14 cache')}}
   if(!navigator.onLine)return{none:1,why:'offline'};
   if(G.busy[k])return G.busy[k];
   const run=(async()=>{let R=await DL(genius(t),28000,'Genius');if(!R||!R.g){const why=R&&R.none;const f=await DL(fallback(t),40000,'fallback');R=f?Object.assign(f,{why}):{none:1,why}}
