@@ -1541,7 +1541,7 @@ function wireAu(el){const me=f=>()=>{if(el===au)f()};
  el.onplay=el.onpause=me(()=>{if(isYT())return;if('mediaSession' in navigator)try{navigator.mediaSession.playbackState=el.paused?'paused':'playing'}catch(e){er10(e,'me@1247')}ui();if(el.paused)saveRes()});
  el.onloadedmetadata=me(()=>{ui();posState()});el.onratechange=me(posState);el.onended=me(()=>next(true));el.onplaying=me(()=>{D.errs=0});
  el.onerror=me(()=>{
-  if(D.cur==null||!el.getAttribute('src')) return;
+  if(D.cur==null||!el.getAttribute('src')||String(el.dataset.id)!==String(D.cur)) return;
   const failedId=String(D.cur),failedSrc=el.getAttribute('src');
   D.errs=(D.errs||0)+1;
   // First error on this track: rebuild blob URL and retry once
