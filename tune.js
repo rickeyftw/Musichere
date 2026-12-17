@@ -11,7 +11,7 @@
   var fewCores = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4;
   var saveData = !!(net && net.saveData);
   var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
-  if (lowMemory || fewCores || saveData || reduceMotion) R.classList.add('perf');
+  if (lowMemory || fewCores || saveData || reduceMotion || /iPhone|iPad|iPod/.test(navigator.userAgent || '')) R.classList.add('perf');
   var ua = navigator.userAgent || '';
   if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
     R.classList.add('ios');
