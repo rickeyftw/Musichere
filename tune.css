@@ -203,3 +203,152 @@ html.tune18 .r.q .qh15::before {
   background: currentColor;
   box-shadow: 0 -5px 0 currentColor, 0 5px 0 currentColor;
 }
+
+
+/* ===== UI polish + adaptive rendering ===== */
+
+/* Visible keyboard focus without changing the touch-first appearance. */
+:where(button, a, input, select, textarea, [role="button"], .r):focus-visible {
+  outline: 2px solid var(--acc) !important;
+  outline-offset: 3px;
+}
+:where(button, a, input, select, textarea, [role="button"], .r):focus:not(:focus-visible) {
+  outline: none;
+}
+::selection {
+  color: var(--onacc, #07130b);
+  background: var(--acc);
+}
+
+/* Give frequently used controls a reliable touch target. */
+html.tune18 .ic,
+html.tune18 .rb,
+html.tune18 #np .ctl .ic,
+html.tune18 .nbar button {
+  min-width: 44px;
+  min-height: 44px;
+}
+html.tune18 #nav button {
+  min-height: 50px;
+}
+html.tune18 #mini .mi {
+  min-height: 58px;
+}
+html.tune18 #ns {
+  min-height: 36px;
+  touch-action: pan-x;
+}
+
+/* Subtle depth and clear grouping, using existing theme tokens. */
+html.tune18 .card,
+html.tune18 .banner,
+html.tune18 .scmock {
+  border-color: var(--cardb, var(--gb));
+}
+html.tune18 .card {
+  background: var(--card, var(--g));
+}
+html.tune18 .banner {
+  line-height: 1.5;
+}
+html.tune18 .chip {
+  min-height: 38px;
+}
+html.tune18 .btn {
+  min-height: 42px;
+}
+html.tune18 button:disabled,
+html.tune18 [aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+/* Hover is reserved for real pointers; touch users keep immediate feedback. */
+@media (hover: hover) and (pointer: fine) {
+  html.tune18 .r:not(.cur):not(.sel):hover {
+    background: color-mix(in srgb, var(--fg) 6%, transparent);
+  }
+  html.tune18 .card:hover {
+    border-color: color-mix(in srgb, var(--acc) 30%, var(--cardb, var(--gb)));
+  }
+  html.tune18 .chip:not(.on):hover {
+    background: color-mix(in srgb, var(--fg) 9%, transparent);
+  }
+}
+
+/* A centered reading column makes the same interface feel intentional on desktop. */
+@media (min-width: 760px) {
+  html.tune18 #main {
+    max-width: 920px;
+    margin-inline: auto;
+    padding-left: 32px;
+    padding-right: 32px;
+  }
+  html.tune18 #nav,
+  html.tune18 #mini {
+    left: 50%;
+    right: auto;
+    width: min(680px, calc(100% - 48px));
+    transform: translateX(-50%);
+  }
+  html.tune18 #bulk {
+    left: 50%;
+    right: auto;
+    width: min(760px, calc(100% - 48px));
+    transform: translateX(-50%);
+  }
+}
+
+/* Small phones: keep transport controls and artwork from feeling cramped. */
+@media (max-width: 360px) {
+  html.tune18 #np {
+    padding-left: 16px;
+    padding-right: 16px;
+  }
+  html.tune18 #np .ctl {
+    gap: 0;
+  }
+  html.tune18 #np .ctl .ic {
+    min-width: 42px;
+    padding-left: 4px;
+    padding-right: 4px;
+  }
+  html.tune18 .meta h2 {
+    font-size: 23px;
+  }
+}
+
+/* Respect power-saving and reduced-motion preferences without removing functionality. */
+html.perf .mesh i,
+html.perf .glow,
+html.perf .empty .big2,
+html.perf #main.pg > *,
+html.perf #np:not([hidden]),
+html.perf #modal:not([hidden]) {
+  animation: none !important;
+}
+html.perf .a.sq,
+html.perf .a.big,
+html.perf .card {
+  box-shadow: none !important;
+}
+html.perf button,
+html.perf .chip,
+html.perf .btn,
+html.perf .qp,
+html.perf .hero,
+html.perf .sr,
+html.perf .tind {
+  transition-duration: .12s !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html.tune18 .r,
+  html.tune18 button,
+  html.tune18 .chip,
+  html.tune18 .btn,
+  html.tune18 .qp,
+  html.tune18 .hero,
+  html.tune18 .sr,
+  html.tune18 .tind {
+    transition: none !important;
+  }
+}
