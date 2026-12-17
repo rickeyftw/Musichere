@@ -1175,6 +1175,11 @@ html.perf #nav,html.perf .mi,html.perf #toast,html.perf #bulk,html.perf #bfab{-w
 html.perf .nbg{filter:none!important;opacity:.12!important}
 html.perf #nav button{transition:none!important}
 html.perf .r,html.perf .tile{transition:none!important}
+
+/* grok30: album artwork must not resize when playback state changes.
+   Swipe motion belongs to the carousel wrapper, not a spring scale on the cover. */
+#np .artw .a.big,#np.pl .artw .a.big{transform:none!important;transition:none!important}
+#np .artw>.car16 .a.big{transform:none!important;transition:none!important}
 </style>
 <link rel="stylesheet" href="tune.css">
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
