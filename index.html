@@ -1162,6 +1162,14 @@ html.sa11,html.sa11 body{height:100vh!important;min-height:100vh!important}
 #np .nbar button{border-radius:14px!important}
 #ns::-webkit-slider-runnable-track{background:linear-gradient(var(--acc),var(--acc)) 0 0/var(--p) 100% no-repeat,color-mix(in srgb,var(--fg) 22%,transparent)!important}
 #ns::-webkit-slider-thumb{background:#fff!important}
+/* Smoothness: avoid forced layout + staggered row animation on navigation.
+   Frosted glass over a scrolling player is costly on mobile GPUs, especially iOS. */
+#main.pg>*{animation:none!important}
+@media(max-width:700px){
+ #nav,.mi,#toast,#bulk{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+ .nbg{filter:none!important;opacity:.16!important}
+ #nav button{transition:none!important}
+}
 </style>
 <link rel="stylesheet" href="tune.css">
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
@@ -1409,7 +1417,7 @@ async function est(){try{const e=await navigator.storage.estimate();const su=$('
 async function off(){let m='Not ready. Open the app online from the Home Screen icon, wait 10 seconds, then close it and open it again.';
  try{if(navigator.serviceWorker&&navigator.serviceWorker.controller&&await caches.match('index.html'))m='Ready. This app loads with no internet.'}catch(e){er10(e,'off@1131')}
  const e=$('#of');if(e)e.textContent=m}
-function draw(){const m=$('#main'),y=m.scrollTop,key=D.tab+'|'+D.sub+'|'+JSON.stringify(D.v)+'|'+D.q;D.keepN=key===D.vk?D.rn:0;const chg=key!==D.vk;D.vk=key;if(chg){m.classList.remove('pg');void m.offsetWidth;m.classList.add('pg');clearTimeout(D.pgt);D.pgt=setTimeout(()=>m.classList.remove('pg'),700)}
+function draw(){const m=$('#main'),y=m.scrollTop,key=D.tab+'|'+D.sub+'|'+JSON.stringify(D.v)+'|'+D.q;D.keepN=key===D.vk?D.rn:0;const chg=key!==D.vk;D.vk=key;if(chg){m.classList.remove('pg');clearTimeout(D.pgt)}
  document.body.dataset.tab=D.tab;document.body.classList.toggle('bgp',S.bgH=='photo');patchMain9(m,({home:vHome,lib:vLib,find:vFind,set:vSet}[D.tab]||vHome)(),!chg);m.scrollTop=y;watchMore();
  document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v==D.tab));if(D.tab=='set'){est();off();try{setAfter()}catch(e){er10(e,'draw@1135')}}loadBio()}
 function theme(){const l=S.theme=='light'||(S.theme=='auto'&&matchMedia('(prefers-color-scheme: light)').matches);
@@ -1422,7 +1430,7 @@ function build(first){let ids=D.ctx.filter(byId);
 function start(ids,first){D.ctx=ids;build(first);D.pos<0?next():play(D.ord[D.pos])}
 const U=new Map(),SIL='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';
 const uo=t=>{let u=U.get(t.id);if(!u){u=URL.createObjectURL(t.blob);U.set(t.id,u)}return u};
-function play(id,swap){const t=byId(id);if(!t)return;D.cur=t.id;D.errs=0;D.resT=0;noteRecent(t.id);
+function play(id,swap){const t=byId(id);if(!t)return;BB.push('play',{id:String(t.id),yt:!!t.yt,mode:swap?'preloaded':'direct',queue:D.ord.length});D.cur=t.id;D.errs=0;D.resT=0;noteRecent(t.id);
  if(t.yt){ytPlay(t,0);mediaMeta(t);ui();saveRes();return}
  if(YP.vid)ytStop();
  const o=au===A1?A2:A1,go=el=>{el.defaultPlaybackRate=el.playbackRate=+S.speed;return el.play()};
@@ -1448,30 +1456,7 @@ function more(){let ids=D.ctx.filter(byId);if(!ids.length)return;
  D.ord=D.ord.concat(ids)}
 function nid(){if(S.rep=='one')return D.cur;if(D.pos+1>=D.ord.length){if(S.rep=='off')return null;more()}return D.ord[D.pos+1]}
 
-/* stall watchdog */
-let _lastT=0,_stall=0;
-setInterval(()=>{
-  if(D.cur==null||P.paused()||document.hidden){ _stall=0; return }
-  const t=P.time();
-  if(Math.abs(t-_lastT)<0.15 && t>0.5){ _stall++ } else { _stall=0 }
-  _lastT=t;
-  if(_stall>=4){ // ~8s stuck
-    _stall=0;
-    const tr=byId(D.cur);
-    if(tr&&!tr.yt&&tr.blob){
-      try{
-        const oldU=U.get(tr.id);
-        if(oldU){ try{URL.revokeObjectURL(oldU)}catch(e){} U.delete(tr.id) }
-        au.src=uo(tr); au.dataset.id=String(tr.id);
-        if(t>1) au.currentTime=Math.max(0,t-1);
-        au.play().catch(()=>{});
-        toast('Recovered stalled playback');
-      }catch(e){}
-    }
-  }
-},2000);
-
-function preload(){
+/* The per-element waiting/stalled recovery below is the sole playback recovery path. */\nfunction preload(){
  if(D.cur==null||!D.ord.length)return;
  const i=nid(),o=au===A1?A2:A1;
  if(i==null||i==D.cur||!byId(i)||byId(i).yt||(!S.gap&&!(+S.xf>0))){
@@ -1734,7 +1719,7 @@ function act(a,d,b,id){
  case 'npc':$('#np').hidden=true;ytShow();return true;
  case 'ecl':closeModal();return true;
  case 'pn':{const x=ed&&ed.t;closeModal();if(x)playNext(x.id);return true}
- case 'tab':D.tab=d.v;D.v=null;D.sel=null;bulkBar();draw();$('#main').scrollTop=0;return true;
+ case 'tab':BB.push('screen',{from:D.tab,to:d.v});D.tab=d.v;D.v=null;D.sel=null;bulkBar();draw();$('#main').scrollTop=0;return true;
  case 'sub':D.sub=d.v;D.v=null;D.sel=null;bulkBar();draw();$('#main').scrollTop=0;return true;
  case 'shufT':S.shuf=!S.shuf;sv();reb();return true;
  case 'upd':toast('Updating…');Promise.all([caches.keys().then(k=>Promise.all(k.filter(x=>x.indexOf('musichere-')===0).map(x=>caches.delete(x)))),navigator.serviceWorker?navigator.serviceWorker.getRegistrations().then(g=>Promise.all(g.filter(x=>location.href.indexOf(x.scope)===0).map(x=>x.unregister()))):0]).catch(e=>er10(e,'promise@1419')).then(()=>{saveRes();location.replace(location.pathname+'?u='+Date.now())});return true;
@@ -2438,7 +2423,7 @@ async function keyTest(svc){if(!idCfg[svc]()){toast('Fill in the '+SVCN[svc]+' f
   else{await acidLookup({trackid:'684c7492-a156-4788-9ef5-d085ab7a3504'});kstSet(svc,{ok:true,m:'Working'+(String(S.acidUser||'').trim()?'':' · add your user key, required from 1 Jan 2027')})}}
  catch(e){const s=kst()[svc];kstSet(svc,{ok:false,cors:s&&s.cors&&e.net?1:0,m:e&&e.message||String(e)})}
  const s=kst()[svc]||{};toast(SVCN[svc]+': '+(s.ok?'✓ ':'✗ ')+(s.m||''));document.querySelectorAll('.ks[data-s="'+svc+'"]').forEach(x=>{x.textContent=kstTxt(svc);x.className='ks '+(s.ok?'good':'bad')})}
-function kRow(svc,name){const s=kst()[svc];return `<div class="sr"><span class="g1">${name}<small class="ks ${idCfg[svc]()&&s?(s.ok?'good':'bad'):''}" data-s="${svc}">${E(kstTxt(svc))}</small></span><button class="chip" data-a="idkt" data-v="${svc}">Test key</button></div>`}
+async function keyTestAll(){const list=['audd','acr','acrh','acid'].filter(s=>idCfg[s]());if(!list.length){toast('Add at least one service key first.');return}BB.push('keys-test-start',{count:list.length});for(let i=0;i<list.length;i++){toast('Checking '+SVCN[list[i]]+' ('+(i+1)+'/'+list.length+')');await keyTest(list[i])}BB.push('keys-test-done',{count:list.length});toast('Service key checks finished. See each service status below.')}\nfunction kRow(svc,name){const s=kst()[svc];return `<div class="sr"><span class="g1">${name}<small class="ks ${idCfg[svc]()&&s?(s.ok?'good':'bad'):''}" data-s="${svc}">${E(kstTxt(svc))}</small></span><button class="chip" data-a="idkt" data-v="${svc}">Test key</button></div>`}
 const kin=(k,n,ph,pw)=>`<div class="kf9"><label class="kl9" for="kf9_${k}">${n}</label><div class="kr9"><input id="kf9_${k}" class="tin" type="${pw?'password':'text'}" data-k="${k}" data-str="1" value="${E(S[k]||'')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${E(ph||'')}"><button type="button" class="kb9" data-a="kpaste" data-v="${k}" aria-label="Paste">Paste</button>${pw?'<button type="button" class="kb9" data-a="keye" data-v="'+k+'" aria-label="Show">Show</button>':''}</div></div>`;
 function idGuide(){return `<details class="idg"><summary><b>Setup guide</b> (about 5 minutes each, all optional)</summary>
 <h4>AudD: recognise a song playing near you</h4><ol class="guide"><li>Open <a href="https://dashboard.audd.io/" target="_blank" rel="noopener">dashboard.audd.io</a> and create an account.</li><li>Start the free trial or a plan. AudD only accepts tokens from accounts with a trial or an active subscription.</li><li>Copy the API token from the dashboard into <b>AudD API token</b> and tap <b>Test key</b>.</li></ol><p class="mut">AudD’s current docs have no humming recognition, so Tunes uses it for recorded music only.</p>
@@ -2455,7 +2440,7 @@ async function bugData(){let sw='unsupported';try{if(navigator.serviceWorker){co
   standalone:!!(navigator.standalone||matchMedia('(display-mode: standalone)').matches),online:navigator.onLine,sw:sw,
   track:t?{id:t.id,title:t.title,artist:t.artist,album:t.album,yt:!!t.yt,type:t.blob&&t.blob.type,size:t.size,cover:t.cover?t.cover.size:0,time:Math.round(P.time()),dur:Math.round(P.dur()||0),paused:P.paused()}:null,
   library:{songs:D.T.length,youtube:D.Y.length,playlists:D.P.length},view:{tab:D.tab,sub:D.sub,v:D.v},eq:{on:!!S.eqOn,graph:!!G,state:G?G.ctx.state:null},
-  settings:s,storage:est,actions:(D.AL||[]).slice(-100),log:(window.__LOG||[]).slice(-300)}}
+  settings:s,storage:est,actions:(D.AL||[]).slice(-100),blackbox:BB.ev.slice(-120),log:(window.__LOG||[]).slice(-300)}}
 const bugDataRaw=bugData;bugData=async function(){return JSON.parse(redact(JSON.stringify(await bugDataRaw())))};
 const bugs=()=>tx(BDB,'r','readonly',s=>s.getAll()).catch(()=>[]);
 async function bugPage(nw){const m=$('#modal');m.hidden=false;const L=(await bugs()).sort((a,b)=>b.id-a.id);D.bugL={};L.forEach(r=>{D.bugL[r.id]=r});
@@ -2581,7 +2566,7 @@ function vSet(){const sl=D.slAt?' (until '+new Date(D.slAt).toLocaleTimeString([
   bt('Tidy all songs','fix','','Fixes names and covers across your library'),bt('Tidy every song again','fixre','','Starts over, even for songs that were already fixed'),
   tg('shrink','Save space (lower quality)'+(canShrink?'':' (not supported here)'),'Off keeps your original files exactly as they are. On re-encodes new imports to a smaller size.'),(S.shrink?se('kbps','Quality when saving space',[[256,'High'],[192,'Good'],[128,'Smaller']]):''),lqRow9()])+
  sg('Artist info','wikipedia musicbrainz wikidata tour concerts bandsintown',[tg('arAuto','Load artist info automatically','Prepares the About card when a song starts'),tg('arWiki','Short biography'),tg('arWD','Awards and record labels'),tg('arTour','Tour dates')],'Comes from free public music sites. Saved for a week so it works offline.')+
- sg('Identification','identify shazam shortcut audd acrcloud acoustid humming lyrics recognize keys api',[bt('Identify a song','ident'),bt('Identify unknown songs in library','idbatch','','Looks for songs with placeholder names and suggests real ones. Nothing changes until you say so.'),'<details class="adv9 keys13"'+(D.ssq?' open':'')+'><summary>Advanced: service keys</summary>'+kin('scName','Shortcut name','Tunes Identify'),
+ sg('Identification','identify shazam shortcut audd acrcloud acoustid humming lyrics recognize keys api',[bt('Identify a song','ident'),bt('Identify unknown songs in library','idbatch','','Looks for songs with placeholder names and suggests real ones. Nothing changes until you say so.'),bt('Auto-test configured keys','idktall','','Checks each configured recognition service and updates its status.'),'<details class="adv9 keys13"'+(D.ssq?' open':'')+'><summary>Advanced: service keys</summary>'+kin('scName','Shortcut name','Tunes Identify'),
   kRow('audd','AudD'),kin('auddTok','AudD API token','Paste token',1),
   kRow('acr','ACRCloud music'),kin('acrHost','Host','identify-eu-west-1.acrcloud.com'),kin('acrKey','Access key','',1),kin('acrSec','Access secret','',1),
   kRow('acrh','ACRCloud humming'),kin('acrHHost','Humming host','identify-eu-west-1.acrcloud.com'),kin('acrHKey','Humming access key','',1),kin('acrHSec','Humming access secret','',1),
@@ -2637,7 +2622,7 @@ function act4(a,d,b,id){switch(a){
  case 'idbatch':idBatch();return true;
  case 'idbstop':D.idBusy=0;return true;
  case 'idbap':idBatchApply();return true;
- case 'idkt':keyTest(d.v);return true;
+ case 'idkt':keyTest(d.v);return true;\n case 'idktall':keyTestAll();return true;
  case 'idplay':closeModal();start(D.T.map(t=>t.id),id);return true;
  case 'idlib':closeModal();$('#np').hidden=true;D.tab='lib';D.v=null;D.sub='songs';D.q=D.idr?D.idr.title:'';draw();ytShow();return true;
  case 'idarc':closeModal();$('#np').hidden=true;D.tab='find';D.it=null;D.sqv=D.idr?(D.idr.title+' '+D.idr.artist).trim():'';draw();ytShow();try{search()}catch(e){er10(e,'reset@2307')}return true;
@@ -4612,6 +4597,24 @@ window.reset16=reset16;
 document.addEventListener('visibilitychange',()=>reset16(document.hidden?'hidden':'visible'));
 addEventListener('pagehide',()=>reset16('pagehide'));addEventListener('pageshow',()=>reset16('pageshow'));addEventListener('blur',()=>reset16('blur'));document.addEventListener('freeze',()=>reset16('freeze'));
 document.addEventListener('touchcancel',()=>{try{window.qdCancel15&&qdCancel15(!document.hidden)}catch(e){er10(e,'tc')}},true);
+})();
+
+// Black-box telemetry: bounded, local-only event history. It is attached to reports only
+// when the user saves/exports a report; no background upload and no credentials/content.
+(function(){
+ const next17=next;let lastAuto17={id:null,at:0};
+ next=function(auto){
+  const id=D.cur==null?'':String(D.cur),now=Date.now();
+  if(auto&&lastAuto17.id===id&&now-lastAuto17.at<1600){
+   BB.push('advance-coalesced',{id,age:now-lastAuto17.at});
+   return;
+  }
+  if(auto)lastAuto17={id,at:now};
+  BB.push('advance',{auto:!!auto,id,position:D.pos,queue:D.ord.length});
+  return next17.apply(this,arguments);
+ };
+ document.addEventListener('visibilitychange',()=>BB.push('visibility',{state:document.hidden?'hidden':'visible'}));
+ window.addEventListener('pagehide',()=>BB.push('lifecycle',{event:'pagehide'}));
 })();
 </script>
 <script src="tune.js"></script>
