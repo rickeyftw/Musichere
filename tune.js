@@ -2,6 +2,16 @@
 (function () {
   var R = document.documentElement;
   R.classList.add('tune18');
+
+  // Keep decorative work light on constrained devices and when the user
+  // explicitly asks the system to save data or reduce motion.
+  var nav = navigator;
+  var net = nav.connection || nav.mozConnection || nav.webkitConnection;
+  var lowMemory = typeof nav.deviceMemory === 'number' && nav.deviceMemory <= 4;
+  var fewCores = typeof nav.hardwareConcurrency === 'number' && nav.hardwareConcurrency <= 4;
+  var saveData = !!(net && net.saveData);
+  var reduceMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  if (lowMemory || fewCores || saveData || reduceMotion) R.classList.add('perf');
   var ua = navigator.userAgent || '';
   if (/iPad|iPhone|iPod/.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)) {
     R.classList.add('ios');
@@ -93,20 +103,26 @@
   /* Home "continue" bar was stuck until the next full redraw. */
   var heroRaf = 0;
   var heroP = -1;
+  var heroAudio = null;
   document.addEventListener('timeupdate', function (e) {
     var t = e.target;
     if (!t || t.tagName !== 'AUDIO' || t.paused) return;
+    // Coalesce frequent media events and always paint the most recent player.
+    heroAudio = t;
     if (heroRaf) return;
     heroRaf = requestAnimationFrame(function () {
       heroRaf = 0;
+      var audio = heroAudio;
+      heroAudio = null;
+      if (!audio || audio.paused) return;
       var bar = document.getElementById('hpi');
       if (!bar) {
         heroP = -1;
         return;
       }
-      var d = t.duration;
+      var d = audio.duration;
       if (!(d > 0)) return;
-      var p = Math.min(1, t.currentTime / d);
+      var p = Math.min(1, audio.currentTime / d);
       if (Math.abs(p - heroP) < 0.004) return;
       heroP = p;
       bar.style.transform = 'scaleX(' + p.toFixed(3) + ')';
