@@ -1456,7 +1456,8 @@ function more(){let ids=D.ctx.filter(byId);if(!ids.length)return;
  D.ord=D.ord.concat(ids)}
 function nid(){if(S.rep=='one')return D.cur;if(D.pos+1>=D.ord.length){if(S.rep=='off')return null;more()}return D.ord[D.pos+1]}
 
-/* The per-element waiting/stalled recovery below is the sole playback recovery path. */\nfunction preload(){
+/* The per-element waiting/stalled recovery below is the sole playback recovery path. */
+function preload(){
  if(D.cur==null||!D.ord.length)return;
  const i=nid(),o=au===A1?A2:A1;
  if(i==null||i==D.cur||!byId(i)||byId(i).yt||(!S.gap&&!(+S.xf>0))){
@@ -2423,7 +2424,8 @@ async function keyTest(svc){if(!idCfg[svc]()){toast('Fill in the '+SVCN[svc]+' f
   else{await acidLookup({trackid:'684c7492-a156-4788-9ef5-d085ab7a3504'});kstSet(svc,{ok:true,m:'Working'+(String(S.acidUser||'').trim()?'':' · add your user key, required from 1 Jan 2027')})}}
  catch(e){const s=kst()[svc];kstSet(svc,{ok:false,cors:s&&s.cors&&e.net?1:0,m:e&&e.message||String(e)})}
  const s=kst()[svc]||{};toast(SVCN[svc]+': '+(s.ok?'✓ ':'✗ ')+(s.m||''));document.querySelectorAll('.ks[data-s="'+svc+'"]').forEach(x=>{x.textContent=kstTxt(svc);x.className='ks '+(s.ok?'good':'bad')})}
-async function keyTestAll(){const list=['audd','acr','acrh','acid'].filter(s=>idCfg[s]());if(!list.length){toast('Add at least one service key first.');return}BB.push('keys-test-start',{count:list.length});for(let i=0;i<list.length;i++){toast('Checking '+SVCN[list[i]]+' ('+(i+1)+'/'+list.length+')');await keyTest(list[i])}BB.push('keys-test-done',{count:list.length});toast('Service key checks finished. See each service status below.')}\nfunction kRow(svc,name){const s=kst()[svc];return `<div class="sr"><span class="g1">${name}<small class="ks ${idCfg[svc]()&&s?(s.ok?'good':'bad'):''}" data-s="${svc}">${E(kstTxt(svc))}</small></span><button class="chip" data-a="idkt" data-v="${svc}">Test key</button></div>`}
+async function keyTestAll(){const list=['audd','acr','acrh','acid','gn','lf','dc'].filter(s=>idCfg[s]());if(!list.length){toast('Add at least one service key first.');return}BB.push('keys-test-start',{count:list.length});for(let i=0;i<list.length;i++){toast('Checking '+SVCN[list[i]]+' ('+(i+1)+'/'+list.length+')');await keyTest(list[i])}BB.push('keys-test-done',{count:list.length});toast('Service key checks finished. See each service status below.')}
+function kRow(svc,name){const s=kst()[svc];return `<div class="sr"><span class="g1">${name}<small class="ks ${idCfg[svc]()&&s?(s.ok?'good':'bad'):''}" data-s="${svc}">${E(kstTxt(svc))}</small></span><button class="chip" data-a="idkt" data-v="${svc}">Test key</button></div>`}
 const kin=(k,n,ph,pw)=>`<div class="kf9"><label class="kl9" for="kf9_${k}">${n}</label><div class="kr9"><input id="kf9_${k}" class="tin" type="${pw?'password':'text'}" data-k="${k}" data-str="1" value="${E(S[k]||'')}" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${E(ph||'')}"><button type="button" class="kb9" data-a="kpaste" data-v="${k}" aria-label="Paste">Paste</button>${pw?'<button type="button" class="kb9" data-a="keye" data-v="'+k+'" aria-label="Show">Show</button>':''}</div></div>`;
 function idGuide(){return `<details class="idg"><summary><b>Setup guide</b> (about 5 minutes each, all optional)</summary>
 <h4>AudD: recognise a song playing near you</h4><ol class="guide"><li>Open <a href="https://dashboard.audd.io/" target="_blank" rel="noopener">dashboard.audd.io</a> and create an account.</li><li>Start the free trial or a plan. AudD only accepts tokens from accounts with a trial or an active subscription.</li><li>Copy the API token from the dashboard into <b>AudD API token</b> and tap <b>Test key</b>.</li></ol><p class="mut">AudD’s current docs have no humming recognition, so Tunes uses it for recorded music only.</p>
@@ -2622,7 +2624,8 @@ function act4(a,d,b,id){switch(a){
  case 'idbatch':idBatch();return true;
  case 'idbstop':D.idBusy=0;return true;
  case 'idbap':idBatchApply();return true;
- case 'idkt':keyTest(d.v);return true;\n case 'idktall':keyTestAll();return true;
+ case 'idkt':keyTest(d.v);return true;
+ case 'idktall':keyTestAll();return true;
  case 'idplay':closeModal();start(D.T.map(t=>t.id),id);return true;
  case 'idlib':closeModal();$('#np').hidden=true;D.tab='lib';D.v=null;D.sub='songs';D.q=D.idr?D.idr.title:'';draw();ytShow();return true;
  case 'idarc':closeModal();$('#np').hidden=true;D.tab='find';D.it=null;D.sqv=D.idr?(D.idr.title+' '+D.idr.artist).trim():'';draw();ytShow();try{search()}catch(e){er10(e,'reset@2307')}return true;
