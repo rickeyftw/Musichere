@@ -1419,10 +1419,17 @@ function play(id,swap){const t=byId(id);if(!t)return;D.cur=t.id;D.errs=0;D.resT=
  const o=au===A1?A2:A1,go=el=>{el.defaultPlaybackRate=el.playbackRate=+S.speed;return el.play()};
  const readySwap=swap&&!document.hidden&&String(o.dataset.id)===String(id)&&o.getAttribute('src')&&o.readyState>=2;
  if(readySwap){
-  const old=au; au=o; try{au.currentTime=0}catch(e){er10(e,'play@1152')} if(!D.xfing)old.pause();
-  go(au).catch(()=>{au=old; au.src=uo(t); au.dataset.id=String(id); go(au).catch(e=>{if(!e||e.name!='AbortError')toast('Couldn’t play that song. Try another one.')})});
+  const old=au;au=o;try{au.currentTime=0}catch(e){er10(e,'play@1152')}if(!D.xfing)old.pause();
+  go(o).catch(()=>{
+   /* A rejected preload belongs to the track that requested it, not whichever track is current later. */
+   if(au!==o||String(D.cur)!==String(id)||String(o.dataset.id)!==String(id))return;
+   au=old;old.src=uo(t);old.dataset.id=String(id);
+   go(old).catch(e=>{if(au===old&&String(D.cur)===String(id)&&String(old.dataset.id)===String(id)&&(!e||e.name!='AbortError'))toast('Couldn’t play that song. Try another one.')})
+  });
  }else{
-  try{au.src=uo(t); au.dataset.id=String(id); go(au).catch(e=>{if(!e||e.name!='AbortError')toast('Couldn’t play that song. Try another one.')})}catch(e){toast('Couldn’t play that song. Try another one.')}
+  const target=au;
+  try{target.src=uo(t);target.dataset.id=String(id);go(target).catch(e=>{if(target===au&&String(D.cur)===String(id)&&String(target.dataset.id)===String(id)&&(!e||e.name!='AbortError'))toast('Couldn’t play that song. Try another one.')})}
+  catch(e){if(target===au&&String(D.cur)===String(id)&&String(target.dataset.id)===String(id))toast('Couldn’t play that song. Try another one.')}
  }
  mediaMeta(t);ui();saveRes()}
 function pick(id){build(id);play(id)}
