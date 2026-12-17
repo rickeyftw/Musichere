@@ -1170,6 +1170,11 @@ html.sa11,html.sa11 body{height:100vh!important;min-height:100vh!important}
  .nbg{filter:none!important;opacity:.16!important}
  #nav button{transition:none!important}
 }
+/* Mobile rendering budget: remove expensive full-screen compositing during scroll/navigation. */
+html.perf #nav,html.perf .mi,html.perf #toast,html.perf #bulk,html.perf #bfab{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+html.perf .nbg{filter:none!important;opacity:.12!important}
+html.perf #nav button{transition:none!important}
+html.perf .r,html.perf .tile{transition:none!important}
 </style>
 <link rel="stylesheet" href="tune.css">
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
@@ -1305,7 +1310,7 @@ let dbp;try{dbp=new Promise((ok,no)=>{const r=indexedDB.open('tunes',1);r.onupgr
 const db=(m,f)=>dbp.then(d=>new Promise((ok,no)=>{const t=d.transaction('t',m),r=f(t.objectStore('t'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)}));
 const put=t=>{D.libVer=(D.libVer||0)+1;return db('readwrite',s=>s.put(t)).catch(()=>toast('Couldn’t save that. Your phone’s storage may be full.'))};
 const save=t=>t&&t.yt?(svy(),Promise.resolve()):put(t);
-const persistReq=()=>{try{navigator.storage.persist()}catch(e){er10(e,'persistReq@1031')}};
+const persistReq=()=>{try{return navigator.storage&&navigator.storage.persist?Promise.resolve(navigator.storage.persist()).catch(e=>{er10(e,'persistReq@1031');return false}):Promise.resolve(false)}catch(e){er10(e,'persistReq@1031');return Promise.resolve(false)}};
 
 /* ---------- covers ---------- */
 const cu={};
@@ -2043,16 +2048,20 @@ function loadBio(){const v=D.v;if(!v||v.k!='artist'||unk(v.v)||!$('#bio'))return
  if(AP[v.v]){$('#bio').innerHTML=bioHtml(AP[v.v]);return}
  if(navigator.onLine)bio(v.v).then(p=>{if(D.v===v&&$('#bio'))$('#bio').innerHTML=bioHtml(p)}).catch(e=>er10(e,'promise@1729'))}
 async function exportLib(){
- if(!D.T.length&&!D.Y.length)return toast('There is nothing to export yet. Add some music first.');
- toast('Preparing export…');
+ if(!D.T.length&&!D.Y.length&&!D.P.length)return toast('There is nothing to export yet. Add some music first.');
+ toast('Preparing complete offline backup…');
  const parts=[],t=D.T.map(x=>{const m=Object.assign({},x);delete m.blob;delete m.cover;m.bt=x.blob.type;m.bl=x.blob.size;m.cl=x.cover?x.cover.size:0;parts.push(x.blob);if(x.cover)parts.push(x.cover);return m});
- const h=new TextEncoder().encode(JSON.stringify({v:1,t,p:D.P,y:D.Y})),n=new Uint8Array(4);new DataView(n.buffer).setUint32(0,h.length);
- const f=new File([new Uint8Array([84,85,78,69,83,66,75,49]),n,h,...parts],'tunes-library.tunes',{type:'application/octet-stream'});
+ const [xk,xv]=await Promise.all([tx(XDB,'kv','readonly',s=>s.getAllKeys()),tx(XDB,'kv','readonly',s=>s.getAll())]);
+ const secrets=['auddTok','acrKey','acrSec','acrHKey','acrHSec','acidApp','acidUser','gnTok','dcTok','lfKey','lfTok','lastFmKey'];
+ const settings=Object.assign({},S);secrets.forEach(k=>delete settings[k]);
+ const payload={v:2,t,p:D.P,y:D.Y,s:settings,x:xk.map((k,i)=>[k,xv[i]]),h:D.H||[],bb:BB.ev.slice(-BB.max)};
+ const head=new TextEncoder().encode(JSON.stringify(payload)),n=new Uint8Array(4);new DataView(n.buffer).setUint32(0,head.length);
+ const f=new File([new Uint8Array([84,85,78,69,83,66,75,50]),n,head,...parts],'tunes-complete-backup.tunes',{type:'application/octet-stream'});
  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){if(e&&e.name=='AbortError')return}
- const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Export saved to Downloads.')}
+ const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),60000);toast('Complete backup saved to Downloads.')}
 async function importLib(f){
  try{const b=new DataView(await f.slice(0,12).arrayBuffer());
-  if(String.fromCharCode(...new Uint8Array(b.buffer,0,8))!=='TUNESBK1')throw 0;
+  const magic=String.fromCharCode(...new Uint8Array(b.buffer,0,8));if(magic!=='TUNESBK1'&&magic!=='TUNESBK2')throw 0;
   const hl=b.getUint32(8),J=JSON.parse(new TextDecoder().decode(await f.slice(12,12+hl).arrayBuffer()));
   let o=12+hl,n=0,k=0;const map={};
   for(const m of J.t){k++;
@@ -2064,7 +2073,12 @@ async function importLib(f){
   (J.y||[]).forEach(y=>{if(y&&y.yt&&y.id&&!D.Y.some(z=>z.id==y.id))D.Y.push(y)});svy();
   (J.p||[]).forEach((p,i)=>{const ids=p.ids.map(x=>typeof x=='string'&&/^y/.test(x)?x:map[x]).filter(Boolean),ex=D.P.find(q=>q.name==p.name);
    if(ex)ids.forEach(x=>{if(!ex.ids.includes(x))ex.ids.push(x)});else D.P.push({id:Date.now()+i,name:p.name,ids})});
-  spl();persistReq();draw();toast(`Imported ${n} song${n==1?'':'s'}.`)}
+  spl();
+  if(J.s&&typeof J.s==='object'){Object.assign(S,J.s);sv()}
+  if(Array.isArray(J.x)&&J.x.length)await tx(XDB,'kv','readwrite',s=>{J.x.forEach(p=>{if(Array.isArray(p)&&p.length===2)s.put(p[1],p[0])})});
+  if(Array.isArray(J.h)){D.H=J.h.slice(-500);try{localStorage.setItem('tnh',JSON.stringify(D.H))}catch(e){er10(e,'backup history')}}
+  if(Array.isArray(J.bb)){BB.ev=J.bb.slice(-BB.max);BB.save()}
+  persistReq();draw();toast(`Imported ${n} song${n==1?'':'s'} and restored saved offline information.`)}
  catch(e){toast('That doesn’t look like a Tunes library file.')}}
 
 /* ===================== grok4 ===================== */
@@ -2772,7 +2786,7 @@ npv=function(){const n=$('#np'),t=D.cur==null?null:byId(D.cur);if(n.hidden)retur
  '<div class="nbar"><button data-a="lyr" data-id="'+E(t.id)+'">'+ic('quote')+'Lyrics</button>'+(ao?'<button data-a="artist" data-v="'+E(t.artist)+'">'+ic('person')+'Artist</button>':'<button data-a="menu" data-id="'+E(t.id)+'">'+ic('more')+'More</button>')+(yt?'<button data-a="ytv">'+ic('yt')+(S.ytv?'Smaller':'Bigger')+'</button>':'<button id="outb" class="'+(D.wl?'hot':'')+'" data-a="outp">'+ic('airplay')+'Output</button>')+'<button data-a="queue">'+ic('queue')+'Up Next</button></div>';
  const s=$('#ns');if(s)seekP(s);npUpd(n,t);npBgApply();arPrefetch(t)};
 /* lyrics (LRCLIB) */
-async function lyGet(t){const key='ly:'+norm(t.title)+'|'+norm(t.artist||'');try{const c=await kget(key);if(c&&(!c.none||Date.now()-c.at<864e5))return c}catch(e){er10(e,'lyGet@2451')}
+async function lyGet(t){const key='ly:'+norm(t.title)+'|'+norm(t.artist||'');try{const c=await kget(key);if(c&&(!c.none||Date.now()-c.at<864e5||!navigator.onLine))return c}catch(e){er10(e,'lyGet@2451')}
  if(!navigator.onLine)throw new Error('offline');const H={headers:{'Lrclib-Client':'Tunes (https://github.com/rickeyftw/Musichere)'}},ar=unk(t.artist)?'':(t.artist||'');let j=null;const d=Math.round((t.id==D.cur?P.dur():0)||t.dur||0);
  if(ar){try{const r=await vf('https://lrclib.net/api/get?track_name='+encodeURIComponent(t.title)+'&artist_name='+encodeURIComponent(ar)+(t.album&&!unk(t.album)?'&album_name='+encodeURIComponent(t.album):'')+(d&&isFinite(d)?'&duration='+d:''),H);if(r.ok){j=await r.json();if(j&&!lyOk10(t,j))j=null}}catch(e){er10(e,'lyrics get')}}
  if(!j||!(j.plainLyrics||j.syncedLyrics||j.instrumental)){try{const r=await vf('https://lrclib.net/api/search?q='+encodeURIComponent((t.title+' '+ar).trim()),H);if(r.ok){const L=await r.json(),n=norm(t.title);j=L.find(x=>lyOk10(t,x)&&norm(x.trackName)==n&&(x.syncedLyrics||x.plainLyrics))||L.find(x=>lyOk10(t,x)&&(x.syncedLyrics||x.plainLyrics))||null}}catch(e){er10(e,'lyGet@2454')}}
@@ -4149,8 +4163,9 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  if(first=='slow'){D.nid=Math.max(D.nid,Date.now());toast('Your library is slow to open. Still trying…');lp.then(()=>{safeDraw();toast('Library loaded')},()=>toast('Couldn’t open your library. Close Tunes and open it again.'))}
  try{restore()}catch(e){er10(e,'load@3738')}persistReq();safeDraw();idle9(()=>migrate9().catch(e=>er10(e,'promise@3738')),2500);try{ui()}catch(e){er10(e,'load@3738')}try{g4init()}catch(e){console.error('g4init',e)}window.__ready=true;
  setTimeout(()=>{if(D.Y.length&&navigator.onLine){ytApi().catch(e=>er10(e,'promise@3739'));D.Y.filter(y=>y.nm).forEach(y=>ytMetaFill(y))}},2500)})();
-/* ===== grok11: tab switch crossfade (transform + opacity only) ===== */
-(function(){let last=null;const d0=draw;draw=function(){const t=D.tab,ch=last!==null&&t!==last&&!navDepth();last=t;d0.apply(this,arguments);if(ch&&!RM()){const m=$('#main');if(m)[...m.children].slice(0,8).forEach(c=>{try{c.animate([{opacity:0,transform:'translate3d(0,6px,0)'},{opacity:1,transform:'none'}],{duration:280,easing:'cubic-bezier(.2,.9,.25,1)'})}catch(e){er10(e,'g11tab')}})}}})();
+/* Screen changes should be immediate; animating every child on each tab switch
+   caused repeated compositing work on mobile Safari. Keep the native sheet motions. */
+(function(){const d0=draw;draw=function(){return d0.apply(this,arguments)}})();
 
 /* ===== grok12: native wins ===== */
 /* each tab keeps its own scroll position; tapping the tab you are already on scrolls to the top (iOS) */
@@ -4271,7 +4286,8 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
    ex.forEach(x=>{map.forEach(([k,lab])=>{if(String(x.role||'').indexOf(k)>=0){(cr[lab]=cr[lab]||[]);const n=String(x.name||'').replace(/\s*\(\d+\)$/,'');if(n&&!cr[lab].includes(n))cr[lab].push(n)}})});
    const L=Object.keys(cr).map(k=>({r:k,n:cr[k],src:'Discogs'}));if(L.length)return L}return null}
  /* cached per song (versioned "gn14:" entries): a match for 30 days, "nothing found" for a day */
- window.gi14Get=async function(t,force){const k=key(t);if(!force){try{const c=await kget(k);if(c&&Date.now()-c.at<(c.none?864e5:30*864e5)){G.lab[k]=c.g?'Genius':'Song info';return c}}catch(e){er10(e,'gi14 cache')}}
+ window.gi14Get=async function(t,force){const k=key(t);if(!force){try{const c=await kget(k);if(c&&(!c.none||Date.now()-c.at<864e5||!navigator.onLine)){G.lab[k]=c.g?'Genius':'Song info';return c}}catch(e){er10(e,'gi14 cache')}}
+  if(!navigator.onLine)return{none:1,why:'offline'};
   if(G.busy[k])return G.busy[k];
   const run=(async()=>{let R=await DL(genius(t),28000,'Genius');if(!R||!R.g){const why=R&&R.none;const f=await DL(fallback(t),40000,'fallback');R=f?Object.assign(f,{why}):{none:1,why}}
    R.at=Date.now();R.ver10={ok:true,how:R.g?'genius title+artist':'mb title+artist'+(dur(t)?'+duration':'')};G.lab[k]=R.g?'Genius':'Song info';
@@ -4288,9 +4304,12 @@ document.addEventListener('touchcancel',()=>{clearTimeout(D.lp);if(sw0){sw0.styl
  /* the sheet */
  const P2={ly:'Lyrics',ab:'About',cr:'Credits',cn:'Connections'};
  window.gi14Open=async function(id,force){const t=byId(id)||byId(D.cur);if(!t)return;const m=$('#modal');m.hidden=false;m.scrollTop=0;D.lyId=t.id;D.mt=t;D.gi14=t.id;clearInterval(D.lyT);
-  m.innerHTML='<div class="shd"><button class="chip" data-a="ecl">Done</button><h2 id="gi14h">'+E(gi14Label(t))+'</h2><span class="shs"></span></div><div class="mhd">'+art(t)+'<div class="g1"><b>'+E(t.title)+'</b><small>'+E(t.artist||'')+'</small></div></div><div class="seg gi14seg" role="tablist" hidden></div><div id="gi14b" class="gi14b"><div class="gi14ld"><span class="sk9"></span><span class="sk9"></span><span class="sk9"></span><p class="mut">Looking up lyrics and song info…</p></div></div><p class="mut srcs gi14src" id="gi14src"></p>';
-  const [ly,R]=await Promise.all([DL(lyGet(t),16000,'lyrics'),DL(gi14Get(t,force),60000,'song info')]);
-  if(D.gi14!==t.id||m.hidden||!$('#gi14b'))return;gi14Render(t,ly||{},R||{none:1})};
+  m.innerHTML='<div class="shd"><button class="chip" data-a="ecl">Done</button><h2 id="gi14h">'+E(gi14Label(t))+'</h2><span class="shs"></span></div><div class="mhd">'+art(t)+'<div class="g1"><b>'+E(t.title)+'</b><small>'+E(t.artist||'')+'</small></div></div><div class="seg gi14seg" role="tablist" hidden></div><div id="gi14b" class="gi14b"><div class="gi14ld"><span class="sk9"></span><span class="sk9"></span><span class="sk9"></span><p class="mut">Checking saved song information…</p></div></div><p class="mut srcs gi14src" id="gi14src"></p>';
+  let ly=null,R=null,lyDone=false,infoDone=false;
+  const paint=()=>{if(D.gi14!==t.id||m.hidden||!$('#gi14b'))return;const found=(ly&&!ly.none)||(R&&!R.none);if(found||(lyDone&&infoDone))gi14Render(t,ly||{none:1},R||{none:1})};
+  const lp=DL(lyGet(t),16000,'lyrics').then(v=>{ly=v;lyDone=true;paint()});
+  const rp=DL(gi14Get(t,force),60000,'song info').then(v=>{R=v;infoDone=true;paint()});
+  await Promise.all([lp,rp])};
  window.gi14Render=function(t,ly,R){const b=$('#gi14b'),sg=document.querySelector('#modal .gi14seg'),h=$('#gi14h'),src=$('#gi14src');if(!b)return;
   const syn=lyParse(ly.synced||''),lines=syn.length?syn.map(l=>l.x):String(ly.plain||'').split('\n');const hasLy=!!(syn.length||String(ly.plain||'').trim());
   const refs=R.g&&R.refs||[],map=hasLy&&refs.length?gi14Map(lines,refs):[];D.gi14R=R;D.gi14refs=refs;
