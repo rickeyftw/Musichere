@@ -2356,7 +2356,8 @@ async function idRun(kind,inp,all){D.idc=[];D.idSel=-1;D.idr=null;D.idSt=[];D.id
  const top=D.idc[0];if(top&&top.mbid&&(!top.album||!top.cover))await mbEnrich(top);
  if(top&&top.conf>=60){D.idSel=0;D.idr=top;idSave({title:top.title,artist:top.artist,album:top.album,src:top.srcs.join(' + '),conf:top.conf,at:Date.now()})}
  idRender();return D.idc}
-const libHit=c=>{const n=norm(c.title),a=norm(c.artist);return D.T.find(t=>norm(t.title)==n&&(!a||!t.artist||norm(t.artist).includes(a)||a.includes(norm(t.artist))))};
+let idHitIndex9=new Map();
+const libHit=c=>{const n=norm(c.title),a=norm(c.artist),L=idHitIndex9.get(n)||[];return L.find(t=>!a||!t.artist||norm(t.artist).includes(a)||a.includes(norm(t.artist)))};
 function idActs(c,hit){const cur=D.cur!=null?byId(D.cur):null;return `<div class="idacts">${hit?`<button class="btn" data-a="idplay" data-id="${E(hit.id)}">Play from library</button>`:'<button class="chip" data-a="idlib">Search my library</button>'}<a class="chip" href="https://www.youtube.com/results?search_query=${encodeURIComponent((c.title+' '+c.artist).trim())}" target="_blank" rel="noopener">Search YouTube</a>${c.artist?`<button class="chip" data-a="artist" data-v="${E(String(c.artist).split(/,|&/)[0].trim())}">About the artist</button>`:''}<button class="chip" data-a="idarc">Find on archive.org</button>${cur&&!cur.yt?`<button class="chip" data-a="idfix">Fix info of “${E(cur.title.slice(0,22))}”</button>`:''}</div>`}
 function idRow(c,i){const sel=D.idSel==i,hit=libHit(c);return `<div class="cand${sel?' on':''}"><div class="r" data-a="idpick" data-i="${i}">${c.cover?`<img class="a" src="${E(c.cover)}" alt="" loading="lazy" onerror="this.style.visibility='hidden'">`:`<div class="a ph" style="background:hsl(${hue(c.title)} 40% 30%)"></div>`}<div class="g1"><b>${E(c.title)}</b><small>${E([c.artist||'Unknown artist',c.album,c.year].filter(Boolean).join(' · '))}</small><small class="src">${E(c.srcs.join(' + '))}${c.lyr?' · line found in lyrics':''}${hit?' · in your library':''}</small></div><span class="pill${c.conf>=85?' on':''}" title="Confidence">${c.conf}%</span></div>${sel?idActs(c,hit):''}</div>`}
 function idRender(){const e=$('#idout');if(!e)return;let h='';const L=D.idLast;
@@ -3493,6 +3494,10 @@ idRender=function(){const e=$('#idout');if(!e)return;const L=D.idLast;let h='';
  else if(L&&!D.idBusy&&(D.idSt&&D.idSt.length)){h+='<div class="card fail9"><b>Couldn’t recognize this one</b><p class="mut">Try a longer clip closer to the speaker, or hum the melody.</p><div class="ra9"><button class="btn" data-a="idagain9">Try again</button><button class="chip" data-a="idhum">Try humming</button></div></div>'}
  if(L&&L.kind=='lyrics'){const q='"'+L.inp.q+'"';h+='<div class="chips idlk"><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(q+' lyrics')+'">Google the line</a><a class="chip" target="_blank" rel="noopener" href="https://genius.com/search?q='+encodeURIComponent(q)+'">Search Genius</a></div>'}
  if(D.idStopped&&!D.idBusy)h+='<button class="chip" data-a="idall">Search all sources</button>';
+/* Build the local-title index once per identify render. Previously each candidate scanned every saved track. */
+const idRenderIndexed9=idRender;
+idRender=function(){idHitIndex9=new Map();for(const t of D.T){const k=norm(t.title);if(!idHitIndex9.has(k))idHitIndex9.set(k,[]);idHitIndex9.get(k).push(t)}return idRenderIndexed9.apply(this,arguments)};
+
  if(D.idSt&&D.idSt.length)h+='<details class="card det9"><summary>Details</summary>'+D.idSt.map(r=>'<div><b>'+E(r.name)+'</b><span class="'+(r.ok===false?'bad':r.ok?'good':'')+'">'+E(r.s)+'</span></div>').join('')+'</details>';
  const keep=$('#lyr9')&&$('#lyr9').innerHTML;e.innerHTML=h;if(keep&&$('#lyr9'))$('#lyr9').innerHTML=keep};
 function act9b(a,d,b,id){switch(a){
