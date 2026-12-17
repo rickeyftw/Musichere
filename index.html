@@ -1284,7 +1284,7 @@ function vjp(u,o){o=o||{};const h=hostOf10(u),c=cfg10(h),src=c.name||h,p=String(
 
 const D={P:[],T:[],tab:'home',sub:'songs',v:null,q:'',sqv:'',Y:[],sel:null,cur:null,ord:[],pos:-1,ctx:[],res:null,it:null,nid:1,url:null,errs:0};
 /* blackbox: ring buffer of recent operational events for self-diagnostics */
-const BB={max:120,ev:[],push(k,d){try{this.ev.push({t:Date.now(),k,d:d||null});if(this.ev.length>this.max)this.ev.shift()}catch(e){}}};
+const BB={max:120,ev:[],tm:0,load(){try{const a=JSON.parse(localStorage.getItem('tnbb17')||'[]');if(Array.isArray(a))this.ev=a.filter(x=>x&&typeof x.k=='string').slice(-this.max)}catch(e){er10(e,'bb-load')}},save(){try{localStorage.setItem('tnbb17',JSON.stringify(this.ev.slice(-this.max)))}catch(e){er10(e,'bb-save')}},push(k,d){try{this.ev.push({t:Date.now(),k,d:d||null});if(this.ev.length>this.max)this.ev.shift();clearTimeout(this.tm);this.tm=setTimeout(()=>this.save(),5000)}catch(e){er10(e,'bb-push')}}};BB.load();
 try{D.P=JSON.parse(localStorage.getItem('tnp')||'[]')}catch(e){er10(e,'one@1011')}
 D.H=[];try{D.H=JSON.parse(localStorage.getItem('tnh')||'[]')||[]}catch(e){er10(e,'one@1012')}
 try{D.Y=(JSON.parse(localStorage.getItem('tny')||'[]')||[]).filter(y=>y&&y.yt&&y.id)}catch(e){er10(e,'one@1013')}
@@ -4617,7 +4617,7 @@ document.addEventListener('touchcancel',()=>{try{window.qdCancel15&&qdCancel15(!
   return next17.apply(this,arguments);
  };
  document.addEventListener('visibilitychange',()=>BB.push('visibility',{state:document.hidden?'hidden':'visible'}));
- window.addEventListener('pagehide',()=>BB.push('lifecycle',{event:'pagehide'}));
+ window.addEventListener('pagehide',()=>{BB.push('lifecycle',{event:'pagehide'});BB.save()});
 })();
 </script>
 <script src="tune.js"></script>
