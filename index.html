@@ -3494,12 +3494,12 @@ idRender=function(){const e=$('#idout');if(!e)return;const L=D.idLast;let h='';
  else if(L&&!D.idBusy&&(D.idSt&&D.idSt.length)){h+='<div class="card fail9"><b>Couldn’t recognize this one</b><p class="mut">Try a longer clip closer to the speaker, or hum the melody.</p><div class="ra9"><button class="btn" data-a="idagain9">Try again</button><button class="chip" data-a="idhum">Try humming</button></div></div>'}
  if(L&&L.kind=='lyrics'){const q='"'+L.inp.q+'"';h+='<div class="chips idlk"><a class="chip" target="_blank" rel="noopener" href="https://www.google.com/search?q='+encodeURIComponent(q+' lyrics')+'">Google the line</a><a class="chip" target="_blank" rel="noopener" href="https://genius.com/search?q='+encodeURIComponent(q)+'">Search Genius</a></div>'}
  if(D.idStopped&&!D.idBusy)h+='<button class="chip" data-a="idall">Search all sources</button>';
-/* Build the local-title index once per identify render. Previously each candidate scanned every saved track. */
-const idRenderIndexed9=idRender;
-idRender=function(){idHitIndex9=new Map();for(const t of D.T){const k=norm(t.title);if(!idHitIndex9.has(k))idHitIndex9.set(k,[]);idHitIndex9.get(k).push(t)}return idRenderIndexed9.apply(this,arguments)};
 
  if(D.idSt&&D.idSt.length)h+='<details class="card det9"><summary>Details</summary>'+D.idSt.map(r=>'<div><b>'+E(r.name)+'</b><span class="'+(r.ok===false?'bad':r.ok?'good':'')+'">'+E(r.s)+'</span></div>').join('')+'</details>';
  const keep=$('#lyr9')&&$('#lyr9').innerHTML;e.innerHTML=h;if(keep&&$('#lyr9'))$('#lyr9').innerHTML=keep};
+/* Build the local-title index once per identify render; candidate rows then use constant-time title buckets. */
+const idRenderIndexed9=idRender;
+idRender=function(){idHitIndex9=new Map();for(const t of D.T){const k=norm(t.title);if(!idHitIndex9.has(k))idHitIndex9.set(k,[]);idHitIndex9.get(k).push(t)}return idRenderIndexed9.apply(this,arguments)};
 function act9b(a,d,b,id){switch(a){
  case 'fix1':{const t=typeof ed!=='undefined'&&ed&&ed.t;if(!t)return false;closeModal();toast9('Looking up song info…',{busy:1});
   fixOne(t,true).then(h=>{ui();draw();const r=D.fx9;if(h)toast9('Updated info for '+t.title);else if(r&&r.conf==='amb'&&r.top.length)pick9(t,r.top);else if(r&&r.err)toast9('Couldn’t look that up. Check your connection.');else toast9('Couldn’t find this song’s info',{act:'Fix info',a:'fixinfo9',id:t.id})}).catch(()=>toast9('Couldn’t look that up. Check your connection.'));return true}
