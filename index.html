@@ -1391,7 +1391,7 @@ function vFind(){
  if(D.res=='load')return h+'<p class="mut">Searching…</p>';
  if(D.res=='err')return h+'<p class="mut">Search failed. Check your connection.</p>';
  if(D.res)return h+(D.res.length?D.res.map(r=>`<div class="r" data-a="item" data-id="${E(r.identifier)}" data-n="${E(r.title)}"><div class="g1"><b>${E(r.title)}</b><small>${E([].concat(r.creator||'')[0])}</small></div>&#8250;</div>`).join(''):'<p class="mut">No results.</p>');
- return h+'<p class="mut">Search for an artist, album, or collection, or paste an archive.org link or a direct link to an audio file. Songs download into the app and play offline. YouTube links are saved to Library → YouTube and stream online.</p>'}
+ return h+'<div class="card mi-import"><b>Import audio or video</b><p class="mut">Paste a direct media-file link, or choose a file from Files. Video audio is extracted on this device.</p><form id="mi-url-form"><input id="mi-url" type="url" inputmode="url" placeholder="https://example.com/audio.mp3" autocomplete="url"><button class="btn" id="mi-url-submit" type="submit">Import link</button></form><input id="mi-file" type="file" accept="audio/*,video/*,.mp3,.m4a,.aac,.flac,.ogg,.opus,.wav,.mp4,.mov,.m4v,.webm" multiple><button class="chip" type="button" data-mi-action="choose">Choose audio or video file</button><p class="mut" style="font-size:12px">Direct links must allow browser access (CORS). YouTube, Spotify and other protected streaming pages cannot be downloaded here. Video extraction saves WAV; it does not claim to create MP3.</p></div><p class="mut">Search for an artist, album, or collection, or paste an archive.org link. Songs download into the app and play offline. YouTube links are saved to Library → YouTube and stream online.</p>'}
 const sel=(k,o)=>`<select data-k="${k}">${o.map(([v,n])=>`<option value="${v}"${S[k]==v?' selected':''}>${n}</option>`).join('')}</select>`;
 const chk=(k,n)=>`<label class="r"><span class="g1">${n}</span><input type="checkbox" data-k="${k}"${S[k]?' checked':''}></label>`;
 const opt=(n,c)=>`<label class="r"><span class="g1">${n}</span>${c}</label>`;
@@ -4585,5 +4585,6 @@ document.addEventListener('touchcancel',()=>{try{window.qdCancel15&&qdCancel15(!
 })();
 </script>
 <script src="tune.js"></script>
+<script src="importer.js"></script>
 </body>
 </html>
