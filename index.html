@@ -1180,6 +1180,11 @@ html.perf .r,html.perf .tile{transition:none!important}
    Swipe motion belongs to the carousel wrapper, not a spring scale on the cover. */
 #np .artw .a.big,#np.pl .artw .a.big{transform:none!important;transition:none!important}
 #np .artw>.car16 .a.big{transform:none!important;transition:none!important}
+
+/* grok31: decouple Now Playing artwork geometry from the flex layout and track metadata.
+   The artwork slot has a stable viewport-derived square across song DOM rebuilds. */
+#np>.artw{flex:0 0 auto!important;width:100%!important;height:min(82vw,42dvh)!important;min-height:0!important;max-height:min(82vw,42dvh)!important;container-type:normal!important;}
+#np .artw .a.big{display:block!important;width:min(82vw,42dvh)!important;height:min(82vw,42dvh)!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;}
 </style>
 <link rel="stylesheet" href="tune.css">
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
