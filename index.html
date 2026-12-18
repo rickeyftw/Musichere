@@ -3211,7 +3211,7 @@ function lazyThumb(t,sz,k){if(cuS.get(k))return;if(!('IntersectionObserver' in w
 /* --- song change: decode the new artwork before swapping, and never stack transitions --- */
 const NP8={wait:null,dec:new Set()};
 const npv7=npv;npv=function(){const n=$('#np'),t=D.cur!=null?byId(D.cur):null;
- if(!n.hidden&&t&&n.dataset.tid&&n.dataset.tid!==String(t.id)&&!RM()){
+ if(!n.hidden&&t&&n.dataset.tid&&n.dataset.tid!==String(t.id)&&!RM()&&!D.car16&&!D.swSkip){
   n.querySelectorAll('.ghost7').forEach(g=>g.getAnimations().forEach(a=>{try{a.finish()}catch(e){er10(e,'npv@2862')}}));
   const k=String(t.id),u0=curl(t),u=u0?srcFor(u0,true,0).src:'';
   if(u&&!NP8.dec.has(u)){if(NP8.wait===k)return;NP8.wait=k;const im=new Image();im.decoding='async';im.src=u;
