@@ -1185,6 +1185,13 @@ html.perf .r,html.perf .tile{transition:none!important}
    The artwork slot has a stable viewport-derived square across song DOM rebuilds. */
 #np>.artw{flex:0 0 auto!important;width:100%!important;height:min(82vw,42dvh)!important;min-height:0!important;max-height:min(82vw,42dvh)!important;container-type:normal!important;}
 #np .artw .a.big{display:block!important;width:min(82vw,42dvh)!important;height:min(82vw,42dvh)!important;max-width:100%!important;max-height:100%!important;object-fit:cover!important;}
+
+/* grok33: persistent artwork strip; all three covers share one immutable viewport-sized slot */
+#np .artw{position:relative!important;overflow:hidden!important;isolation:isolate!important}
+#np .artw>.car16track{position:absolute!important;inset:0 auto 0 0!important;width:300%!important;height:100%!important;display:block!important;pointer-events:none!important;z-index:2!important}
+#np .artw>.car16track .car16slot{box-sizing:border-box!important}
+#np .artw>.car16track .car16slot .a.big{display:block!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;object-fit:cover!important;transform:none!important;transition:none!important}
+#np .artw>.a.big{opacity:0!important}
 </style>
 <link rel="stylesheet" href="tune.css">
 <script>try{if(navigator.standalone===true||matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches)document.documentElement.classList.add('sa11')}catch(e){window.__sa11e=String(e)}</script>
@@ -4548,9 +4555,9 @@ CR.build=function(el){
  const items=[nb(-1),D.cur!=null?byId(D.cur):null,nb(1)];
  track.innerHTML='';
  items.forEach((t,i)=>{const slot=document.createElement('div');slot.className='car16slot';slot.style.cssText='position:absolute;top:0;left:'+(i*100/3)+'%;width:33.333333%;height:100%;overflow:hidden;display:flex;align-items:center;justify-content:center';if(t)slot.innerHTML=art(t,'big');track.appendChild(slot)});
- track.style.transition='none';track.style.transform='translate3d(-33.333333%,0,0)';
+ track.style.cssText='position:absolute;inset:0 auto 0 0;width:300%;height:100%;overflow:visible;pointer-events:none;z-index:2;will-change:transform;';track.style.transition='none';track.style.transform='translate3d(-33.333333%,0,0)';
  const base=el.querySelector(':scope > .a.big');if(base)base.style.opacity='0';
- CR.track=track;CR.pel=el;CR.pid=D.cur;CR.n={[-1]:items[0],[1]:items[2]};
+ CR.track=track;CR.pel=el;CR.pid=D.cur;CR.W=el.offsetWidth+24;CR.n={[-1]:items[0],[1]:items[2]};
  const imgs=Array.from(track.querySelectorAll('img'));
  CR.ready=Promise.all(imgs.map(im=>im.decode?im.decode().catch(e=>er10(e,'car16 decode')):Promise.resolve()));
 };
@@ -4572,7 +4579,7 @@ CR.end=function(el,dx,vx){
  const onEnd=e=>{if(e.target===track&&e.propertyName==='transform')done()};
  track.addEventListener('transitionend',onEnd);setTimeout(()=>{if(CR.el===el)done()},duration+80);
 };
-const npv16=npv;npv=function(){npv16.apply(this,arguments);try{if(!$('#np').hidden&&!SC.on){const d=+P.dur(),c=+P.time();if(d>0&&isFinite(d)){lastSec=c|0;times(c,d)}}}catch(e){er10(e,'np times')}if(!P.paused())loop();if(!$('#np').hidden&&document.querySelector('#np .artw')&&(!CR.pel||CR.pid!==D.cur||!CR.n||!Object.values(CR.n).every(o=>o.c.isConnected)))CR.warm(document.querySelector('#np .artw'))};
+const npv16=npv;npv=function(){npv16.apply(this,arguments);try{if(!$('#np').hidden&&!SC.on){const d=+P.dur(),c=+P.time();if(d>0&&isFinite(d)){lastSec=c|0;times(c,d)}}}catch(e){er10(e,'np times')}if(!P.paused())loop();if(!$('#np').hidden&&document.querySelector('#np .artw')&&(!CR.pel||CR.pel!==document.querySelector('#np .artw')||CR.pid!==D.cur||!CR.track||!CR.track.isConnected))CR.warm(document.querySelector('#np .artw'))};
 const act16c=act;act=function(a,d,b,id){const r=act16c.apply(this,arguments);if(a==='shufT'||a==='rep')setTimeout(()=>{try{fb16(a)}catch(e){er10(e,'fb16')}},0);return r};
 function fb16(a){const sh=a==='shufT',el=$(sh?'#nsh':'#nrp'),on=sh?!!S.shuf:S.rep!=='off';
  if(el){el.classList.toggle('on16',sh&&on);el.classList.toggle('hot',on);if(!sh)el.classList.toggle('one16',S.rep==='one');
